@@ -1,10 +1,6 @@
 # Adaptive Cognitive Orchestration
 
-Étudier comment orchestrer le raisonnement des modèles de langage en fonction des tâches et des ressources disponibles.
-
-**Quand est-il préférable de raisonner seul, de se relire, de collaborer ou de vérifier avant d’agir ?**
-
-Ce programme de recherche étudie l’impact de différentes architectures d’orchestration sur les capacités d’un même modèle de langage, en mesurant conjointement l’exactitude, la qualité des preuves, les tokens consommés et la latence. Sa première campagne compare cinq architectures d’orchestration de **Qwen4-35B-A3B** sur trois benchmarks publics.
+**Que gagne-t-on à faire plusieurs appels au même modèle pour résoudre une tâche ?** Ce benchmark compare cinq architectures d’orchestration de **Qwen4-35B-A3B**.
 
 | Architectures | Benchmarks publics | Cas évalués | Essais d’inférence |
 | ---: | ---: | ---: | ---: |
@@ -46,6 +42,14 @@ Une réussite exige un plan entièrement exact sur TaskBench, une réponse court
 | WorkBench | Verifier | 437/530 (82,5 %) | 56 172 (1,25×) | 5,88 | 21,2 / 70,4 |
 
 Les tokens (entrée et sortie) et les appels au modèle sont des moyennes par cas. Le multiple entre parenthèses rapporte la consommation à celle de Solo sur le même jeu. La p50 est la durée médiane d’un essai sur le serveur partagé. La p95 est le temps dans lequel 95 % des essais se terminent. Pour Vote, les trois appels et leurs tokens sont ceux des candidats réutilisés. Le tiret indique que la latence du vote n’a pas été mesurée séparément. [CSV des mesures](results/2026-12-08/summary.csv) · [Scores détaillés par tâche](results/2026-12-08/README.md)
+
+### Positionnement global sur les 600 cas communs
+
+![Exactitude en ordonnée, tokens relatifs à Solo en abscisse et latence p95 près de chaque architecture.](results/2026-12-08/performance-cout-latence.svg)
+
+Chaque point regroupe les **300 plans TaskBench et les 300 questions MuSiQue-Ans** traités par les cinq architectures. Plus le point est haut, plus l’architecture réussit de cas. Plus il est à gauche, moins elle consomme de tokens. Le coût est le rapport entre le total de tokens de l’architecture et celui de Solo sur les 600 cas. La latence indiquée est le 95ᵉ percentile des durées individuelles sur ce même ensemble. Vote réutilise les candidats de Swarm et sa latence propre n’a pas été mesurée. WorkBench figure dans le tableau par jeu, où la comparaison porte sur Solo et Verifier. [Mesures par cas](results/2026-12-08/trials.jsonl)
+
+**Loop obtient 278 réussites sur 600 et Swarm 280.** Pour ces deux réussites nettes supplémentaires, la consommation passe de **2,05× à 4,24× Solo**, et la latence p95 de **67,2 à 87,5 s**. Sur ce lot, Loop réussit aussi davantage de cas que Vote et Verifier, avec moins de tokens que chacun d’eux. L’agrégation donne le même poids aux deux jeux et mesure uniquement la réussite exacte. Les résultats par jeu détaillent notamment la qualité des preuves.
 
 ### Compromis entre exactitude et consommation
 

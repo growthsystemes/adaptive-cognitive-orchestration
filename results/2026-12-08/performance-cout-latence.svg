@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="350" viewBox="0 0 900 350" role="img" aria-labelledby="titre description">
+<title id="titre">Exactitude, consommation et latence sur les 600 cas communs</title>
+<desc id="description">La consommation augmente vers la droite et l’exactitude vers le haut. Les étiquettes donnent la latence p95 en secondes.</desc>
+<rect width="900" height="350" fill="#ffffff"/><g fill="#20354a" font-family="DejaVu Sans, sans-serif">
+<line x1="85" y1="270" x2="840" y2="270" stroke="#d9e2e8"/>
+<text x="74" y="275" text-anchor="end" font-size="14">42 %</text>
+<line x1="85" y1="231.66666666666666" x2="840" y2="231.66666666666666" stroke="#d9e2e8"/>
+<text x="74" y="236.66666666666666" text-anchor="end" font-size="14">43 %</text>
+<line x1="85" y1="193.33333333333337" x2="840" y2="193.33333333333337" stroke="#d9e2e8"/>
+<text x="74" y="198.33333333333337" text-anchor="end" font-size="14">44 %</text>
+<line x1="85" y1="155" x2="840" y2="155" stroke="#d9e2e8"/>
+<text x="74" y="160" text-anchor="end" font-size="14">45 %</text>
+<line x1="85" y1="116.66666666666669" x2="840" y2="116.66666666666669" stroke="#d9e2e8"/>
+<text x="74" y="121.66666666666669" text-anchor="end" font-size="14">46 %</text>
+<line x1="85" y1="78.33333333333333" x2="840" y2="78.33333333333333" stroke="#d9e2e8"/>
+<text x="74" y="83.33333333333333" text-anchor="end" font-size="14">47 %</text>
+<line x1="85" y1="40" x2="840" y2="40" stroke="#d9e2e8"/>
+<text x="74" y="45" text-anchor="end" font-size="14">48 %</text>
+<line x1="113.31250000000001" y1="40" x2="113.31250000000001" y2="270" stroke="#d9e2e8"/>
+<text x="113.31250000000001" y="294" text-anchor="middle" font-size="15">1×</text>
+<line x1="302.0625" y1="40" x2="302.0625" y2="270" stroke="#d9e2e8"/>
+<text x="302.0625" y="294" text-anchor="middle" font-size="15">2×</text>
+<line x1="490.81250000000006" y1="40" x2="490.81250000000006" y2="270" stroke="#d9e2e8"/>
+<text x="490.81250000000006" y="294" text-anchor="middle" font-size="15">3×</text>
+<line x1="679.5625000000001" y1="40" x2="679.5625000000001" y2="270" stroke="#d9e2e8"/>
+<text x="679.5625000000001" y="294" text-anchor="middle" font-size="15">4×</text>
+<text x="22" y="155" transform="rotate(-90 22 155)" text-anchor="middle" font-size="16">Cas réussis</text>
+<text x="462" y="329" text-anchor="middle" font-size="16">Tokens par cas, rapportés à Solo</text>
+<circle cx="390.2867623380567" cy="199.72222222222211" r="6" fill="#006d72" stroke="#ffffff" stroke-width="1.5"/>
+<text x="402.2867623380567" y="208.72222222222211" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="17" font-weight="bold">Verifier</text>
+<text x="402.2867623380567" y="227.72222222222211" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="14" fill="#475b70">p95 · 90,3 s</text>
+<circle cx="311.8302611956484" cy="103.8888888888888" r="6" fill="#006d72" stroke="#ffffff" stroke-width="1.5"/>
+<text x="323.8302611956484" y="94.8888888888888" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="17" font-weight="bold">Loop</text>
+<text x="323.8302611956484" y="113.8888888888888" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="14" fill="#475b70">p95 · 67,2 s</text>
+<circle cx="724.3470607975265" cy="91.1111111111112" r="6" fill="#006d72" stroke="#ffffff" stroke-width="1.5"/>
+<text x="712.3470607975265" y="82.1111111111112" text-anchor="end" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="17" font-weight="bold">Swarm</text>
+<text x="712.3470607975265" y="101.1111111111112" text-anchor="end" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="14" fill="#475b70">p95 · 87,5 s</text>
+<circle cx="113.31250000000001" cy="238.05555555555546" r="6" fill="#006d72" stroke="#ffffff" stroke-width="1.5"/>
+<text x="125.31250000000001" y="229.05555555555546" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="17" font-weight="bold">Solo</text>
+<text x="125.31250000000001" y="248.05555555555546" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="14" fill="#475b70">p95 · 34,5 s</text>
+<circle cx="490.66619582990336" cy="186.94444444444454" r="6" fill="#006d72" stroke="#ffffff" stroke-width="1.5"/>
+<text x="502.66619582990336" y="177.94444444444454" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="17" font-weight="bold">Vote</text>
+<text x="502.66619582990336" y="196.94444444444454" text-anchor="start" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-size="14" fill="#475b70">p95 non mesurée</text>
+</g></svg>
