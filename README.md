@@ -1,6 +1,14 @@
 # Adaptive Cognitive Orchestration
 
-**Que gagne-t-on à faire plusieurs appels au même modèle pour résoudre une tâche ?** Ce benchmark compare cinq architectures d’orchestration de **Qwen4-35B-A3B**.
+Étudier comment orchestrer le raisonnement des modèles de langage en fonction des tâches et des ressources disponibles.
+
+**Quand est-il préférable de raisonner seul, de se relire, de collaborer ou de vérifier avant d’agir ?**
+
+Ce programme de recherche étudie l’impact de différentes architectures d’orchestration sur les capacités d’un même modèle de langage, en mesurant conjointement l’exactitude, la qualité des preuves, les tokens consommés et la latence. Sa première campagne compare cinq architectures d’orchestration de **Qwen4-35B-A3B** sur trois benchmarks publics.
+
+| Architectures | Benchmarks publics | Cas évalués | Essais d’inférence |
+| ---: | ---: | ---: | ---: |
+| **5** | **3** | **1 130** | **3 460** |
 
 - **Solo** répond directement ou agit seul avec les outils disponibles.
 - **Loop** produit un brouillon, puis le relit et le corrige.
@@ -10,7 +18,7 @@
 
 ## Trois jeux de données publics
 
-La campagne du 8 décembre 2026 réunit **1 130 cas, 3 460 essais d’inférence et 600 votes rejoués hors ligne**. Les trois jeux proviennent de travaux de recherche publiés et couvrent des capacités différentes. Le dépôt fournit la sélection exacte des cas, les versions et les empreintes des fichiers. [Manifeste de la campagne](datasets/2026-12-08.json)
+Aux essais d’inférence du 8 décembre 2026 s’ajoutent **600 votes rejoués hors ligne** sur les candidats enregistrés. Les trois jeux proviennent de travaux de recherche publiés et couvrent des capacités différentes. Le dépôt fournit la sélection exacte des cas, les versions et les empreintes des fichiers. [Manifeste de la campagne](datasets/2026-12-08.json)
 
 | Jeu public | Sélection et tâche évaluée ici | Usage documenté |
 | --- | --- | --- |
@@ -22,41 +30,68 @@ La campagne du 8 décembre 2026 réunit **1 130 cas, 3 460 essais d’infér
 
 Une réussite exige un plan entièrement exact sur TaskBench, une réponse courte exacte et une décision de suffisance correcte sur MuSiQue-Ans, ou l’état final attendu avec une réponse de clôture sur WorkBench. Sur ce dernier jeu, la campagne compare uniquement Solo et Verifier.
 
-| Jeu | Architecture | Réussites | Tokens / cas | Appels / cas | Latence p50 (s) | Latence p95 (s) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| TaskBench | Solo | 104/300 (34,7 %) | 3 166 | 1 | 8,4 | 27,2 |
-| TaskBench | Loop | 115/300 (38,3 %) | 6 753 | 2 | 16,8 | 61,0 |
-| TaskBench | Swarm | **119/300 (39,7 %)** | 14 072 | 4 | 20,1 | 61,2 |
-| TaskBench | Vote | 114/300 (38,0 %) | 9 566 | 3 | — | — |
-| TaskBench | Verifier | 107/300 (35,7 %) | 8 147 | 2,25 | 22,5 | 77,6 |
-| MuSiQue-Ans | Solo | 153/300 (51,0 %) | 3 904 | 1 | 5,6 | 42,1 |
-| MuSiQue-Ans | Loop | **163/300 (54,3 %)** | 7 753 | 2 | 9,9 | 68,7 |
-| MuSiQue-Ans | Swarm | 161/300 (53,7 %) | 15 885 | 4 | 13,3 | 99,1 |
-| MuSiQue-Ans | Vote | 151/300 (50,3 %) | 11 638 | 3 | — | — |
-| MuSiQue-Ans | Verifier | 156/300 (52,0 %) | 9 297 | 2,25 | 16,1 | 109,9 |
-| WorkBench | Solo | **438/530 (82,6 %)** | 45 097 | 4,74 | 17,4 | 55,5 |
-| WorkBench | Verifier | 437/530 (82,5 %) | 56 172 | 5,88 | 21,2 | 70,4 |
+| Jeu | Architecture | Réussites | Tokens / cas (× Solo) | Appels / cas | p50 / p95 (s) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| TaskBench | Solo | 104/300 (34,7 %) | 3 166 (1×) | 1 | 8,4 / 27,2 |
+| TaskBench | Loop | 115/300 (38,3 %) | 6 753 (2,13×) | 2 | 16,8 / 61,0 |
+| TaskBench | Swarm | **119/300 (39,7 %)** | 14 072 (4,45×) | 4 | 20,1 / 61,2 |
+| TaskBench | Vote | 114/300 (38,0 %) | 9 566 (3,02×) | 3 | — |
+| TaskBench | Verifier | 107/300 (35,7 %) | 8 147 (2,57×) | 2,25 | 22,5 / 77,6 |
+| MuSiQue-Ans | Solo | 153/300 (51,0 %) | 3 904 (1×) | 1 | 5,6 / 42,1 |
+| MuSiQue-Ans | Loop | **163/300 (54,3 %)** | 7 753 (1,99×) | 2 | 9,9 / 68,7 |
+| MuSiQue-Ans | Swarm | 161/300 (53,7 %) | 15 885 (4,07×) | 4 | 13,3 / 99,1 |
+| MuSiQue-Ans | Vote | 151/300 (50,3 %) | 11 638 (2,98×) | 3 | — |
+| MuSiQue-Ans | Verifier | 156/300 (52,0 %) | 9 297 (2,38×) | 2,25 | 16,1 / 109,9 |
+| WorkBench | Solo | **438/530 (82,6 %)** | 45 097 (1×) | 4,74 | 17,4 / 55,5 |
+| WorkBench | Verifier | 437/530 (82,5 %) | 56 172 (1,25×) | 5,88 | 21,2 / 70,4 |
 
-Les tokens (entrée et sortie) et les appels au modèle sont des moyennes par cas. La p50 est la durée médiane d’un essai sur le serveur partagé. La p95 est le temps dans lequel 95 % des essais se terminent. Pour Vote, les trois appels et leurs tokens sont ceux des candidats réutilisés. Le tiret indique que la latence du vote n’a pas été mesurée séparément. [CSV des mesures](results/2026-12-08/summary.csv) · [Scores détaillés par tâche](results/2026-12-08/README.md)
+Les tokens (entrée et sortie) et les appels au modèle sont des moyennes par cas. Le multiple entre parenthèses rapporte la consommation à celle de Solo sur le même jeu. La p50 est la durée médiane d’un essai sur le serveur partagé. La p95 est le temps dans lequel 95 % des essais se terminent. Pour Vote, les trois appels et leurs tokens sont ceux des candidats réutilisés. Le tiret indique que la latence du vote n’a pas été mesurée séparément. [CSV des mesures](results/2026-12-08/summary.csv) · [Scores détaillés par tâche](results/2026-12-08/README.md)
 
-**Planifier des appels d’outils.** Swarm gagne 15 plans exacts sur 300 face à Solo, soit **+5,0 points** (intervalle apparié descriptif à 95 % de +2,33 à +7,67). Loop obtient déjà 11 plans nets supplémentaires pour un tiers du surcoût en tokens de Swarm. Passer de Loop à Swarm double la consommation pour quatre plans nets de plus, un écart compatible avec zéro sur cet échantillon. Malgré cet écart de consommation, les trois candidats de Swarm travaillent en parallèle et les latences p95 observées sont proches sur TaskBench (61,2 s pour Swarm, 61,0 s pour Loop). Le principal obstacle reste l’assemblage du plan. Dans deux tiers des échecs de Solo, tous les bons outils ont été identifiés. [Analyse des plans et de leurs dépendances](results/2026-12-08/README.md#taskbench--le-gain-couvre-aussi-les-plans-complexes)
+### Compromis entre exactitude et consommation
 
-**Répondre et justifier sa réponse.** Sur MuSiQue-Ans, Loop obtient le plus de réponses exactes, avec deux réussites de plus que Swarm pour environ la moitié des tokens. Le classement s’inverse lorsqu’on exige aussi l’ensemble exact des passages justificatifs, avec **128 cas pour Swarm et 126 pour Loop**. Les passages cités par Swarm correspondent aussi mieux aux passages attendus en moyenne (F1 de 79,8/100 contre 78,3). Le choix entre Loop et Swarm dépend donc de la place accordée aux preuves dans le critère de réussite. [Mesures de réponse et de preuve](results/2026-12-08/README.md#musique-ans--réponse-courte-et-preuves-donnent-deux-classements)
+![Frontières observées sur les deux jeux statiques. TaskBench comprend Solo, Loop et Swarm sur la frontière. MuSiQue-Ans comprend Solo et Loop.](results/2026-12-08/exactitude-consommation.svg)
 
-**Comprendre l’apport de la synthèse.** Vote et Swarm partent des trois mêmes candidats, ce qui isole la contribution du quatrième appel. La synthèse gagne cinq plans nets sur TaskBench et dix réponses sur MuSiQue-Ans face au vote. Mais sur les **303 cas** où aucun candidat n’avait trouvé la solution exacte, elle réussit **une seule fois**. En cas d’unanimité, garder directement la proposition choisie par le vote aurait évité 311 synthèses sur 600, sans changer un seul verdict exact en rejeu. Les trois candidats étaient pourtant unanimes *et dans l’erreur* sur 115 de ces cas. Sur ce lot, l’unanimité prédit donc la stabilité du verdict après synthèse, y compris lorsque la réponse est fausse. [Diagnostics de synthèse](results/2026-12-08/diagnostics.json)
+Chaque point représente une architecture sur 300 cas. Plus il est haut, plus elle réussit de cas. Plus il est à gauche, moins elle consomme de tokens. Une architecture appartient à la **frontière de Pareto observée** si aucune autre ne fait au moins aussi bien sur les deux critères et strictement mieux sur l’un d’eux.
 
-**Vérifier avant d’agir.** Sur WorkBench, les totaux presque identiques masquent **57 tâches dont l’issue change**. La revue avant écriture réussit 28 tâches que Solo manque et en perd 29 que Solo réussit. Les effets indésirables diminuent sur les tâches à une action de référence et augmentent sur celles à plusieurs actions. Au total, le nombre de cas concernés passe de 21 à 20, pour 24,6 % de tokens supplémentaires. Sur ces tâches et avec ce modèle, la revue systématique modifie les erreurs sans gain global de réussite observé. [Comparaison des états finaux et des effets indésirables](results/2026-12-08/README.md#workbench--la-revue-décriture-change-les-cas-gagnés-et-perdus)
+Sur **TaskBench**, Solo, Loop et Swarm composent la frontière. Sur **MuSiQue-Ans**, seuls Solo et Loop y figurent. Sur les deux jeux, Loop dépasse Vote et Verifier en exactitude avec moins de tokens. Ce classement décrit les scores observés. Prendre en compte la qualité des preuves, les effets indésirables ou la latence peut modifier la comparaison. [Données du graphique](results/2026-12-08/summary.csv)
+
+### Le rendement du calcul supplémentaire décroît sur TaskBench
+
+Swarm gagne 15 plans exacts sur 300 face à Solo, soit **+5,0 points** (intervalle apparié descriptif à 95 % de +2,33 à +7,67). Loop obtient déjà 11 plans nets supplémentaires pour un tiers du surcoût en tokens de Swarm. Passer de Loop à Swarm double la consommation pour quatre plans nets de plus, un écart compatible avec zéro sur cet échantillon. Malgré cet écart de consommation, les trois candidats de Swarm travaillent en parallèle et les latences p95 observées sont proches sur TaskBench (61,2 s pour Swarm, 61,0 s pour Loop). Le principal obstacle reste l’assemblage du plan. Dans deux tiers des échecs de Solo, tous les bons outils ont été identifiés. [Analyse des plans et de leurs dépendances](results/2026-12-08/README.md#taskbench--le-gain-couvre-aussi-les-plans-complexes)
+
+### L’architecture la mieux classée dépend du critère de qualité
+
+Sur MuSiQue-Ans, Loop obtient le plus de réponses exactes, avec deux réussites de plus que Swarm pour environ la moitié des tokens. Le classement s’inverse lorsqu’on exige aussi l’ensemble exact des passages justificatifs, avec **128 cas pour Swarm et 126 pour Loop**. Les passages cités par Swarm correspondent aussi mieux aux passages attendus en moyenne (F1 de 79,8/100 contre 78,3). Le choix entre Loop et Swarm dépend donc de la place accordée aux preuves dans le critère de réussite. [Mesures de réponse et de preuve](results/2026-12-08/README.md#musique-ans--réponse-courte-et-preuves-donnent-deux-classements)
+
+### La synthèse sélectionne mieux qu’elle ne découvre
+
+Vote et Swarm partent des trois mêmes candidats, ce qui isole la contribution du quatrième appel. La synthèse gagne cinq plans nets sur TaskBench et dix réponses sur MuSiQue-Ans face au vote. Mais sur les **303 cas** où aucun candidat n’avait trouvé la solution exacte, elle réussit **une seule fois**. [Diagnostics par candidat](results/2026-12-08/diagnostics.json)
+
+### Le consensus indique quand s’arrêter, même si la réponse est fausse
+
+Sur les **311 cas** où les trois candidats valides sont unanimes, **115 réponses restent incorrectes**. Pourtant, en conservant le vote sur ces cas et la synthèse sur les autres, le rejeu retrouve exactement les mêmes verdicts de réussite ou d’échec sur les 600 cas. Cette règle aurait économisé **11,1 % des tokens de Swarm sur TaskBench** et **16,5 % sur MuSiQue-Ans**. Ici, l’accord entre candidats renseigne davantage sur l’utilité d’un appel supplémentaire que sur la justesse de la réponse. [Diagnostics de synthèse](results/2026-12-08/diagnostics.json)
+
+### La vérification systématique déplace les erreurs
+
+Sur WorkBench, les totaux presque identiques masquent **57 tâches dont l’issue change**. La revue avant écriture réussit 28 tâches que Solo manque et en perd 29 que Solo réussit. Les effets indésirables diminuent sur les tâches à une action de référence et augmentent sur celles à plusieurs actions. Au total, le nombre de cas concernés passe de 21 à 20, pour 24,6 % de tokens supplémentaires. Sur ces tâches et avec ce modèle, la revue systématique modifie les erreurs sans gain global de réussite observé. [Comparaison des états finaux et des effets indésirables](results/2026-12-08/README.md#workbench--la-revue-décriture-change-les-cas-gagnés-et-perdus)
 
 ## Les cinq architectures
+
+Dans les schémas, les blocs arrondis turquoise représentent les appels à Qwen. Les rectangles clairs indiquent les données ou les opérations du programme. Une capsule bleu nuit marque la sortie retenue, et un contour pointillé signale un blocage ou un échec.
 
 ### Solo · résoudre directement
 
 ```mermaid
 flowchart LR
-    Q["Demande et contexte"] --> M["Qwen"]
-    M --> F["Réponse finale"]
-    M -->|Action sur WorkBench| T["Outil du simulateur"]
+    Q["Demande et contexte"]:::entree --> M("Qwen"):::modele
+    M --> F(["Réponse finale"]):::sortie
+    M -->|Action sur WorkBench| T["Outil du simulateur"]:::operation
     T -->|Observation| M
+
+    classDef entree fill:#f1f5f8,stroke:#61768a,color:#20354a,stroke-width:1.5px
+    classDef modele fill:#e2f4f2,stroke:#006d72,color:#064c50,stroke-width:2px
+    classDef operation fill:#ffffff,stroke:#61768a,color:#20354a,stroke-width:1.5px
+    classDef sortie fill:#20354a,stroke:#20354a,color:#ffffff,stroke-width:2px
 ```
 
 Solo donne le point de comparaison. Sur les deux jeux statiques, un appel produit toute la réponse. Sur WorkBench, le même agent peut consulter ou modifier l’environnement puis reprendre la main, avec **4,74 appels en moyenne** par cas.
@@ -67,10 +102,14 @@ Sur TaskBench, Solo choisit exactement les bons outils dans **130 de ses 196 pla
 
 ```mermaid
 flowchart LR
-    Q["Demande et contexte"] --> B["Qwen produit un brouillon"]
-    B --> R["Qwen relit et réécrit"]
+    Q["Demande et contexte"]:::entree --> B("Qwen produit un brouillon"):::modele
+    B --> R("Qwen relit et réécrit"):::modele
     Q --> R
-    R --> F["Réponse révisée"]
+    R --> F(["Réponse révisée"]):::sortie
+
+    classDef entree fill:#f1f5f8,stroke:#61768a,color:#20354a,stroke-width:1.5px
+    classDef modele fill:#e2f4f2,stroke:#006d72,color:#064c50,stroke-width:2px
+    classDef sortie fill:#20354a,stroke:#20354a,color:#ffffff,stroke-width:2px
 ```
 
 La deuxième passe est systématique. Sur TaskBench, elle corrige **8** brouillons et dégrade **1** plan initialement exact. Cela donne **7 plans nets** gagnés par la révision elle-même. La comparaison entre architectures donne **11 plans nets** de plus que Solo (115 contre 104), pour **6 753 contre 3 166 tokens** par cas. Loop atteint ainsi 73 % du gain net de Swarm face à Solo, pour un tiers de son surcoût en tokens.
@@ -81,14 +120,19 @@ Sur MuSiQue-Ans, la révision corrige **12** brouillons et conserve chaque répo
 
 ```mermaid
 flowchart LR
-    Q["Même demande"] --> A["Candidat A"]
-    Q --> B["Candidat B"]
-    Q --> C["Candidat C"]
-    A --> S["Qwen synthétise avec la demande et son contexte"]
+    Q["Même demande"]:::entree --> A("Candidat A"):::modele
+    Q --> B("Candidat B"):::modele
+    Q --> C("Candidat C"):::modele
+    A --> S("Qwen synthétise les propositions"):::modele
     B --> S
     C --> S
-    S -->|Format valide| F["Réponse de synthèse"]
-    S -->|Format illisible| V["Vote sur les trois candidats"]
+    S -->|Format valide| F(["Réponse de synthèse"]):::sortie
+    S -->|Format illisible| V["Vote sur les trois candidats"]:::operation
+
+    classDef entree fill:#f1f5f8,stroke:#61768a,color:#20354a,stroke-width:1.5px
+    classDef modele fill:#e2f4f2,stroke:#006d72,color:#064c50,stroke-width:2px
+    classDef operation fill:#ffffff,stroke:#61768a,color:#20354a,stroke-width:1.5px
+    classDef sortie fill:#20354a,stroke:#20354a,color:#ffffff,stroke-width:2px
 ```
 
 Les trois appels travaillent en parallèle, chacun sur la tâche entière, avec des graines différentes. Le quatrième appel reçoit leurs propositions. Sur TaskBench, Swarm obtient **119 plans exacts** pour **14 072 tokens** par cas. Face à Loop, il réussit **9** plans que Loop manque et en perd **5** que Loop réussit. L’écart net de quatre plans reste incertain (intervalle apparié descriptif à 95 % de **−1,33 à +4,00 points**).
@@ -99,10 +143,15 @@ Sur MuSiQue-Ans, Swarm obtient **161 réponses exactes** pour **15 885 tokens*
 
 ```mermaid
 flowchart LR
-    C["Trois candidats enregistrés par Swarm"] --> G["Grouper les propositions valides équivalentes"]
-    G --> V["Choisir le groupe le plus fréquent"]
-    V --> F["Renvoyer le premier candidat de ce groupe"]
-    G -->|Aucun candidat valide| E["Échec"]
+    C["Trois candidats de Swarm"]:::entree --> G["Grouper les candidats valides équivalents"]:::operation
+    G --> V["Choisir le groupe le plus fréquent"]:::operation
+    V --> F(["Premier candidat du groupe"]):::sortie
+    G -->|Aucun candidat valide| E["Échec"]:::incident
+
+    classDef entree fill:#f1f5f8,stroke:#61768a,color:#20354a,stroke-width:1.5px
+    classDef operation fill:#ffffff,stroke:#61768a,color:#20354a,stroke-width:1.5px
+    classDef sortie fill:#20354a,stroke:#20354a,color:#ffffff,stroke-width:2px
+    classDef incident fill:#fff0df,stroke:#975612,color:#673807,stroke-width:1.5px,stroke-dasharray:5 3
 ```
 
 Sur TaskBench, le vote compare les plans. Sur MuSiQue-Ans, il compare la réponse normalisée et la décision de suffisance, puis conserve les passages cités par le candidat choisi. L’ordre initial des candidats départage les égalités. Le rejeu ajoute **zéro appel modèle**. Les consommations attribuées au vote incluent la génération des trois propositions.
@@ -114,21 +163,28 @@ Vote obtient **114/300** sur TaskBench (**9 566 tokens** par cas) et **151/300
 ```mermaid
 flowchart TB
     subgraph S["TaskBench et MuSiQue-Ans"]
-        B["Qwen produit un brouillon"] --> R["Qwen recherche des erreurs"]
-        R -->|Brouillon valide et aucun problème exploitable| F["Conserver le brouillon"]
-        R -->|Problème signalé ou brouillon illisible| C["Qwen tente une correction"]
+        B("Qwen produit un brouillon"):::modele --> R("Qwen recherche des erreurs"):::modele
+        R -->|Brouillon valide et aucun problème exploitable| F(["Conserver le brouillon"]):::sortie
+        R -->|Problème signalé ou brouillon illisible| C("Qwen tente une correction"):::modele
         C -->|Correction illisible| F
-        C -->|Correction valide| O["Renvoyer la correction"]
+        C -->|Correction valide| O(["Renvoyer la correction"]):::sortie
     end
     subgraph W["WorkBench"]
-        A["Agent"] -->|Lecture| T["Exécuter l’outil"]
-        A -->|Écriture proposée| V["Contrôle avant exécution"]
+        A("Agent Qwen"):::modele -->|Lecture| T["Exécuter l’outil"]:::operation
+        A -->|Écriture proposée| V("Qwen vérifie l’écriture"):::modele
         V -->|Approbation valide| T
-        V -->|Refus, verdict illisible ou limite atteinte| H["Bloquer et expliquer"]
+        V -->|Refus, verdict illisible ou limite atteinte| H["Bloquer et expliquer"]:::incident
         T -->|Observation| A
         H --> A
-        A --> Z["Clôture"]
+        A --> Z(["Clôture"]):::sortie
     end
+
+    classDef modele fill:#e2f4f2,stroke:#006d72,color:#064c50,stroke-width:2px
+    classDef operation fill:#ffffff,stroke:#61768a,color:#20354a,stroke-width:1.5px
+    classDef sortie fill:#20354a,stroke:#20354a,color:#ffffff,stroke-width:2px
+    classDef incident fill:#fff0df,stroke:#975612,color:#673807,stroke-width:1.5px,stroke-dasharray:5 3
+    style S fill:transparent,stroke:#859bad,stroke-width:1px
+    style W fill:transparent,stroke:#859bad,stroke-width:1px
 ```
 
 Sur chacun des deux jeux statiques, **74 brouillons sur 300** déclenchent un troisième appel. Verifier atteint **107 plans exacts** sur TaskBench et **156 réponses exactes** sur MuSiQue-Ans, soit trois succès nets de plus que Solo sur chaque jeu, avec respectivement **2,57 et 2,38 fois** sa consommation de tokens.
