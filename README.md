@@ -1,14 +1,51 @@
 # Adaptive Cognitive Orchestration
 
-Ce benchmark compare **cinq architectures d’orchestration du même modèle, Qwen4-35B-A3B**. Que gagne-t-on à lui faire relire son brouillon, à lui demander trois solutions en parallèle, à voter, à synthétiser ou à vérifier une action avant son exécution ? La campagne du 8 décembre 2026 mesure l’exactitude, les tokens consommés et la latence sur **1 130 cas**. Elle comprend **3 460 essais d’inférence** et **600 votes hors ligne** sur des propositions déjà enregistrées.
+**Que gagne-t-on à faire plusieurs appels au même modèle pour résoudre une tâche ?** Ce benchmark compare cinq architectures d’orchestration de **Qwen4-35B-A3B**.
 
-| Tâche et critère de réussite | Solo | Loop | Swarm | Vote | Verifier |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| TaskBench · plan d’outils exact, dépendances et arguments compris | 104/300 | 115/300 | **119/300** | 114/300 | 107/300 |
-| MuSiQue-Ans · réponse courte exacte et décision de suffisance correcte | 153/300 | **163/300** | 161/300 | 151/300 | 156/300 |
-| WorkBench · état final correct et réponse de clôture présente | **438/530** | — | — | — | 437/530 |
+- **Solo** répond directement ou agit seul avec les outils disponibles.
+- **Loop** produit un brouillon, puis le relit et le corrige.
+- **Swarm** produit trois solutions en parallèle, puis confie leur synthèse à un quatrième appel.
+- **Vote** sélectionne une des trois solutions de Swarm selon leur fréquence, sans nouvel appel au modèle.
+- **Verifier** contrôle un brouillon ou, dans un environnement interactif, une écriture avant son exécution.
 
-Seuls Solo et Verifier ont été exécutés dans le simulateur WorkBench. Sur MuSiQue-Ans, les passages cités sont évalués séparément. Si l’on exige à la fois la réponse exacte et le bon ensemble de passages, **Swarm arrive en tête avec 128/300**, devant Loop à 126/300. [Rapport détaillé](results/2026-12-08/README.md) · [CSV par configuration](results/2026-12-08/summary.csv)
+## Trois jeux de données publics
+
+La campagne du 8 décembre 2026 réunit **1 130 cas, 3 460 essais d’inférence et 600 votes rejoués hors ligne**. Les trois jeux proviennent de travaux de recherche publiés et couvrent des capacités différentes. Le dépôt fournit la sélection exacte des cas, les versions et les empreintes des fichiers. [Manifeste de la campagne](datasets/2026-12-08.json)
+
+| Jeu public | Sélection et tâche évaluée ici | Usage documenté |
+| --- | --- | --- |
+| **TaskBench** | 300 demandes à convertir en plans d’outils. Le plan doit spécifier les outils, leurs arguments et leurs dépendances. | Les auteurs publient un classement de 17 modèles sur la planification d’outils. [Jeu et classement Microsoft](https://huggingface.co/datasets/microsoft/Taskbench) · [Publication NeurIPS](https://proceedings.neurips.cc/paper_files/paper/2024/hash/085185ea97db31ae6dcac7497616fd3e-Abstract.html) |
+| **MuSiQue-Ans** | 300 questions dont la réponse nécessite de relier plusieurs passages. La réponse courte et les passages qui la justifient sont évalués séparément. | HippoRAG utilise la version répondable de MuSiQue pour évaluer la recherche de preuves en plusieurs étapes. [Données de Stony Brook NLP](https://github.com/StonyBrookNLP/musique#data) · [Évaluation HippoRAG](https://papers.neurips.cc/paper_files/paper/2024/file/6ddc001d07ca4f319af96a3024f6dbd1-Paper-Conference.pdf) |
+| **WorkBench** | 530 tâches issues de 53 gabarits. L’agent utilise des outils dans un bureau simulé, par exemple pour modifier un rendez-vous. | L’étude d’origine compare cinq agents ReAct en vérifiant les effets de leurs actions sur l’état du bureau. [Simulateur et données](https://github.com/olly-styles/WorkBench) · [Étude WorkBench](https://arxiv.org/abs/2405.00823) |
+
+## Ce que montrent les résultats
+
+Une réussite exige un plan entièrement exact sur TaskBench, une réponse courte exacte et une décision de suffisance correcte sur MuSiQue-Ans, ou l’état final attendu avec une réponse de clôture sur WorkBench. Sur ce dernier jeu, la campagne compare uniquement Solo et Verifier.
+
+| Jeu | Architecture | Réussites | Tokens / cas | Appels / cas | Latence p50 (s) | Latence p95 (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| TaskBench | Solo | 104/300 (34,7 %) | 3 166 | 1 | 8,4 | 27,2 |
+| TaskBench | Loop | 115/300 (38,3 %) | 6 753 | 2 | 16,8 | 61,0 |
+| TaskBench | Swarm | **119/300 (39,7 %)** | 14 072 | 4 | 20,1 | 61,2 |
+| TaskBench | Vote | 114/300 (38,0 %) | 9 566 | 3 | — | — |
+| TaskBench | Verifier | 107/300 (35,7 %) | 8 147 | 2,25 | 22,5 | 77,6 |
+| MuSiQue-Ans | Solo | 153/300 (51,0 %) | 3 904 | 1 | 5,6 | 42,1 |
+| MuSiQue-Ans | Loop | **163/300 (54,3 %)** | 7 753 | 2 | 9,9 | 68,7 |
+| MuSiQue-Ans | Swarm | 161/300 (53,7 %) | 15 885 | 4 | 13,3 | 99,1 |
+| MuSiQue-Ans | Vote | 151/300 (50,3 %) | 11 638 | 3 | — | — |
+| MuSiQue-Ans | Verifier | 156/300 (52,0 %) | 9 297 | 2,25 | 16,1 | 109,9 |
+| WorkBench | Solo | **438/530 (82,6 %)** | 45 097 | 4,74 | 17,4 | 55,5 |
+| WorkBench | Verifier | 437/530 (82,5 %) | 56 172 | 5,88 | 21,2 | 70,4 |
+
+Les tokens (entrée et sortie) et les appels au modèle sont des moyennes par cas. La p50 est la durée médiane d’un essai sur le serveur partagé. La p95 est le temps dans lequel 95 % des essais se terminent. Pour Vote, les trois appels et leurs tokens sont ceux des candidats réutilisés. Le tiret indique que la latence du vote n’a pas été mesurée séparément. [CSV des mesures](results/2026-12-08/summary.csv) · [Scores détaillés par tâche](results/2026-12-08/README.md)
+
+**Planifier des appels d’outils.** Swarm gagne 15 plans exacts sur 300 face à Solo, soit **+5,0 points** (intervalle apparié descriptif à 95 % de +2,33 à +7,67). Loop obtient déjà 11 plans nets supplémentaires pour un tiers du surcoût en tokens de Swarm. Passer de Loop à Swarm double la consommation pour quatre plans nets de plus, un écart compatible avec zéro sur cet échantillon. Malgré cet écart de consommation, les trois candidats de Swarm travaillent en parallèle et les latences p95 observées sont proches sur TaskBench (61,2 s pour Swarm, 61,0 s pour Loop). Le principal obstacle reste l’assemblage du plan. Dans deux tiers des échecs de Solo, tous les bons outils ont été identifiés. [Analyse des plans et de leurs dépendances](results/2026-12-08/README.md#taskbench--le-gain-couvre-aussi-les-plans-complexes)
+
+**Répondre et justifier sa réponse.** Sur MuSiQue-Ans, Loop obtient le plus de réponses exactes, avec deux réussites de plus que Swarm pour environ la moitié des tokens. Le classement s’inverse lorsqu’on exige aussi l’ensemble exact des passages justificatifs, avec **128 cas pour Swarm et 126 pour Loop**. Les passages cités par Swarm correspondent aussi mieux aux passages attendus en moyenne (F1 de 79,8/100 contre 78,3). Le choix entre Loop et Swarm dépend donc de la place accordée aux preuves dans le critère de réussite. [Mesures de réponse et de preuve](results/2026-12-08/README.md#musique-ans--réponse-courte-et-preuves-donnent-deux-classements)
+
+**Comprendre l’apport de la synthèse.** Vote et Swarm partent des trois mêmes candidats, ce qui isole la contribution du quatrième appel. La synthèse gagne cinq plans nets sur TaskBench et dix réponses sur MuSiQue-Ans face au vote. Mais sur les **303 cas** où aucun candidat n’avait trouvé la solution exacte, elle réussit **une seule fois**. En cas d’unanimité, garder directement la proposition choisie par le vote aurait évité 311 synthèses sur 600, sans changer un seul verdict exact en rejeu. Les trois candidats étaient pourtant unanimes *et dans l’erreur* sur 115 de ces cas. Sur ce lot, l’unanimité prédit donc la stabilité du verdict après synthèse, y compris lorsque la réponse est fausse. [Diagnostics de synthèse](results/2026-12-08/diagnostics.json)
+
+**Vérifier avant d’agir.** Sur WorkBench, les totaux presque identiques masquent **57 tâches dont l’issue change**. La revue avant écriture réussit 28 tâches que Solo manque et en perd 29 que Solo réussit. Les effets indésirables diminuent sur les tâches à une action de référence et augmentent sur celles à plusieurs actions. Au total, le nombre de cas concernés passe de 21 à 20, pour 24,6 % de tokens supplémentaires. Sur ces tâches et avec ce modèle, la revue systématique modifie les erreurs sans gain global de réussite observé. [Comparaison des états finaux et des effets indésirables](results/2026-12-08/README.md#workbench--la-revue-décriture-change-les-cas-gagnés-et-perdus)
 
 ## Les cinq architectures
 
