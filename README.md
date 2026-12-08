@@ -1,70 +1,113 @@
 # Adaptive Cognitive Orchestration
 
-**Quand un agent doit-il dépenser un appel de plus, et à quoi doit servir cet appel ?** Le projet étudie l’allocation du calcul à l’inférence. Un appel supplémentaire peut réviser une proposition, explorer une autre piste, vérifier une action ou départager des réponses. Le benchmark mesure ce que chacune de ces interventions apporte en qualité, en consommation de tokens et en latence.
+Ce benchmark compare **cinq architectures d’orchestration du même modèle, Qwen4-35B-A3B**. Que gagne-t-on à lui faire relire son brouillon, à lui demander trois solutions en parallèle, à voter, à synthétiser ou à vérifier une action avant son exécution ? La campagne du 8 décembre 2026 mesure l’exactitude, les tokens consommés et la latence sur **1 130 cas**. Elle comprend **3 460 essais d’inférence** et **600 votes hors ligne** sur des propositions déjà enregistrées.
 
-La campagne de référence compare cinq configurations du même modèle, **Qwen4-35B-A3B**, sur **1 130 cas** issus de TaskBench, MuSiQue-Ans et WorkBench. Elle réunit **3 460 essais d’inférence** et **600 votes rejoués** sur les candidats déjà enregistrés. La nature du problème et la façon de répartir le calcul changent le classement des architectures.
-
-[Rapport détaillé et configurations](results/2026-12-08/README.md) · [Résultats CSV](results/2026-12-08/summary.csv) · [Datasets et sélections](datasets/README.md) · [Reproduire](docs/REPRODUCTION.md)
-
-## Résultats en une vue
-
-| Benchmark | Solo | Loop | Swarm | Vote | Verifier |
+| Tâche et critère de réussite | Solo | Loop | Swarm | Vote | Verifier |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TaskBench · plan exact | 104/300 | 115/300 | **119/300** | 114/300 | 107/300 |
-| MuSiQue-Ans · réponse exacte | 153/300 | **163/300** | 161/300 | 151/300 | 156/300 |
-| WorkBench · état correct et clôture | **438/530** | — | — | — | 437/530 |
+| TaskBench · plan d’outils exact, dépendances et arguments compris | 104/300 | 115/300 | **119/300** | 114/300 | 107/300 |
+| MuSiQue-Ans · réponse courte exacte et décision de suffisance correcte | 153/300 | **163/300** | 161/300 | 151/300 | 156/300 |
+| WorkBench · état final correct et réponse de clôture présente | **438/530** | — | — | — | 437/530 |
 
-**Solo** résout directement. **Loop** reprend un brouillon et le révise. **Swarm** fait résoudre la même tâche par trois appels en parallèle avant une synthèse. **Vote** sélectionne parmi ces trois candidats. **Verifier** contrôle un brouillon sur les tâches statiques ou une écriture avant son exécution sur WorkBench. Les tirets indiquent les configurations hors du périmètre de la campagne. [Détail des appels et des budgets](results/2026-12-08/README.md#fonctionnement-des-configurations)
+Seuls Solo et Verifier ont été exécutés dans le simulateur WorkBench. Sur MuSiQue-Ans, les passages cités sont évalués séparément. Si l’on exige à la fois la réponse exacte et le bon ensemble de passages, **Swarm arrive en tête avec 128/300**, devant Loop à 126/300. [Rapport détaillé](results/2026-12-08/README.md) · [CSV par configuration](results/2026-12-08/summary.csv)
 
-## Ce que les résultats montrent
+## Les cinq architectures
 
-### La seconde passe a le meilleur rendement marginal observé sur TaskBench
+### Solo · résoudre directement
 
-| Transition | Plans exacts supplémentaires sur 300 | Tokens supplémentaires par plan exact net |
-| --- | ---: | ---: |
-| Solo → Loop | +11 | ≈ 98 000 |
-| Loop → Swarm | +4 | ≈ 549 000 |
+```mermaid
+flowchart LR
+    Q["Demande et contexte"] --> M["Qwen"]
+    M --> F["Réponse finale"]
+    M -->|Action sur WorkBench| T["Outil du simulateur"]
+    T -->|Observation| M
+```
 
-Loop atteint **73 % du gain net de Swarm** face à Solo pour **33 % de son surcoût en tokens**. Le passage de Loop à Swarm coûte environ **5,6 fois plus de tokens par réussite nette supplémentaire** que le passage de Solo à Loop. Le ratio divise le surcoût total sur 300 cas par l’écart de réussites. Les quatre plans d’écart entre Loop et Swarm restent incertains (IC apparié descriptif de **−1,33 à +4,00 points**). Sur MuSiQue-Ans, Loop donne deux réponses exactes de plus que Swarm avec **7 753 contre 15 885 tokens par essai**. [Comparaisons appariées et coûts](results/2026-12-08/README.md#%C3%A9carts-appari%C3%A9s-par-rapport-%C3%A0-solo)
+Solo donne le point de comparaison. Sur les deux jeux statiques, un appel produit toute la réponse. Sur WorkBench, le même agent peut consulter ou modifier l’environnement puis reprendre la main, avec **4,74 appels en moyenne** par cas.
 
-### La synthèse exploite surtout des solutions déjà trouvées
+Sur TaskBench, Solo choisit exactement les bons outils dans **130 de ses 196 plans en échec**. Un outil bien choisi peut encore recevoir un argument erroné ou dépendre de la mauvaise étape. Sur MuSiQue-Ans, Solo obtient **153 réponses exactes** pour **3 904 tokens par question** en moyenne, la consommation la plus basse du lot. Sur WorkBench, il atteint l’état attendu dans **459 cas** et satisfait aussi le critère de clôture dans **438**. [Mesures par essai](results/2026-12-08/trials.jsonl)
 
-Sur TaskBench, **118 des 119 succès** de Swarm surviennent sur des cas où un candidat était déjà exact. Sur MuSiQue-Ans, c’est le cas de **161 succès sur 161**. Sur les **303 cas** où aucun candidat n’était exact, la synthèse réussit **un cas**. L’expérience mesure donc surtout le rendement de l’échantillonnage et de la sélection, avec un gain de recombinaison exact très rare sous ce protocole. Diversifier les méthodes des candidats est une hypothèse à tester. [Diagnostics par candidat](results/2026-12-08/diagnostics.json)
+### Loop · réviser son propre brouillon
 
-### La composition reste le point difficile sur TaskBench
+```mermaid
+flowchart LR
+    Q["Demande et contexte"] --> B["Qwen produit un brouillon"]
+    B --> R["Qwen relit et réécrit"]
+    Q --> R
+    R --> F["Réponse révisée"]
+```
 
-Solo atteint **94,6 de F1** dans le choix des outils pour **34,7 %** de plans entièrement exacts. Sur **130 de ses 196 échecs**, le choix des outils est exact. Swarm améliore l’exactitude des DAG de **5/100 à 10/100**. Le pilote de spécialisation `graph-swarm` avait produit **20/50** plans exacts au stade du planneur et **12/50** en sortie. Ces résultats motivent des expériences sur les dépendances, les arguments et la préservation des plans lors du passage entre rôles. [Analyse de composition](results/2026-12-08/README.md#taskbench--le-gain-couvre-aussi-les-plans-complexes) · [Résultats du pilote](results/2026-12-08/prior-campaigns.json)
+La deuxième passe est systématique. Sur TaskBench, elle corrige **8** brouillons et dégrade **1** plan initialement exact. Cela donne **7 plans nets** gagnés par la révision elle-même. La comparaison entre architectures donne **11 plans nets** de plus que Solo (115 contre 104), pour **6 753 contre 3 166 tokens** par cas. Loop atteint ainsi 73 % du gain net de Swarm face à Solo, pour un tiers de son surcoût en tokens.
 
-### Vérifier chaque écriture change le profil des erreurs sur WorkBench
+Sur MuSiQue-Ans, la révision corrige **12** brouillons et conserve chaque réponse initialement exacte. Loop atteint **163/300**, le meilleur total de réponses exactes, pour **7 753 tokens** par question, soit environ la moitié de Swarm. [Résultats et comparaisons appariées](results/2026-12-08/README.md)
 
-Verifier approuve **539 des 554 revues** et ajoute **24,6 % de tokens**. La latence p95 passe de **55,5 à 70,4 s**. La réussite globale passe de **438 à 437 sur 530**. Les cas à une action de référence passent de **14 à 8 effets indésirables**. Ceux à plusieurs actions passent de **7 à 12**. La distinction invite à tester la revue d’une séquence complète, les contrôles ciblés et l’usage d’un contexte plus court. Les tokens d’entrée des appels de revue représentent **89 % du surcoût total**. [Détail WorkBench et limites du verdict](results/2026-12-08/README.md#workbench--la-revue-d%C3%A9criture-change-les-cas-gagn%C3%A9s-et-perdus)
+### Swarm · produire trois solutions puis les synthétiser
 
-### L’unanimité peut aider à décider quand s’arrêter
+```mermaid
+flowchart LR
+    Q["Même demande"] --> A["Candidat A"]
+    Q --> B["Candidat B"]
+    Q --> C["Candidat C"]
+    A --> S["Qwen synthétise avec la demande et son contexte"]
+    B --> S
+    C --> S
+    S -->|Format valide| F["Réponse de synthèse"]
+    S -->|Format illisible| V["Vote sur les trois candidats"]
+```
 
-Les trois candidats sont unanimes sur **111 cas TaskBench** et **200 cas MuSiQue-Ans**. Leur choix est exact dans **56,8 %** et **66,5 %** de ces cas. En rejeu, retourner directement le vote lorsqu’ils sont unanimes évite **311 synthèses sur 600** (**51,8 %**) et économise **11,1 % des tokens TaskBench** et **16,5 % des tokens MuSiQue-Ans**, avec les mêmes verdicts exacts cas par cas. L’unanimité fournit ici un signal de rendement marginal du calcul. Sa fiabilité et ses économies restent à mesurer sur un lot nouveau en exécution réelle. [Rejeu de la synthèse conditionnelle](results/2026-12-08/diagnostics.json)
+Les trois appels travaillent en parallèle, chacun sur la tâche entière, avec des graines différentes. Le quatrième appel reçoit leurs propositions. Sur TaskBench, Swarm obtient **119 plans exacts** pour **14 072 tokens** par cas. Face à Loop, il réussit **9** plans que Loop manque et en perd **5** que Loop réussit. L’écart net de quatre plans reste incertain (intervalle apparié descriptif à 95 % de **−1,33 à +4,00 points**).
 
-### Le meilleur choix dépend de la métrique produit
+Sur MuSiQue-Ans, Swarm obtient **161 réponses exactes** pour **15 885 tokens** par question et le meilleur F1 des passages cités (**79,8/100**). Dans **161 de ces 161 succès**, au moins un candidat avait déjà une réponse exacte. Sur TaskBench, c’est le cas de **118 succès sur 119**. La synthèse résout donc un seul des **303 cas** où les trois candidats avaient échoué, sur les deux jeux réunis. [Diagnostics par candidat](results/2026-12-08/diagnostics.json)
 
-Sur MuSiQue-Ans, **Solo** minimise les tokens et **Loop** maximise l’exactitude de la réponse courte. **Swarm** atteint le meilleur F1 réponse (**65,9**), le meilleur F1 preuves (**79,8**) et le plus de cas où réponse et preuves sont toutes exactes (**128/300**). Sur **55 cas**, Swarm cite tous les bons passages et échoue au verdict de réponse. Le format, la sélection des preuves et leur exploitation méritent des mesures distinctes. [Métriques de réponse et de preuve](results/2026-12-08/README.md#musique-ans--r%C3%A9ponse-courte-et-preuves-donnent-deux-classements)
+### Vote · sélectionner une proposition existante
 
-## Programme de recherche
+```mermaid
+flowchart LR
+    C["Trois candidats enregistrés par Swarm"] --> G["Grouper les propositions valides équivalentes"]
+    G --> V["Choisir le groupe le plus fréquent"]
+    V --> F["Renvoyer le premier candidat de ce groupe"]
+    G -->|Aucun candidat valide| E["Échec"]
+```
 
-Le projet explore une orchestration qui commence avec peu de calcul, observe la tâche et les résultats intermédiaires, puis décide s’il faut **réviser, diversifier, vérifier, synthétiser ou s’arrêter**. L’oracle qui choisit après coup un bras correct donne une borne de **+2,0 points sur TaskBench**, **+5,0 sur MuSiQue-Ans** et **+5,3 sur WorkBench** au-dessus du meilleur bras fixe. Un système déployable devrait prendre ses décisions à partir du brouillon, de la structure observable de la tâche ou des actions proposées.
+Sur TaskBench, le vote compare les plans. Sur MuSiQue-Ans, il compare la réponse normalisée et la décision de suffisance, puis conserve les passages cités par le candidat choisi. L’ordre initial des candidats départage les égalités. Le rejeu ajoute **zéro appel modèle**. Les consommations attribuées au vote incluent la génération des trois propositions.
 
-| Priorité | Expériences à mener |
-| --- | --- |
-| P0 | Déclencher Loop selon le brouillon, valider la synthèse conditionnelle sur des cas nouveaux, comparer à consommation effective comparable. |
-| P1 | Diversifier les stratégies des candidats, valider et réparer localement les DAG, comparer revue transactionnelle et revue ciblée à contexte minimal. |
-| P2 | Tester des candidats issus de modèles différents et apprendre à estimer la valeur d’un appel supplémentaire. |
+Vote obtient **114/300** sur TaskBench (**9 566 tokens** par cas) et **151/300** sur MuSiQue-Ans (**11 638 tokens**). À candidats identiques, la synthèse de Swarm récupère **7 plans et en perd 2** face au vote. Elle récupère **10 réponses et en perd 0** sur MuSiQue-Ans. En conservant le vote uniquement en cas d’unanimité et la synthèse ailleurs, le rejeu économise **311 synthèses sur 600** pour les mêmes verdicts exacts cas par cas, soit **11,1 % des tokens** sur TaskBench et **16,5 %** sur MuSiQue-Ans. Ces économies sont calculées hors ligne. [Règle de vote](benchmarks/qwen_swarm/replay_vote.py) · [Diagnostics du rejeu](results/2026-12-08/diagnostics.json)
 
-Les essais sont appariés par cas. La campagne utilise un seul modèle, une graine de référence et un plafond commun de génération. Le calcul effectivement consommé diffère entre configurations. La contribution propre de Loop doit se lire face à son propre brouillon (**+7 plans nets sur TaskBench**, **+12 réponses sur MuSiQue-Ans**), en plus de la comparaison avec Solo. Les sous-groupes et analyses de format sont exploratoires. Les tokens reflètent la consommation enregistrée, avec une part de cache inconnue. [Protocole, population et limites](results/2026-12-08/README.md#objectif-et-protocole)
+### Verifier · contrôler un brouillon ou une écriture
 
-## Reproduire et réutiliser
+```mermaid
+flowchart TB
+    subgraph S["TaskBench et MuSiQue-Ans"]
+        B["Qwen produit un brouillon"] --> R["Qwen recherche des erreurs"]
+        R -->|Brouillon valide et aucun problème exploitable| F["Conserver le brouillon"]
+        R -->|Problème signalé ou brouillon illisible| C["Qwen tente une correction"]
+        C -->|Correction illisible| F
+        C -->|Correction valide| O["Renvoyer la correction"]
+    end
+    subgraph W["WorkBench"]
+        A["Agent"] -->|Lecture| T["Exécuter l’outil"]
+        A -->|Écriture proposée| V["Contrôle avant exécution"]
+        V -->|Approbation valide| T
+        V -->|Refus, verdict illisible ou limite atteinte| H["Bloquer et expliquer"]
+        T -->|Observation| A
+        H --> A
+        A --> Z["Clôture"]
+    end
+```
 
-Le contrôle ci-dessous télécharge les fichiers amont, vérifie leurs empreintes et reconstitue la sélection exacte de TaskBench. Il fonctionne avec Python 3.12 et s’arrête après la préparation des données.
+Sur chacun des deux jeux statiques, **74 brouillons sur 300** déclenchent un troisième appel. Verifier atteint **107 plans exacts** sur TaskBench et **156 réponses exactes** sur MuSiQue-Ans, soit trois succès nets de plus que Solo sur chaque jeu, avec respectivement **2,57 et 2,38 fois** sa consommation de tokens.
+
+Sur WorkBench, **539 des 554 revues** approuvent l’écriture. Derrière les scores proches de **437/530 pour Verifier et 438/530 pour Solo**, la revue gagne **28 cas** et en perd **29** face à Solo. Le nombre de cas avec effets indésirables passe de **14 à 8** sur les tâches à une action de référence et de **7 à 12** sur celles à plusieurs actions. La revue consomme **24,6 % de tokens de plus** et porte la latence au 95ᵉ percentile de **55,5 à 70,4 secondes**. [Résultats WorkBench](results/2026-12-08/README.md) · [Contrôle des écritures](benchmarks/qwen_swarm/research_workbench.py)
+
+## Conditions de comparaison
+
+Les architectures sont comparées sur les mêmes cas, avec un seul modèle, le raisonnement activé, une température de 0,2 et une graine de référence de 42. Chaque essai dispose d’un plafond de **35 840 tokens de génération**, réparti entre les appels. Les consommations publiées comptent les entrées et les sorties réellement enregistrées. La part servie depuis le cache est inconnue. Les latences ont été mesurées sur un serveur partagé. Le vote hors ligne n’a pas de mesure de latence propre. Les intervalles du rapport décrivent la variabilité entre cas ou groupes de cette campagne. [Protocole, budgets et intervalles](results/2026-12-08/README.md#objectif-et-protocole)
+
+## Données et reproduction
+
+- **Préparer les données.** Le manifeste épingle les sources, les empreintes SHA-256 et la sélection exacte des 1 130 cas. Les fichiers amont se téléchargent auprès de leurs auteurs. [Sources et licences](datasets/README.md) · [Manifeste](datasets/2026-12-08.json)
+- **Reproduire la campagne.** Avec Python 3.12, la commande ci-dessous prépare la sélection TaskBench et vérifie ses empreintes. Le guide couvre aussi l’inférence sur les trois jeux et le rejeu du vote à partir d’une trace Swarm locale. [Guide de reproduction](docs/REPRODUCTION.md)
+- **Analyser les résultats publiés.** Le CSV donne les scores, les tokens et les latences par configuration. Le JSONL permet de comparer les verdicts sur un même cas à l’aide des champs `dataset` et `case`. [CSV par configuration](results/2026-12-08/summary.csv) · [Métriques par essai et par vote](results/2026-12-08/trials.jsonl)
 
 ```bash
 python3.12 scripts/reproduce.py taskbench
 ```
-
-Le [guide de reproduction](docs/REPRODUCTION.md) couvre les trois jeux, les dépendances WorkBench, l’inférence et le vote hors ligne. Le [manifeste](datasets/2026-12-08.json) conserve les révisions, empreintes et identifiants de cas. Les [résultats par essai](results/2026-12-08/trials.jsonl) contiennent les verdicts, temps, tokens et métriques. Les datasets sont téléchargés auprès de leurs auteurs, sous [leurs licences respectives](datasets/README.md#sources-et-licences).
