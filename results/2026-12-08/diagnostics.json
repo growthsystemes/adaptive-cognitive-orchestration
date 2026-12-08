@@ -1,0 +1,26 @@
+{
+  "taskbench": {
+    "cases": 300,
+    "unanimous_cases": 111,
+    "unanimous_vote_correct": 63,
+    "exact_swarm": 119,
+    "exact_with_unanimity_stop": 119,
+    "changed_exact_verdicts": 0,
+    "swarm_tokens": 4221673,
+    "tokens_saved": 466603,
+    "cases_with_exact_candidate": 123,
+    "swarm_exact_without_exact_candidate": 1
+  },
+  "musique-ans": {
+    "cases": 300,
+    "unanimous_cases": 200,
+    "unanimous_vote_correct": 133,
+    "exact_swarm": 161,
+    "exact_with_unanimity_stop": 161,
+    "changed_exact_verdicts": 0,
+    "swarm_tokens": 4765397,
+    "tokens_saved": 787690,
+    "cases_with_exact_candidate": 174,
+    "swarm_exact_without_exact_candidate": 0
+  }
+}

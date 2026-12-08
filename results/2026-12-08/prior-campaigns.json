@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-07",
+  "holdout": {
+    "taskbench": {
+      "solo": {
+        "correct": 25,
+        "n": 80
+      },
+      "verifier": {
+        "correct": 28,
+        "n": 80
+      }
+    },
+    "musique-ans": {
+      "solo": {
+        "correct": 42,
+        "n": 80
+      },
+      "verifier": {
+        "correct": 43,
+        "n": 80
+      }
+    },
+    "workbench": {
+      "solo": {
+        "correct": 31,
+        "n": 40
+      },
+      "verifier": {
+        "correct": 34,
+        "n": 40
+      }
+    }
+  },
+  "development_graph_swarm": {
+    "cases": 50,
+    "solo_exact": 19,
+    "planner_exact_rescored_offline": 20,
+    "final_exact": 12,
+    "final_invalid": 18,
+    "parameter_expert_unusable": 37,
+    "parameter_expert_calls": 49
+  },
+  "development_transactional_workbench": {
+    "cases": 50,
+    "solo_exact": 38,
+    "transactional_exact": 37,
+    "multi_domain": {
+      "solo": {
+        "correct": 0,
+        "cases": 6
+      },
+      "verifier": {
+        "correct": 0,
+        "cases": 6
+      },
+      "guardian": {
+        "correct": 0,
+        "cases": 6
+      },
+      "transactional": {
+        "correct": 1,
+        "cases": 6
+      }
+    }
+  }
+}
