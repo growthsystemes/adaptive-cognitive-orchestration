@@ -34,7 +34,7 @@ def export_trial(dataset, row, session):
         record["structure"] = {key: value for key, value in row["annotations"].items() if key in ANNOTATIONS}
     if candidates := row.get("candidates"):
         record["candidate_correct"] = [candidate["correct"] for candidate in candidates]
-    if row["condition"] == "swarm":
+    if row["condition"] == "swarm" and dataset != "workbench":
         ballots = Counter(session.vote_key(candidate["answer"]) for candidate in candidates
                           if candidate["answer"] is not None)
         coordinator, = (step for step in steps if step["role"] == "coordinator")

@@ -34,6 +34,24 @@ python3.12 scripts/reproduce.py musique-ans \
 
 Chaque sortie est un nouveau fichier. Pour reprendre après une interruption ou une erreur de transport, relancer avec la même configuration, un nouveau `--out` et `--resume chemin/vers/la-trace-précédente.jsonl`. Chaque jeu exécute ses cas séquentiellement dans la configuration de référence. Swarm lance les trois candidats d’un même cas en parallèle.
 
+### Exécuter Vote et Swarm sur WorkBench
+
+Le lanceur de recherche accepte aussi un vote ou une synthèse **à chaque tour** dans le simulateur. Cette expérience utilise une trace distincte de la campagne du 8 décembre. Après la préparation des données et des dépendances WorkBench, cette commande exécute les deux configurations sur 53 cas, un par gabarit.
+
+```bash
+mkdir -p local-runs
+.venv/bin/python benchmarks/qwen_swarm/research.py workbench --cache .cache \
+  --split holdout --sample-seed 42 --seeds 42 --thinking --budget 35840 \
+  --workbench-max-agent-turns 20 --arms swarm vote --case-limit 53 \
+  --url http://127.0.0.1:8000/v1 --out local-runs/workbench-ensembles-53.jsonl
+```
+
+Pour les 530 cas, omettre `--case-limit 53` et choisir un nouveau fichier de sortie. Pour afficher le plan sans inférence, remplacer `--url … --out …` par `--plan`. Le lanceur écrit les appels, les tokens, la durée de chaque essai et le verdict du scoreur WorkBench dans la trace JSONL.
+
+Les trois candidats voient le même historique et proposent en parallèle un appel d’outil ou une clôture. Vote retient la proposition valide la plus fréquente. Un appel est identifié par le nom de l’outil et ses arguments, indépendamment de l’ordre des clés. Deux clôtures concordent si leur texte est identique. En cas d’égalité, l’ordre des candidats fixé par les graines départage les propositions. Swarm demande à un quatrième appel de choisir ou de corriger la directive. Si sa sortie est invalide, le vote sert de repli.
+
+Seule la directive retenue peut agir sur le simulateur. Chaque architecture poursuit sa propre trajectoire après l’observation. Les traces identifient le tour (`workbench_turn`), la validité de chaque proposition (`valid_output`) et la directive retenue (`selected_action`). Chaque appel est plafonné à 1 024 tokens et à un quart du budget de génération encore disponible pour ce tour. Les trois candidats ont ainsi la même allocation dans les deux modes à budget restant égal. La consommation effective des appels est déduite du budget global et les 20 tours incluent la clôture.
+
 ### Rejouer le vote
 
 Le vote consomme la trace Swarm, vérifie la sélection et score les propositions déjà enregistrées sans appeler le modèle. Le même cache de données doit être disponible.

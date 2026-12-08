@@ -107,10 +107,11 @@ class PublicSession(Session):
         return musique_prediction(value, task.request, paragraph_ids=task.paragraph_ids,
                                   quality=task.quality_contracts)
 
-    def parallel(self, specs):
+    def parallel(self, specs, *, raw_calls=False):
         def branch(spec):
             child = PublicSession(self.task, self.complete, self.seed)
-            return child.solve(*spec), child.steps
+            operation = child.call if raw_calls else child.solve
+            return operation(*spec), child.steps
 
         with ThreadPoolExecutor(len(specs)) as pool:
             results = list(pool.map(branch, specs))
@@ -329,6 +330,8 @@ def evaluate(case, dataset, arm, seed, budget, complete, work=None, policy=None,
         elif work:
             guard = chosen if chosen in ("guardian", "transactional") else None
             control = {"guard": guard, "limits": workbench_limits} if guard or workbench_limits else {}
+            if chosen in ("swarm", "vote"):
+                control["ensemble"] = chosen
             answer = work.run(session, remaining, review=(chosen == "loop"), advice=advice,
                               verify_writes=chosen == "verifier" or guard is not None,
                               max_calls=workbench_max_calls, **control)
@@ -651,8 +654,9 @@ def arguments(argv):
     if "gold-evidence" in args.arms and (args.split != "dev" or args.arms != ["gold-evidence"]
                                         or args.reference_arm or args.router_dev):
         parser.error("Gold evidence is a separate development-only diagnostic")
-    if args.dataset in data.TOOL_DATASETS and STATIC_ENSEMBLES.intersection(args.arms):
-        parser.error("Tool environments support one executing agent per condition")
+    unsupported = {"best-of-n"} if args.dataset == "workbench" else STATIC_ENSEMBLES
+    if args.dataset in data.TOOL_DATASETS and unsupported.intersection(args.arms):
+        parser.error("Unsupported ensemble for this tool environment")
     if args.case_limit is not None and (args.dataset not in ("taskbench", "musique-ans", "workbench") or args.case_limit < 1):
         parser.error("--case-limit requires TaskBench, MuSiQue-Ans or WorkBench and a positive value")
     for option, value in (("--workbench-max-calls", args.workbench_max_calls),

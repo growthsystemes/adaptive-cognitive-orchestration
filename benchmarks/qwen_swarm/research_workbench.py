@@ -1,5 +1,6 @@
 """Use the pinned WorkBench tools and evaluator against local synthetic state."""
 
+from collections import Counter
 from contextlib import chdir, contextmanager
 from dataclasses import dataclass
 import inspect
@@ -82,10 +83,10 @@ class Workbench:
             return action, f"Tool error: {exc}"
 
     def run(self, session, budget, review=False, advice="", verify_writes=False, max_calls=None,
-            *, guard=None, limits=None):
+            *, guard=None, limits=None, ensemble=None):
         self.reset()
         try:
-            return self.execute(session, budget, review, advice, verify_writes, max_calls, guard, limits)
+            return self.execute(session, budget, review, advice, verify_writes, max_calls, guard, limits, ensemble)
         finally:
             self.reset()
 
@@ -159,12 +160,58 @@ class Workbench:
         snapshots = [self.target_snapshot(call) for call in calls]
         return snapshots if all(snapshots) else None
 
-    def execute(self, session, budget, review, advice, verify_writes=False, max_calls=None, guard=None, limits=None):
+    def proposal(self, step, closing):
+        directive, value = tool_output(step["text"], allow_plain_final=step.get("finish") != "length")
+        if directive == "CALL":
+            if closing or self.validate_call(value)[1]:
+                return None
+            value = {"name": value["name"], "args": value["args"]}
+        return (directive, value) if directive else None
+
+    def ensemble_turn(self, session, mode, prompt, available, index, closing):
+        # Identical candidate caps and seeds in both arms for the same remaining budget.
+        cap = min(1024, available // 4)
+        offset = 1000 + 4 * index
+        start = len(session.steps)
+        replies = session.parallel([("action-candidate", prompt, cap, offset + i) for i in range(3)],
+                                   raw_calls=True)
+        steps = session.steps[start:]
+        spent = sum(max(1, tokens) for _, tokens in replies)
+        proposals = [self.proposal(step, closing) for step in steps]
+        # In a tie, Counter preserves the fixed candidate order returned by parallel().
+        keys = [json.dumps(p, sort_keys=True, ensure_ascii=False) if p else None for p in proposals]
+        counts = Counter(k for k in keys if k is not None)
+        selected = keys.index(counts.most_common(1)[0][0]) if counts else None
+        if mode == "swarm" and not any("error" in step for step in steps):
+            candidates = json.dumps([text for text, _ in replies], ensure_ascii=False)
+            coordinator_prompt = (prompt + "\nIndependent proposed directives:\n" + candidates
+                                  + "\nCheck these proposals against the request and observations. "
+                                    "Return one corrected directive in the required format.")
+            _, tokens = session.call("action-coordinator", coordinator_prompt, cap, offset + 3)
+            spent += max(1, tokens)
+            steps.append(session.steps[-1])
+            proposals.append(self.proposal(steps[-1], closing))
+            if proposals[-1] is not None:
+                selected = 3
+        for step, proposal in zip(steps, proposals):
+            step.update(workbench_turn=index + 1, valid_output=proposal is not None)
+        if any("error" in step for step in steps):
+            return None, None, next(step for step in steps if "error" in step), spent
+        if selected is None:
+            return None, None, steps[-1], spent
+        steps[selected]["selected_action"] = True
+        directive, value = proposals[selected]
+        return directive, value, steps[selected], spent
+
+    def execute(self, session, budget, review, advice, verify_writes=False, max_calls=None, guard=None, limits=None,
+                ensemble=None):
         transcript, actions = [], []
         blocked_writes, observed = {}, set()
         call_limit = max_calls if max_calls is not None else float("inf")
         limits = limits or WorkbenchLimits()
         agent_turns = limits.agent_turns or 60
+        calls_per_turn = {"vote": 3, "swarm": 4, None: 1}[ensemble]
+        min_budget = 4 if ensemble else 1
         verification_count = 0
 
         def can_review():
@@ -188,21 +235,25 @@ class Workbench:
                 'Use at most eight distinct targets. Use ordinary CALL for dependent actions.'
             )
         for index in range(agent_turns):
-            if budget <= 0 or len(session.steps) >= call_limit:
+            if budget < min_budget or len(session.steps) + calls_per_turn > call_limit:
                 break
             context = instructions + "\nTranscript:\n" + json.dumps(transcript, ensure_ascii=False)
             closing = limits.agent_turns is not None and (index == agent_turns - 1
-                                                           or len(session.steps) + 1 >= call_limit
-                                                           or budget <= CLOSURE_TOKENS)
+                                                           or len(session.steps) + 2 * calls_per_turn > call_limit
+                                                           or budget < CLOSURE_TOKENS + min_budget)
             directive_prompt = ('Return FINAL: "summarize the confirmed result or remaining work".'
                                 if closing else TOOL_FORMAT)
             cap = budget if closing or limits.agent_turns is None else budget - CLOSURE_TOKENS
-            text, spent = session.call("tool-agent", context + "\n" + directive_prompt, min(cap, 1024), 100 + index)
+            prompt = context + "\n" + directive_prompt
+            if ensemble:
+                directive, value, step, spent = self.ensemble_turn(session, ensemble, prompt, cap, index, closing)
+            else:
+                text, spent = session.call("tool-agent", prompt, min(cap, 1024), 100 + index)
+                step = session.steps[-1]
+                directive, value = tool_output(text, allow_plain_final=step.get("finish") != "length")
             budget -= max(1, spent)
-            if "error" in session.steps[-1]:
+            if "error" in step:
                 break
-            step = session.steps[-1]
-            directive, value = tool_output(text, allow_plain_final=step.get("finish") != "length")
             if directive == "FINAL":
                 if not review or closing:
                     return {"final": value, "actions": actions}
@@ -297,9 +348,11 @@ class Workbench:
             transcript.append({"call": value, "observation": observation})
             step.update(tool_call=value, observation=observation)
         result = {"final": None, "actions": actions}
-        if len(session.steps) >= call_limit:
+        if len(session.steps) + calls_per_turn > call_limit:
             result["stop_reason"] = "call_limit"
-        elif limits.agent_turns is not None and sum(step["role"] == "tool-agent" for step in session.steps) >= agent_turns:
+        elif ensemble and budget < min_budget:
+            result["stop_reason"] = "token_limit"
+        elif limits.agent_turns is not None and index + 1 == agent_turns:
             result["stop_reason"] = "agent_turn_limit"
         return result
 

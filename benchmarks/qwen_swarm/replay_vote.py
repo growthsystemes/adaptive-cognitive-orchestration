@@ -10,6 +10,8 @@ from research_scores import musique_score, taskbench_score
 def replay(trace, cache):
     with trace.open(encoding="utf-8") as file:
         header = json.loads(next(file))
+        if header["dataset"] == "workbench":
+            raise ValueError("WorkBench vote requires its own live trajectory; run workbench --arms vote")
         baseline = {}
         swarm = {}
         for line in file:

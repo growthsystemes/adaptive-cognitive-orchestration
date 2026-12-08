@@ -12,7 +12,7 @@ from research_environments import BrowseTrial, CraftingTrial, FinanceTrial, Tool
 from research_external import swebench, terminalbench
 from research_output import json_output, tool_output
 from research_scores import musique_prediction, musique_score, taskbench_prediction, taskbench_score
-from research_workbench import Workbench
+from research_workbench import Workbench, WorkbenchLimits
 
 
 def completion(prompt, cap, seed):
@@ -190,6 +190,107 @@ class PublicResearchTests(unittest.TestCase):
                          dict(final=None, actions=[], stop_reason="call_limit"))
         writer.assert_called_once()
         work.dispatch.assert_not_called()
+
+    def test_workbench_ensembles_select_once_per_turn_and_account_for_every_proposal(self):
+        work = Workbench.__new__(Workbench)
+        work.catalog = "write(id, label)"
+        work.tools = {"write": Mock(func=lambda id, label: None)}
+        work.reset = Mock()
+        work.dispatch = Mock(return_value=("executed", "unique observation"))
+        case = data.Case("work", "group", "email", "Update the label", {"actions": ["private-gold"]})
+        work.score = lambda answer, gold: (answer["final"] == "Done", {})
+        # Equivalent arguments in different orders must vote together.
+        replies = ['CALL: {"name":"write","args":{"id":"other","label":"A"}}',
+                   'CALL: {"name":"write","args":{"label":"A","id":"target"}}',
+                   'CALL: {"args":{"id":"target","label":"A"},"name":"write"}']
+        for arm, synthesis, target, fallback in (
+            ("vote", None, "target", False),
+            ("swarm", replies[0], "other", False),
+            ("swarm", 'CALL: {"name":"unknown","args":{}}', "target", True),
+        ):
+            with self.subTest(arm=arm, synthesis=synthesis):
+                work.dispatch.reset_mock()
+
+                def complete(prompt, cap, seed):
+                    self.assertNotIn("private-gold", prompt)
+                    offset = seed - 42 - 1000
+                    if offset >= 4:
+                        self.assertIn("unique observation", prompt)
+                        text = 'FINAL: "Done"'
+                    elif offset == 3:
+                        self.assertIn("Independent proposed directives:", prompt)
+                        text = synthesis
+                    else:
+                        text = replies[offset]
+                    return text, dict(input_tokens=20, output_tokens=10, finish="stop")
+
+                row = research.evaluate(case, "workbench", arm, 42, 5000, complete, work,
+                                        workbench_limits=WorkbenchLimits(agent_turns=2))
+                self.assertTrue(row["correct"], row)
+                work.dispatch.assert_called_once_with({"name": "write", "args": {"id": target, "label": "A"}})
+                calls = 3 if arm == "vote" else 4
+                self.assertEqual(len(row["steps"]), 2 * calls)
+                self.assertEqual((row["input_tokens"], row["output_tokens"]), (40 * calls, 20 * calls))
+                for turn in (1, 2):
+                    steps = [s for s in row["steps"] if s["workbench_turn"] == turn]
+                    self.assertEqual(sum(bool(s.get("selected_action")) for s in steps), 1)
+                    self.assertEqual([s["offset"] for s in steps[:3]], [1000 + (turn - 1) * 4 + i for i in range(3)])
+                if fallback:
+                    self.assertFalse(row["steps"][3]["valid_output"])
+                    self.assertTrue(row["steps"][1]["selected_action"])
+
+    def test_workbench_vote_tie_and_invalid_proposals(self):
+        work = Workbench.__new__(Workbench)
+        work.catalog, work.tools = "", {}
+        work.reset, work.dispatch = Mock(), Mock()
+        task = research.Prompt("workbench", "Request", "Request", False)
+        for replies, expected in (
+            (["invalid", 'FINAL: "first valid"', 'FINAL: "second valid"'], "first valid"),
+            (['CALL: {"name":"unknown","args":{}}'] * 3, None),
+        ):
+            def complete(prompt, cap, seed):
+                return replies[(seed - 1042) % 4], dict(input_tokens=2, output_tokens=1, finish="stop")
+
+            session = research.PublicSession(task, complete, 42)
+            result = work.run(session, 5000, limits=WorkbenchLimits(agent_turns=3), ensemble="vote")
+            self.assertEqual(result["final"], expected)
+            self.assertEqual(len(session.steps), 3 if expected else 6)
+            work.dispatch.assert_not_called()
+
+    def test_workbench_ensemble_bounds_and_failures(self):
+        work = Workbench.__new__(Workbench)
+        work.reset, work.dispatch = Mock(), Mock()
+        work.catalog = "write(id)"
+        work.tools = {"write": Mock(func=lambda id: None)}
+        task = research.Prompt("workbench", "Request", "Request", False)
+        for arm, calls in (("vote", 3), ("swarm", 4)):
+            def complete(prompt, cap, seed):
+                return 'CALL: {"name":"write","args":{"id":"x"}}', dict(
+                    input_tokens=2, output_tokens=cap, finish="stop")
+
+            session = research.PublicSession(task, complete, 42)
+            limits = WorkbenchLimits(agent_turns=20)
+            answer = work.run(session, 200, max_calls=calls-1, limits=limits, ensemble=arm)
+            self.assertEqual(answer["stop_reason"], "call_limit")
+            self.assertFalse(session.steps)
+            # Forced closure rejects CALLs even from the coordinator.
+            answer = work.run(session, 201, max_calls=calls, limits=limits, ensemble=arm)
+            self.assertIsNone(answer["final"])
+            self.assertEqual(len(session.steps), calls)
+            self.assertLessEqual(sum(s["cap"] for s in session.steps), 201)
+            work.dispatch.assert_not_called()
+
+            def interrupted(prompt, cap, seed):
+                if seed == 1043:
+                    raise RuntimeError("interrupted candidate")
+                return complete(prompt, cap, seed)
+
+            session = research.PublicSession(task, interrupted, 42)
+            answer = work.run(session, 5000, limits=limits, ensemble=arm)
+            self.assertIsNone(answer["final"])
+            self.assertEqual(len(session.steps), 3)
+            self.assertIn("error", session.steps[1])
+            work.dispatch.assert_not_called()
 
     def test_workbench_reuses_rejection_until_new_tool_evidence(self):
         work = Workbench.__new__(Workbench)
