@@ -1,71 +1,121 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="375" viewBox="0 0 1000 375" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="375" viewBox="0 0 1200 375" role="img" aria-labelledby="title description">
 <title id="title">Compromis entre exactitude et consommation</title>
-<desc id="description">La frontière observée comprend Solo, Loop et Swarm sur TaskBench, et Solo et Loop sur MuSiQue-Ans. Chaque point représente une architecture sur 300 cas.</desc>
-<rect width="1000" height="375" rx="8" fill="#ffffff"/>
+<desc id="description">La frontière observée comprend Solo, Loop et Swarm sur TaskBench, Solo et Loop sur MuSiQue-Ans et Solo, Verifier, Vote et Swarm sur WorkBench. Chaque point représente une architecture sur les cas communs du jeu.</desc>
+<rect width="1200" height="375" rx="8" fill="#ffffff"/>
 <g font-family="DejaVu Sans, sans-serif" fill="#20354a">
-<text x="64" y="31" font-size="22" font-weight="bold">TaskBench</text>
-<line x1="64" y1="235.81506849315073" x2="482" y2="235.81506849315073" stroke="#d9e2e8"/>
-<text x="54" y="240.81506849315073" font-size="13" text-anchor="end">34 %</text>
-<line x1="64" y1="182.9383561643836" x2="482" y2="182.9383561643836" stroke="#d9e2e8"/>
-<text x="54" y="187.9383561643836" font-size="13" text-anchor="end">36 %</text>
-<line x1="64" y1="130.06164383561642" x2="482" y2="130.06164383561642" stroke="#d9e2e8"/>
-<text x="54" y="135.06164383561642" font-size="13" text-anchor="end">38 %</text>
-<line x1="64" y1="77.18493150684927" x2="482" y2="77.18493150684927" stroke="#d9e2e8"/>
-<text x="54" y="82.18493150684927" font-size="13" text-anchor="end">40 %</text>
-<line x1="89.48780487804878" y1="253" x2="89.48780487804878" y2="258" stroke="#788997"/>
-<text x="89.48780487804878" y="277" font-size="14" text-anchor="middle">1×</text>
-<line x1="191.4390243902439" y1="253" x2="191.4390243902439" y2="258" stroke="#788997"/>
-<text x="191.4390243902439" y="277" font-size="14" text-anchor="middle">2×</text>
-<line x1="293.39024390243907" y1="253" x2="293.39024390243907" y2="258" stroke="#788997"/>
-<text x="293.39024390243907" y="277" font-size="14" text-anchor="middle">3×</text>
-<line x1="395.3414634146341" y1="253" x2="395.3414634146341" y2="258" stroke="#788997"/>
-<text x="395.3414634146341" y="277" font-size="14" text-anchor="middle">4×</text>
-<line x1="64" y1="253" x2="482" y2="253" stroke="#788997"/>
-<path d="M89.488,218.189L205,121.249L440.724,85.998" fill="none" stroke="#006d72" stroke-width="2.5"/>
-<circle cx="89.48780487804878" cy="218.18949771689506" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
-<text x="97.48780487804878" y="231.18949771689506" text-anchor="start" font-size="16" fill="#006d72">Solo</text>
-<circle cx="205.00027304351684" cy="121.2488584474885" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
-<text x="213.00027304351684" y="111.2488584474885" text-anchor="start" font-size="16" fill="#006d72">Loop</text>
-<circle cx="440.72382295439246" cy="85.9977168949772" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
-<text x="432.72382295439246" y="75.9977168949772" text-anchor="end" font-size="16" fill="#006d72">Swarm</text>
-<path d="M 249.92017822407072 186.25114155251148 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
-<text x="257.9201782240707" y="181.75114155251148" text-anchor="start" font-size="16" fill="#536477">Verifier</text>
-<path d="M 295.59108867319344 124.56164383561642 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
-<text x="303.59108867319344" y="120.06164383561642" text-anchor="start" font-size="16" fill="#536477">Vote</text>
-<text x="554" y="31" font-size="22" font-weight="bold">MuSiQue-Ans</text>
-<line x1="554" y1="235.81506849315073" x2="972" y2="235.81506849315073" stroke="#d9e2e8"/>
-<text x="544" y="240.81506849315073" font-size="13" text-anchor="end">50 %</text>
-<line x1="554" y1="182.9383561643836" x2="972" y2="182.9383561643836" stroke="#d9e2e8"/>
-<text x="544" y="187.9383561643836" font-size="13" text-anchor="end">52 %</text>
-<line x1="554" y1="130.06164383561642" x2="972" y2="130.06164383561642" stroke="#d9e2e8"/>
-<text x="544" y="135.06164383561642" font-size="13" text-anchor="end">54 %</text>
-<line x1="554" y1="77.18493150684927" x2="972" y2="77.18493150684927" stroke="#d9e2e8"/>
-<text x="544" y="82.18493150684927" font-size="13" text-anchor="end">56 %</text>
-<line x1="579.4878048780487" y1="253" x2="579.4878048780487" y2="258" stroke="#788997"/>
-<text x="579.4878048780487" y="277" font-size="14" text-anchor="middle">1×</text>
-<line x1="681.439024390244" y1="253" x2="681.439024390244" y2="258" stroke="#788997"/>
-<text x="681.439024390244" y="277" font-size="14" text-anchor="middle">2×</text>
-<line x1="783.3902439024391" y1="253" x2="783.3902439024391" y2="258" stroke="#788997"/>
-<text x="783.3902439024391" y="277" font-size="14" text-anchor="middle">3×</text>
-<line x1="885.3414634146342" y1="253" x2="885.3414634146342" y2="258" stroke="#788997"/>
-<text x="885.3414634146342" y="277" font-size="14" text-anchor="middle">4×</text>
-<line x1="554" y1="253" x2="972" y2="253" stroke="#788997"/>
-<path d="M579.488,209.377L679.996,121.249" fill="none" stroke="#006d72" stroke-width="2.5"/>
-<circle cx="579.4878048780487" cy="209.37671232876713" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
-<text x="587.4878048780487" y="222.37671232876713" text-anchor="start" font-size="16" fill="#006d72">Solo</text>
-<circle cx="679.9964933675105" cy="121.2488584474885" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
-<text x="687.9964933675105" y="111.2488584474885" text-anchor="start" font-size="16" fill="#006d72">Loop</text>
-<path d="M 892.3467742791975 133.37442922374436 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
-<text x="884.3467742791975" y="128.87442922374436" text-anchor="end" font-size="16" fill="#536477">Swarm</text>
-<path d="M 720.3124151533004 177.4383561643836 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
-<text x="728.3124151533004" y="172.9383561643836" text-anchor="start" font-size="16" fill="#536477">Verifier</text>
-<path d="M 781.4625168912482 221.5022831050228 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
-<text x="789.4625168912482" y="217.0022831050228" text-anchor="start" font-size="16" fill="#536477">Vote</text>
-<text x="500" y="312" text-anchor="middle" font-size="16">Tokens par cas, rapportés à Solo sur chaque jeu</text>
-<text x="18" y="161" transform="rotate(-90 18 161)" text-anchor="middle" font-size="15">Exactitude</text>
-<line x1="210" y1="348" x2="246" y2="348" stroke="#006d72"/>
-<circle cx="228" cy="348" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
-<text x="256" y="353" font-size="16">Frontière de Pareto observée</text>
-<path d="M 558 342.5 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
-<text x="575" y="353" font-size="16">Architecture dominée</text>
+<text x="78.00" y="31.00" text-anchor="start" font-size="22" font-weight="bold">TaskBench</text>
+<text x="396.00" y="31.00" text-anchor="end" font-size="14" fill="#475b70">300 cas</text>
+<line x1="78" y1="253.00" x2="396" y2="253.00" stroke="#d9e2e8"/>
+<text x="68.00" y="258.00" text-anchor="end" font-size="13">30 %</text>
+<line x1="78" y1="220.83" x2="396" y2="220.83" stroke="#d9e2e8"/>
+<text x="68.00" y="225.83" text-anchor="end" font-size="13">32 %</text>
+<line x1="78" y1="188.67" x2="396" y2="188.67" stroke="#d9e2e8"/>
+<text x="68.00" y="193.67" text-anchor="end" font-size="13">34 %</text>
+<line x1="78" y1="156.50" x2="396" y2="156.50" stroke="#d9e2e8"/>
+<text x="68.00" y="161.50" text-anchor="end" font-size="13">36 %</text>
+<line x1="78" y1="124.33" x2="396" y2="124.33" stroke="#d9e2e8"/>
+<text x="68.00" y="129.33" text-anchor="end" font-size="13">38 %</text>
+<line x1="78" y1="92.17" x2="396" y2="92.17" stroke="#d9e2e8"/>
+<text x="68.00" y="97.17" text-anchor="end" font-size="13">40 %</text>
+<line x1="78" y1="60.00" x2="396" y2="60.00" stroke="#d9e2e8"/>
+<text x="68.00" y="65.00" text-anchor="end" font-size="13">42 %</text>
+<line x1="128.02" y1="253" x2="128.02" y2="258" stroke="#788997"/>
+<text x="128.02" y="277.00" text-anchor="middle" font-size="14">1×</text>
+<line x1="199.48" y1="253" x2="199.48" y2="258" stroke="#788997"/>
+<text x="199.48" y="277.00" text-anchor="middle" font-size="14">2×</text>
+<line x1="270.94" y1="253" x2="270.94" y2="258" stroke="#788997"/>
+<text x="270.94" y="277.00" text-anchor="middle" font-size="14">3×</text>
+<line x1="342.40" y1="253" x2="342.40" y2="258" stroke="#788997"/>
+<text x="342.40" y="277.00" text-anchor="middle" font-size="14">4×</text>
+<line x1="78" y1="253" x2="396" y2="253" stroke="#788997"/>
+<path d="M128.022,177.944L208.989,118.972L374.214,97.528" fill="none" stroke="#006d72" stroke-width="2.5"/>
+<circle cx="128.02" cy="177.94" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="136.02" y="190.94" text-anchor="start" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Solo</text>
+<circle cx="208.99" cy="118.97" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="216.99" y="108.97" text-anchor="start" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Loop</text>
+<circle cx="374.21" cy="97.53" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="366.21" y="87.53" text-anchor="end" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Swarm</text>
+<path d="M 272.49 118.83 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="282.49" y="130.33" text-anchor="start" font-size="16" fill="#536477" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Vote</text>
+<path d="M 240.47 156.36 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="248.47" y="157.86" text-anchor="start" font-size="16" fill="#536477" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Verifier</text>
+<text x="468.00" y="31.00" text-anchor="start" font-size="22" font-weight="bold">MuSiQue-Ans</text>
+<text x="786.00" y="31.00" text-anchor="end" font-size="14" fill="#475b70">300 cas</text>
+<line x1="468" y1="253.00" x2="786" y2="253.00" stroke="#d9e2e8"/>
+<text x="458.00" y="258.00" text-anchor="end" font-size="13">46 %</text>
+<line x1="468" y1="220.83" x2="786" y2="220.83" stroke="#d9e2e8"/>
+<text x="458.00" y="225.83" text-anchor="end" font-size="13">48 %</text>
+<line x1="468" y1="188.67" x2="786" y2="188.67" stroke="#d9e2e8"/>
+<text x="458.00" y="193.67" text-anchor="end" font-size="13">50 %</text>
+<line x1="468" y1="156.50" x2="786" y2="156.50" stroke="#d9e2e8"/>
+<text x="458.00" y="161.50" text-anchor="end" font-size="13">52 %</text>
+<line x1="468" y1="124.33" x2="786" y2="124.33" stroke="#d9e2e8"/>
+<text x="458.00" y="129.33" text-anchor="end" font-size="13">54 %</text>
+<line x1="468" y1="92.17" x2="786" y2="92.17" stroke="#d9e2e8"/>
+<text x="458.00" y="97.17" text-anchor="end" font-size="13">56 %</text>
+<line x1="468" y1="60.00" x2="786" y2="60.00" stroke="#d9e2e8"/>
+<text x="458.00" y="65.00" text-anchor="end" font-size="13">58 %</text>
+<line x1="518.02" y1="253" x2="518.02" y2="258" stroke="#788997"/>
+<text x="518.02" y="277.00" text-anchor="middle" font-size="14">1×</text>
+<line x1="589.48" y1="253" x2="589.48" y2="258" stroke="#788997"/>
+<text x="589.48" y="277.00" text-anchor="middle" font-size="14">2×</text>
+<line x1="660.94" y1="253" x2="660.94" y2="258" stroke="#788997"/>
+<text x="660.94" y="277.00" text-anchor="middle" font-size="14">3×</text>
+<line x1="732.40" y1="253" x2="732.40" y2="258" stroke="#788997"/>
+<text x="732.40" y="277.00" text-anchor="middle" font-size="14">4×</text>
+<line x1="468" y1="253" x2="786" y2="253" stroke="#788997"/>
+<path d="M518.022,172.583L588.472,118.972" fill="none" stroke="#006d72" stroke-width="2.5"/>
+<circle cx="518.02" cy="172.58" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="526.02" y="185.58" text-anchor="start" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Solo</text>
+<circle cx="588.47" cy="118.97" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="596.47" y="108.97" text-anchor="start" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Loop</text>
+<path d="M 737.31 124.19 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="729.31" y="125.69" text-anchor="end" font-size="16" fill="#536477" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Swarm</text>
+<path d="M 659.59 177.81 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="667.59" y="179.31" text-anchor="start" font-size="16" fill="#536477" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Vote</text>
+<path d="M 616.73 151.00 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="624.73" y="152.50" text-anchor="start" font-size="16" fill="#536477" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Verifier</text>
+<text x="858.00" y="31.00" text-anchor="start" font-size="22" font-weight="bold">WorkBench</text>
+<text x="1176.00" y="31.00" text-anchor="end" font-size="14" fill="#475b70">317 cas</text>
+<line x1="858" y1="253.00" x2="1176" y2="253.00" stroke="#d9e2e8"/>
+<text x="848.00" y="258.00" text-anchor="end" font-size="13">80 %</text>
+<line x1="858" y1="220.83" x2="1176" y2="220.83" stroke="#d9e2e8"/>
+<text x="848.00" y="225.83" text-anchor="end" font-size="13">82 %</text>
+<line x1="858" y1="188.67" x2="1176" y2="188.67" stroke="#d9e2e8"/>
+<text x="848.00" y="193.67" text-anchor="end" font-size="13">84 %</text>
+<line x1="858" y1="156.50" x2="1176" y2="156.50" stroke="#d9e2e8"/>
+<text x="848.00" y="161.50" text-anchor="end" font-size="13">86 %</text>
+<line x1="858" y1="124.33" x2="1176" y2="124.33" stroke="#d9e2e8"/>
+<text x="848.00" y="129.33" text-anchor="end" font-size="13">88 %</text>
+<line x1="858" y1="92.17" x2="1176" y2="92.17" stroke="#d9e2e8"/>
+<text x="848.00" y="97.17" text-anchor="end" font-size="13">90 %</text>
+<line x1="858" y1="60.00" x2="1176" y2="60.00" stroke="#d9e2e8"/>
+<text x="848.00" y="65.00" text-anchor="end" font-size="13">92 %</text>
+<line x1="908.02" y1="253" x2="908.02" y2="258" stroke="#788997"/>
+<text x="908.02" y="277.00" text-anchor="middle" font-size="14">1×</text>
+<line x1="979.48" y1="253" x2="979.48" y2="258" stroke="#788997"/>
+<text x="979.48" y="277.00" text-anchor="middle" font-size="14">2×</text>
+<line x1="1050.94" y1="253" x2="1050.94" y2="258" stroke="#788997"/>
+<text x="1050.94" y="277.00" text-anchor="middle" font-size="14">3×</text>
+<line x1="1122.40" y1="253" x2="1122.40" y2="258" stroke="#788997"/>
+<text x="1122.40" y="277.00" text-anchor="middle" font-size="14">4×</text>
+<line x1="858" y1="253" x2="1176" y2="253" stroke="#788997"/>
+<path d="M908.022,210.382L925.199,195.161L1069.984,129.204L1109.042,98.762" fill="none" stroke="#006d72" stroke-width="2.5"/>
+<circle cx="908.02" cy="210.38" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="898.02" y="215.38" text-anchor="end" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Solo</text>
+<path d="M 930.71 225.18 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="940.71" y="235.68" text-anchor="start" font-size="16" fill="#536477" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Loop</text>
+<circle cx="1109.04" cy="98.76" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="1101.04" y="88.76" text-anchor="end" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Swarm</text>
+<circle cx="1069.98" cy="129.20" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="1061.98" y="119.20" text-anchor="end" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Vote</text>
+<circle cx="925.20" cy="195.16" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="934.20" y="213.16" text-anchor="start" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Verifier</text>
+<text x="600.00" y="312.00" text-anchor="middle" font-size="16">Tokens par cas, multiple de Solo sur chaque jeu</text>
+<text x="16.00" y="152.50" text-anchor="middle" font-size="15" transform="rotate(-90 16 152.5)">Exactitude</text>
+<line x1="310.0" y1="348" x2="346.0" y2="348" stroke="#006d72"/>
+<circle cx="328.00" cy="348.00" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="356.00" y="353.00" text-anchor="start" font-size="16">Frontière de Pareto observée</text>
+<path d="M 658.00 342.50 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="675.00" y="353.00" text-anchor="start" font-size="16">Architecture dominée</text>
 </g></svg>
