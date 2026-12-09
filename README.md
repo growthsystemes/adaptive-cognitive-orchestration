@@ -231,3 +231,16 @@ Les architectures sont comparées sur les mêmes cas, avec un seul modèle, le r
 ```bash
 python3.12 scripts/reproduce.py taskbench
 ```
+
+## Ce qu’on en déduit
+
+L’analyse des traces complètes, appel par appel, précise ce que mesurent les scores ci-dessus. [Analyse détaillée des traces](docs/ANALYSE-DES-TRACES.md)
+
+- **Les écarts entre architectures sont du même ordre que le bruit d’un seul appel.** Sur TaskBench, six appels qui reçoivent la même consigne obtiennent de 104 à 113 plans exacts, et le Solo publié est le plus bas. Face à la moyenne d’un appel unique, Swarm gagne **+10,7 plans** au lieu de +15, et reste le seul à dépasser clairement ce bruit. La graine fixée ne rend pas la sortie reproductible.
+- **Une part importante des échecs vient de l’instrument de mesure.** Sur TaskBench, 22 corrigés sont inatteignables et les dépendances de la famille dailylifeapis encodent un ordre que la consigne ne demande pas. Sur MuSiQue-Ans, **61 à 67 échecs par architecture sont des réponses justes rejetées** par la correspondance exacte, et 35 cas reposent sur un saut faux du corrigé ; les erreurs de raisonnement nettes ne dépassent pas 7 cas par architecture. Les 300 questions ne portent que sur 144 sous-questions finales distinctes.
+- **Les appels supplémentaires corrigent surtout la forme et le seuil de réponse.** Cinq des huit corrections de Loop sur TaskBench remettent des arguments au format attendu. Sur MuSiQue-Ans, la moitié de ses corrections lèvent une abstention. Le coordinateur de Swarm reprend un candidat existant dans 260 cas sur 300 (TaskBench) et 283 sur 300 (MuSiQue-Ans) ; ses solutions nouvelles ne réussissent qu’une fois sur 46.
+- **Sur WorkBench, le gain des ensembles est un gain de robustesse à la troncature.** Avec le raisonnement activé, le plafond de 1 024 tokens par tour vide une partie des réponses, et le harnais arrête l’essai après deux sorties inexploitables. Ces arrêts causent **36 des 55 échecs de Solo**. Vote en évite la moitié, ce qui explique la totalité de son gain net ; pour Swarm, 91 %. Sur les décisions elles-mêmes, aucune architecture ne fait mieux que Solo.
+- **Un contrôle par le même modèle ne voit pas les erreurs systématiques.** La revue de Verifier signale 24,6 % des brouillons faux et 21,2 % des justes sur TaskBench. Sur WorkBench, elle bloque 7 des 24 écritures fausses et 8 écritures correctes. Les candidats d’un ensemble se trompent aussi ensemble.
+- **Le coût réel est plus faible que le coût en tokens sur WorkBench.** 96 % des tokens sont l’entrée, dont l’invite fixe de 8 294 tokens que les trois candidats reçoivent à l’identique. En la comptant une seule fois, Vote coûte **1,18 fois Solo** au lieu de 3,27. Arrêter le vote dès que deux candidats concordent donne les mêmes décisions pour 16,5 % de tokens en moins.
+
+**En pratique**, avant d’ajouter des appels au modèle : réparer la forme des sorties de façon déterministe, traiter une sortie tronquée comme une panne à rééchantillonner plutôt qu’à reformater, se servir de l’accord entre candidats pour décider de s’arrêter et non pour décider qui a raison, et appuyer la vérification sur une information externe au modèle. La prochaine campagne devrait répéter chaque configuration, corriger les cas au corrigé fautif et neutraliser la règle d’arrêt de WorkBench, pour séparer un gain de raisonnement d’un gain de robustesse.
