@@ -38,10 +38,13 @@ Une réussite exige un plan entièrement exact sur TaskBench, une réponse court
 | MuSiQue-Ans | Swarm | 161/300 (53,7 %) | 15 885 (4,07×) | 4 | 13,3 / 99,1 |
 | MuSiQue-Ans | Vote | 151/300 (50,3 %) | 11 638 (2,98×) | 3 | — |
 | MuSiQue-Ans | Verifier | 156/300 (52,0 %) | 9 297 (2,38×) | 2,25 | 16,1 / 109,9 |
-| WorkBench | Solo | **438/530 (82,6 %)** | 45 097 (1×) | 4,74 | 17,4 / 55,5 |
+| WorkBench | Solo | 438/530 (82,6 %) | 45 097 (1×) | 4,74 | 17,4 / 55,5 |
+| WorkBench | Loop | 258/317 (81,4 %) | 58 241 (1,32×) | 6,08 | 19,3 / 43,8 |
+| WorkBench | Swarm | **284/317 (89,6 %)** | 168 562 (3,81×) | 17,67 | 29,0 / 116,7 |
+| WorkBench | Vote | 278/317 (87,7 %) | 144 400 (3,27×) | 15,06 | 19,3 / 70,2 |
 | WorkBench | Verifier | 437/530 (82,5 %) | 56 172 (1,25×) | 5,88 | 21,2 / 70,4 |
 
-Les tokens (entrée et sortie) et les appels au modèle sont des moyennes par cas. Le multiple entre parenthèses rapporte la consommation à celle de Solo sur le même jeu. La p50 est la durée médiane d’un essai sur le serveur partagé. La p95 est le temps dans lequel 95 % des essais se terminent. Pour Vote, les trois appels et leurs tokens sont ceux des candidats réutilisés. Le tiret indique que la latence du vote n’a pas été mesurée séparément. [CSV des mesures](results/2026-12-08/summary.csv) · [Scores détaillés par tâche](results/2026-12-08/README.md)
+Les tokens (entrée et sortie) et les appels au modèle sont des moyennes par cas. Le multiple entre parenthèses rapporte la consommation à celle de Solo sur le même jeu. La p50 est la durée médiane d’un essai sur le serveur partagé. La p95 est le temps dans lequel 95 % des essais se terminent. Sur les jeux statiques, les trois appels de Vote et leurs tokens sont ceux des candidats réutilisés, et le tiret indique que la latence du vote n’a pas été mesurée séparément. Sur WorkBench, Loop, Swarm et Vote portent sur 317 des 530 tâches, couvrant les 53 gabarits, lors d’un run complémentaire. Leur multiple est rapporté à Solo sur ces mêmes 317 tâches, où Solo réussit aussi 82,6 %. Le vote y est exécuté à chaque tour pendant l’essai. [CSV des mesures](results/2026-12-08/summary.csv) · [CSV WorkBench à cinq architectures](results/2026-12-08-workbench-ensembles/summary.csv) · [Scores détaillés par tâche](results/2026-12-08/README.md)
 
 ### Positionnement global sur les 600 cas communs
 
