@@ -234,7 +234,7 @@ python3.12 scripts/reproduce.py taskbench
 
 ## Ce qu’on en déduit
 
-L’analyse des traces complètes, appel par appel, précise ce que mesurent les scores ci-dessus. [Analyse détaillée des traces](docs/ANALYSE-DES-TRACES.md)
+L’analyse des traces complètes, appel par appel, précise ce que mesurent les scores ci-dessus. [Analyse détaillée des traces](docs/ANALYSE-DES-TRACES.md) · [Comportement du modèle](docs/COMPORTEMENT-DU-MODELE.md)
 
 - **Les écarts entre architectures sont du même ordre que le bruit d’un seul appel.** Sur TaskBench, six appels qui reçoivent la même consigne obtiennent de 104 à 113 plans exacts, et le Solo publié est le plus bas. Face à la moyenne d’un appel unique, Swarm gagne **+10,7 plans** au lieu de +15, et reste le seul à dépasser clairement ce bruit. La graine fixée ne rend pas la sortie reproductible.
 - **Une part importante des échecs vient de l’instrument de mesure.** Sur TaskBench, 22 corrigés sont inatteignables et les dépendances de la famille dailylifeapis encodent un ordre que la consigne ne demande pas. Sur MuSiQue-Ans, **61 à 67 échecs par architecture sont des réponses justes rejetées** par la correspondance exacte, et 35 cas reposent sur un saut faux du corrigé ; les erreurs de raisonnement nettes ne dépassent pas 7 cas par architecture. Les 300 questions ne portent que sur 144 sous-questions finales distinctes.
