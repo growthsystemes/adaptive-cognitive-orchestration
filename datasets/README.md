@@ -12,4 +12,6 @@ Le [manifeste du 8 décembre 2026](2026-12-08.json) fournit, pour chaque jeu, la
 
 Les sélections `holdout` du harnais sont déterminées par groupe et graine. Sur TaskBench et MuSiQue, 80 cas par jeu avaient déjà été évalués dans une campagne réservée antérieure, et 220 groupes sont nouveaux dans cette comparaison. Sur WorkBench, 40 cas étaient déjà évalués, 360 nouvelles instances appartiennent à des gabarits déjà vus et 130 cas couvrent 13 nouveaux gabarits. Le manifeste rend ces cohortes identifiables pour les comparaisons séparées.
 
+Le [manifeste du run WorkBench complémentaire](2026-12-08-workbench-ensembles.json) reprend la sélection WorkBench dans l’ordre stratifié de `--case-limit 530`. Il liste les 317 tâches évaluées avant la limite de 8 heures et les empreintes du code exécuté.
+
 Le dépôt contient les identifiants et les mesures produites par le benchmark. Les textes, corrigés, environnements et fichiers amont sont récupérés à la source. Pour créditer les jeux, utiliser les références indiquées dans leurs dépôts et fiches respectifs.

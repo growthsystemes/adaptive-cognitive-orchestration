@@ -45,7 +45,7 @@ Le verdict exact porte sur la réponse courte et la décision de suffisance. Le 
 
 ### WorkBench · Solo arrive en tête et coûte moins cher
 
-La réussite exige à la fois l’état final attendu et une réponse de clôture. Les deux configurations testées sont Solo et Verifier.
+La réussite exige à la fois l’état final attendu et une réponse de clôture. Les deux configurations testées sont Solo et Verifier. Un run complémentaire compare les cinq configurations sur 317 de ces tâches. [Résultats WorkBench à cinq configurations](../2026-12-08-workbench-ensembles/README.md)
 
 | Configuration | Réussites | État conforme | Clôture présente | Cas avec effets indésirables | Tokens / essai (× Solo) | Appels / essai | p50 / p95 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

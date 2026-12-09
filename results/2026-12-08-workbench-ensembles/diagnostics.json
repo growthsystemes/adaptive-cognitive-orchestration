@@ -1,0 +1,260 @@
+{
+  "cases": 317,
+  "templates": 53,
+  "planned_cases": 530,
+  "stop_reason": "8-hour time limit",
+  "families": {
+    "analytics": 42,
+    "calendar": 54,
+    "customer_relationship_manager": 42,
+    "email": 42,
+    "multi_domain": 113,
+    "project_management": 24
+  },
+  "solo_exact_percent_on_subset": 82.65,
+  "solo_exact_percent_on_530": 82.64,
+  "paired": {
+    "vote_vs_loop": {
+      "wins": 27,
+      "losses": 7,
+      "pairs": 317,
+      "delta_pp": 6.31,
+      "bootstrap_95_pp": [
+        2.53,
+        10.38
+      ]
+    },
+    "swarm_vs_loop": {
+      "wins": 31,
+      "losses": 5,
+      "pairs": 317,
+      "delta_pp": 8.2,
+      "bootstrap_95_pp": [
+        4.11,
+        12.58
+      ]
+    },
+    "swarm_vs_vote": {
+      "wins": 14,
+      "losses": 8,
+      "pairs": 317,
+      "delta_pp": 1.89,
+      "bootstrap_95_pp": [
+        -0.94,
+        4.42
+      ]
+    },
+    "vote_vs_verifier": {
+      "wins": 22,
+      "losses": 9,
+      "pairs": 317,
+      "delta_pp": 4.1,
+      "bootstrap_95_pp": [
+        0.63,
+        7.57
+      ]
+    },
+    "swarm_vs_verifier": {
+      "wins": 25,
+      "losses": 6,
+      "pairs": 317,
+      "delta_pp": 5.99,
+      "bootstrap_95_pp": [
+        2.52,
+        9.49
+      ]
+    },
+    "loop_vs_verifier": {
+      "wins": 13,
+      "losses": 20,
+      "pairs": 317,
+      "delta_pp": -2.21,
+      "bootstrap_95_pp": [
+        -5.39,
+        1.26
+      ]
+    }
+  },
+  "any_configuration_exact": 298,
+  "all_configurations_exact": 231,
+  "by_reference_actions": {
+    "0": {
+      "cases": 56,
+      "solo": {
+        "exact": 47,
+        "cases_with_side_effects": 0
+      },
+      "verifier": {
+        "exact": 48,
+        "cases_with_side_effects": 0
+      },
+      "loop": {
+        "exact": 45,
+        "cases_with_side_effects": 0
+      },
+      "vote": {
+        "exact": 50,
+        "cases_with_side_effects": 0
+      },
+      "swarm": {
+        "exact": 53,
+        "cases_with_side_effects": 0
+      }
+    },
+    "1": {
+      "cases": 200,
+      "solo": {
+        "exact": 175,
+        "cases_with_side_effects": 10
+      },
+      "verifier": {
+        "exact": 181,
+        "cases_with_side_effects": 6
+      },
+      "loop": {
+        "exact": 174,
+        "cases_with_side_effects": 7
+      },
+      "vote": {
+        "exact": 180,
+        "cases_with_side_effects": 10
+      },
+      "swarm": {
+        "exact": 187,
+        "cases_with_side_effects": 8
+      }
+    },
+    "2+": {
+      "cases": 61,
+      "solo": {
+        "exact": 40,
+        "cases_with_side_effects": 5
+      },
+      "verifier": {
+        "exact": 36,
+        "cases_with_side_effects": 8
+      },
+      "loop": {
+        "exact": 39,
+        "cases_with_side_effects": 2
+      },
+      "vote": {
+        "exact": 48,
+        "cases_with_side_effects": 1
+      },
+      "swarm": {
+        "exact": 44,
+        "cases_with_side_effects": 5
+      }
+    }
+  },
+  "by_family": {
+    "analytics": {
+      "solo": 36,
+      "verifier": 37,
+      "loop": 36,
+      "vote": 40,
+      "swarm": 40,
+      "cases": 42
+    },
+    "calendar": {
+      "solo": 49,
+      "verifier": 50,
+      "loop": 51,
+      "vote": 50,
+      "swarm": 53,
+      "cases": 54
+    },
+    "customer_relationship_manager": {
+      "solo": 36,
+      "verifier": 35,
+      "loop": 32,
+      "vote": 37,
+      "swarm": 38,
+      "cases": 42
+    },
+    "email": {
+      "solo": 37,
+      "verifier": 38,
+      "loop": 40,
+      "vote": 40,
+      "swarm": 40,
+      "cases": 42
+    },
+    "multi_domain": {
+      "solo": 83,
+      "verifier": 84,
+      "loop": 78,
+      "vote": 90,
+      "swarm": 92,
+      "cases": 113
+    },
+    "project_management": {
+      "solo": 21,
+      "verifier": 21,
+      "loop": 21,
+      "vote": 21,
+      "swarm": 21,
+      "cases": 24
+    }
+  },
+  "failures": {
+    "solo": {
+      "failed": 55,
+      "state_matches_without_closure": 10,
+      "state_mismatch": 45
+    },
+    "verifier": {
+      "failed": 52,
+      "state_matches_without_closure": 10,
+      "state_mismatch": 42
+    },
+    "loop": {
+      "failed": 59,
+      "state_matches_without_closure": 20,
+      "state_mismatch": 39
+    },
+    "vote": {
+      "failed": 39,
+      "state_matches_without_closure": 8,
+      "state_mismatch": 31
+    },
+    "swarm": {
+      "failed": 33,
+      "state_matches_without_closure": 3,
+      "state_mismatch": 30
+    }
+  },
+  "calls": {
+    "loop": {
+      "model_calls": 1927,
+      "truncated_calls": 184
+    },
+    "vote": {
+      "model_calls": 4773,
+      "truncated_calls": 590,
+      "invalid_candidates": 613,
+      "candidate_calls": 4773
+    },
+    "swarm": {
+      "model_calls": 5600,
+      "truncated_calls": 703,
+      "invalid_candidates": 485,
+      "candidate_calls": 4200
+    }
+  },
+  "swarm_unanimous_turns": {
+    "turns": 1400,
+    "unanimous_turns": 686,
+    "same_directive": 625,
+    "coordinator_invalid_vote_kept": 31,
+    "different_directive": 30,
+    "coordinator_tokens_on_unanimous_turns": 6360724,
+    "swarm_tokens": 53434079,
+    "share_of_swarm_tokens": 0.119
+  },
+  "vote_unanimous_turns": {
+    "turns": 1591,
+    "unanimous_turns": 725
+  }
+}

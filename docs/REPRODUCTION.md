@@ -46,7 +46,7 @@ mkdir -p local-runs
   --url http://127.0.0.1:8000/v1 --out local-runs/workbench-ensembles-53.jsonl
 ```
 
-Pour les 530 cas, omettre `--case-limit 53` et choisir un nouveau fichier de sortie. Pour afficher le plan sans inférence, remplacer `--url … --out …` par `--plan`. Le lanceur écrit les appels, les tokens, la durée de chaque essai et le verdict du scoreur WorkBench dans la trace JSONL.
+Pour les 530 cas, remplacer `--case-limit 53` par `--case-limit 530` et choisir un nouveau fichier de sortie. Le [run publié](../results/2026-12-08-workbench-ensembles/README.md) suit l’ordre de ce plan avec Loop, Vote et Swarm et s’arrête après 317 tâches. Pour afficher le plan sans inférence, remplacer `--url … --out …` par `--plan`. Le lanceur écrit les appels, les tokens, la durée de chaque essai et le verdict du scoreur WorkBench dans la trace JSONL.
 
 Les trois candidats voient le même historique et proposent en parallèle un appel d’outil ou une clôture. Vote retient la proposition valide la plus fréquente. Un appel est identifié par le nom de l’outil et ses arguments, indépendamment de l’ordre des clés. Deux clôtures concordent si leur texte est identique. En cas d’égalité, l’ordre des candidats fixé par les graines départage les propositions. Swarm demande à un quatrième appel de choisir ou de corriger la directive. Si sa sortie est invalide, le vote sert de repli.
 

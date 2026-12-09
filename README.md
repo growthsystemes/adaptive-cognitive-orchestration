@@ -4,7 +4,7 @@
 
 | Architectures | Benchmarks publics | Cas évalués | Essais d’inférence |
 | ---: | ---: | ---: | ---: |
-| **5** | **3** | **1 130** | **3 460** |
+| **5** | **3** | **1 130** | **4 411** |
 
 - **Solo** répond directement ou agit seul avec les outils disponibles.
 - **Loop** produit un brouillon, puis le relit et le corrige.
@@ -14,7 +14,7 @@
 
 ## Trois jeux de données publics
 
-Aux essais d’inférence du 8 décembre 2026 s’ajoutent **600 votes rejoués hors ligne** sur les candidats enregistrés. Les trois jeux proviennent de travaux de recherche publiés et couvrent des capacités différentes. Le dépôt fournit la sélection exacte des cas, les versions et les empreintes des fichiers. [Manifeste de la campagne](datasets/2026-12-08.json)
+Les essais d’inférence comprennent la campagne du 8 décembre 2026 (**3 460 essais**) et un run complémentaire sur WorkBench le soir même (**951 essais** de Loop, Vote et Swarm sur 317 tâches). S’y ajoutent **600 votes rejoués hors ligne** sur les candidats enregistrés. Les trois jeux proviennent de travaux de recherche publiés et couvrent des capacités différentes. Le dépôt fournit la sélection exacte des cas, les versions et les empreintes des fichiers. [Manifeste de la campagne](datasets/2026-12-08.json)
 
 | Jeu public | Sélection et tâche évaluée ici | Usage documenté |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Aux essais d’inférence du 8 décembre 2026 s’ajoutent **600 votes rejoués 
 
 ## Ce que montrent les résultats
 
-Une réussite exige un plan entièrement exact sur TaskBench, une réponse courte exacte et une décision de suffisance correcte sur MuSiQue-Ans, ou l’état final attendu avec une réponse de clôture sur WorkBench. Sur ce dernier jeu, la campagne compare uniquement Solo et Verifier.
+Une réussite exige un plan entièrement exact sur TaskBench, une réponse courte exacte et une décision de suffisance correcte sur MuSiQue-Ans, ou l’état final attendu avec une réponse de clôture sur WorkBench. Sur ce dernier jeu, la campagne compare Solo et Verifier sur les 530 tâches. Le run complémentaire compare les cinq architectures sur 317 de ces tâches. [Résultats WorkBench à cinq architectures](#sur-workbench-voter-à-chaque-tour-paie-relire-non)
 
 | Jeu | Architecture | Réussites | Tokens / cas (× Solo) | Appels / cas | p50 / p95 (s) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -47,7 +47,7 @@ Les tokens (entrée et sortie) et les appels au modèle sont des moyennes par ca
 
 ![Exactitude en ordonnée, tokens relatifs à Solo en abscisse et latence p95 près de chaque architecture.](results/2026-12-08/performance-cout-latence.svg)
 
-Chaque point regroupe les **300 plans TaskBench et les 300 questions MuSiQue-Ans** traités par les cinq architectures. Plus le point est haut, plus l’architecture réussit de cas. Plus il est à gauche, moins elle consomme de tokens. Le coût est le rapport entre le total de tokens de l’architecture et celui de Solo sur les 600 cas. La latence indiquée est le 95ᵉ percentile des durées individuelles sur ce même ensemble. Vote réutilise les candidats de Swarm et sa latence propre n’a pas été mesurée. WorkBench figure dans le tableau par jeu, où la comparaison porte sur Solo et Verifier. [Mesures par cas](results/2026-12-08/trials.jsonl)
+Chaque point regroupe les **300 plans TaskBench et les 300 questions MuSiQue-Ans** traités par les cinq architectures. Plus le point est haut, plus l’architecture réussit de cas. Plus il est à gauche, moins elle consomme de tokens. Le coût est le rapport entre le total de tokens de l’architecture et celui de Solo sur les 600 cas. La latence indiquée est le 95ᵉ percentile des durées individuelles sur ce même ensemble. Vote réutilise les candidats de Swarm et sa latence propre n’a pas été mesurée. WorkBench est traité à part, car ses tâches interactives consomment beaucoup plus de tokens par cas. [Mesures par cas](results/2026-12-08/trials.jsonl)
 
 **Loop obtient 278 réussites sur 600 et Swarm 280.** Pour ces deux réussites nettes supplémentaires, la consommation passe de **2,05× à 4,24× Solo**, et la latence p95 de **67,2 à 87,5 s**. Sur ce lot, Loop réussit aussi davantage de cas que Vote et Verifier, avec moins de tokens que chacun d’eux. L’agrégation donne le même poids aux deux jeux et mesure uniquement la réussite exacte. Les résultats par jeu détaillent notamment la qualité des preuves.
 
@@ -74,6 +74,20 @@ Vote et Swarm partent des trois mêmes candidats, ce qui isole la contribution d
 ### Le consensus indique quand s’arrêter, même si la réponse est fausse
 
 Sur les **311 cas** où les trois candidats valides sont unanimes, **115 réponses restent incorrectes**. Pourtant, en conservant le vote sur ces cas et la synthèse sur les autres, le rejeu retrouve exactement les mêmes verdicts de réussite ou d’échec sur les 600 cas. Cette règle aurait économisé **11,1 % des tokens de Swarm sur TaskBench** et **16,5 % sur MuSiQue-Ans**. Ici, l’accord entre candidats renseigne davantage sur l’utilité d’un appel supplémentaire que sur la justesse de la réponse. [Diagnostics de synthèse](results/2026-12-08/diagnostics.json)
+
+### Sur WorkBench, voter à chaque tour paie, relire non
+
+Dans un environnement interactif, les candidats de Vote et Swarm proposent **à chaque tour** l’action suivante, et seule la directive retenue s’exécute. Sur 317 tâches communes aux cinq architectures, couvrant les 53 gabarits :
+
+| Architecture | Réussites | Écart vs Solo, IC 95 % | Cas avec effets indésirables | Tokens / cas (× Solo) | p50 / p95 (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Solo | 262/317 (82,6 %) | — | 15 | 44 207 (1×) | 17,4 / 51,7 |
+| Verifier | 265/317 (83,6 %) | +0,95 pt [−2,20 à 4,09] | 14 | 54 833 (1,24×) | 21,0 / 67,8 |
+| Loop | 258/317 (81,4 %) | −1,26 pt [−4,73 à 2,22] | **9** | 58 241 (1,32×) | 19,3 / 43,8 |
+| Vote | 278/317 (87,7 %) | +5,05 pts [1,26 à 9,12] | 11 | 144 400 (3,27×) | 19,3 / 70,2 |
+| Swarm | **284/317 (89,6 %)** | **+6,94 pts [2,84 à 11,36]** | 13 | 168 562 (3,81×) | 29,0 / 116,7 |
+
+Vote et Swarm obtiennent ici leurs plus grands écarts face à Solo sur les trois jeux. Le quatrième appel de Swarm ajoute **1,89 point** au vote, un écart compatible avec zéro, pour **16,7 % de tokens** en plus. Une partie du gain tient à la robustesse : environ **12,5 %** des appels de Vote et Swarm atteignent leur plafond de 1 024 tokens, et trois candidats compensent une proposition illisible. Loop réduit les effets indésirables, mais sa relecture avant clôture double les tâches dont l’état final est conforme sans réponse de clôture (**20 contre 10** pour Solo). Les latences de Solo et Verifier proviennent d’un autre créneau sur le serveur partagé. [Analyse du run WorkBench](results/2026-12-08-workbench-ensembles/README.md)
 
 ### La vérification systématique déplace les erreurs
 
@@ -120,6 +134,8 @@ La deuxième passe est systématique. Sur TaskBench, elle corrige **8** brouillo
 
 Sur MuSiQue-Ans, la révision corrige **12** brouillons et conserve chaque réponse initialement exacte. Loop atteint **163/300**, le meilleur total de réponses exactes, pour **7 753 tokens** par question, soit environ la moitié de Swarm. [Résultats et comparaisons appariées](results/2026-12-08/README.md)
 
+Sur WorkBench, la relecture intervient quand l’agent propose sa clôture : il vérifie la tâche au regard de ses actions, corrige si besoin, puis conclut. Loop obtient **258/317**, contre 262 pour Solo, avec le moins de cas d’effets indésirables (**9 contre 15**). [Résultats WorkBench](results/2026-12-08-workbench-ensembles/README.md)
+
 ### Swarm · produire trois solutions puis les synthétiser
 
 ```mermaid
@@ -143,6 +159,8 @@ Les trois appels travaillent en parallèle, chacun sur la tâche entière, avec 
 
 Sur MuSiQue-Ans, Swarm obtient **161 réponses exactes** pour **15 885 tokens** par question et le meilleur F1 des passages cités (**79,8/100**). Dans **161 de ces 161 succès**, au moins un candidat avait déjà une réponse exacte. Sur TaskBench, c’est le cas de **118 succès sur 119**. La synthèse résout donc un seul des **303 cas** où les trois candidats avaient échoué, sur les deux jeux réunis. [Diagnostics par candidat](results/2026-12-08/diagnostics.json)
 
+Sur WorkBench, les trois candidats proposent l’action suivante à chaque tour et le coordinateur choisit ou corrige la directive. Swarm obtient **284/317**, le meilleur score, pour **3,81 fois** les tokens de Solo. Quand les candidats sont unanimes, le coordinateur change la directive dans **30 tours sur 686**. [Résultats WorkBench](results/2026-12-08-workbench-ensembles/README.md)
+
 ### Vote · sélectionner une proposition existante
 
 ```mermaid
@@ -161,6 +179,8 @@ flowchart LR
 Sur TaskBench, le vote compare les plans. Sur MuSiQue-Ans, il compare la réponse normalisée et la décision de suffisance, puis conserve les passages cités par le candidat choisi. L’ordre initial des candidats départage les égalités. Le rejeu ajoute **zéro appel modèle**. Les consommations attribuées au vote incluent la génération des trois propositions.
 
 Vote obtient **114/300** sur TaskBench (**9 566 tokens** par cas) et **151/300** sur MuSiQue-Ans (**11 638 tokens**). À candidats identiques, la synthèse de Swarm récupère **7 plans et en perd 2** face au vote. Elle récupère **10 réponses et en perd 0** sur MuSiQue-Ans. En conservant le vote uniquement en cas d’unanimité et la synthèse ailleurs, le rejeu économise **311 synthèses sur 600** pour les mêmes verdicts exacts cas par cas, soit **11,1 % des tokens** sur TaskBench et **16,5 %** sur MuSiQue-Ans. Ces économies sont calculées hors ligne. [Règle de vote](benchmarks/qwen_swarm/replay_vote.py) · [Diagnostics du rejeu](results/2026-12-08/diagnostics.json)
+
+Sur WorkBench, le vote est exécuté à chaque tour pendant l’essai, et non rejoué. Il obtient **278/317** pour **3,27 fois** les tokens de Solo, et le moins d’effets indésirables sur les tâches à plusieurs actions (**1 cas sur 61**). [Résultats WorkBench](results/2026-12-08-workbench-ensembles/README.md)
 
 ### Verifier · contrôler un brouillon ou une écriture
 
@@ -197,13 +217,13 @@ Sur WorkBench, **539 des 554 revues** approuvent l’écriture. Derrière les sc
 
 ## Conditions de comparaison
 
-Les architectures sont comparées sur les mêmes cas, avec un seul modèle, le raisonnement activé, une température de 0,2 et une graine de référence de 42. Chaque essai dispose d’un plafond de **35 840 tokens de génération**, réparti entre les appels. Les consommations publiées comptent les entrées et les sorties réellement enregistrées. La part servie depuis le cache est inconnue. Les latences ont été mesurées sur un serveur partagé. Le vote hors ligne n’a pas de mesure de latence propre. Les intervalles du rapport décrivent la variabilité entre cas ou groupes de cette campagne. [Protocole, budgets et intervalles](results/2026-12-08/README.md#objectif-et-protocole)
+Les architectures sont comparées sur les mêmes cas, avec un seul modèle, le raisonnement activé, une température de 0,2 et une graine de référence de 42. Chaque essai dispose d’un plafond de **35 840 tokens de génération**, réparti entre les appels. Les consommations publiées comptent les entrées et les sorties réellement enregistrées. La part servie depuis le cache est inconnue. Les latences ont été mesurées sur un serveur partagé. Le vote hors ligne n’a pas de mesure de latence propre. Sur WorkBench, Loop, Vote et Swarm ont tourné le soir du 8 décembre, après la campagne principale. Les intervalles du rapport décrivent la variabilité entre cas ou groupes de cette campagne. [Protocole, budgets et intervalles](results/2026-12-08/README.md#objectif-et-protocole)
 
 ## Données et reproduction
 
 - **Préparer les données.** Le manifeste épingle les sources, les empreintes SHA-256 et la sélection exacte des 1 130 cas. Les fichiers amont se téléchargent auprès de leurs auteurs. [Sources et licences](datasets/README.md) · [Manifeste](datasets/2026-12-08.json)
 - **Reproduire la campagne.** Avec Python 3.12, la commande ci-dessous prépare la sélection TaskBench et vérifie ses empreintes. Le guide couvre aussi l’inférence sur les trois jeux et le rejeu du vote à partir d’une trace Swarm locale. [Guide de reproduction](docs/REPRODUCTION.md)
-- **Analyser les résultats publiés.** Le CSV donne les scores, les tokens et les latences par configuration. Le JSONL permet de comparer les verdicts sur un même cas à l’aide des champs `dataset` et `case`. [CSV par configuration](results/2026-12-08/summary.csv) · [Métriques par essai et par vote](results/2026-12-08/trials.jsonl)
+- **Analyser les résultats publiés.** Le CSV donne les scores, les tokens et les latences par configuration. Le JSONL permet de comparer les verdicts sur un même cas à l’aide des champs `dataset` et `case`. [CSV par configuration](results/2026-12-08/summary.csv) · [Métriques par essai et par vote](results/2026-12-08/trials.jsonl) · [Run WorkBench à cinq architectures](results/2026-12-08-workbench-ensembles/README.md)
 
 ```bash
 python3.12 scripts/reproduce.py taskbench
