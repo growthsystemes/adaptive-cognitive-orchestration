@@ -33,6 +33,8 @@ L’analyse ne démarre que si :
 
 Un essai en erreur de transport compte comme un échec dans l’analyse principale, puis est exclu dans une analyse de sensibilité.
 
+Les hypothèses s’appuient sur le pilote, dont les 53 tâches font partie des 530. Chaque contraste est donc aussi rapporté sans ces 53 tâches ; seule cette version est indépendante du pilote.
+
 ## Hypothèses confirmatoires
 
 Quatre contrastes appariés sur le taux de réussite, en points de pourcentage, avec intervalle bootstrap à 95 % par gabarit et p-valeur par inversion de signe au niveau du gabarit (20 000 tirages, bilatérale). Correction de Holm sur les quatre p-valeurs, seuil 0,05.

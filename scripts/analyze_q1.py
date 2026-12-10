@@ -112,15 +112,18 @@ def rate(trials):
 
 # ---------- confirmatory ----------
 
-def confirmatory(conditions, december):
+def confirmatory(conditions, december, pilot_cases=frozenset()):
     out = {"success_pct": {n: rate(c["trials"]) for n, c in conditions.items()}, "contrasts": {}}
     pvalues = {}
     for label, treated, control in CONTRASTS:
         if treated in conditions and control in conditions:
             main = paired(as_rows(conditions[treated]["trials"]), as_rows(conditions[control]["trials"]))
             sens = paired(as_rows(conditions[treated]["trials"], True), as_rows(conditions[control]["trials"], True))
+            fresh = paired([r for r in as_rows(conditions[treated]["trials"]) if r["case"] not in pilot_cases],
+                           [r for r in as_rows(conditions[control]["trials"]) if r["case"] not in pilot_cases])
             out["contrasts"][label] = {"contrast": f"{treated} - {control}", **main,
-                                       "without_transport_errors": {k: sens[k] for k in ("delta_pp", "bootstrap_95_pp")}}
+                                       "without_transport_errors": {k: sens[k] for k in ("delta_pp", "bootstrap_95_pp")},
+                                       "without_pilot_tasks": fresh}
             pvalues[label] = main["p_sign_flip"]
     for label, p in holm(pvalues).items():
         out["contrasts"][label]["p_holm"] = round(p, 4)
@@ -361,6 +364,7 @@ def main():
     parser.add_argument("run")
     parser.add_argument("--december")
     parser.add_argument("--out")
+    parser.add_argument("--pilot", help="A pilot trace whose tasks are also reported apart")
     parser.add_argument("--skip-gates", action="store_true", help="Analyse a partial or pilot run")
     args = parser.parse_args()
     random.seed(2047)
@@ -376,7 +380,11 @@ def main():
                      "correct": bool(r["correct"])}
                     for r in map(json.loads, Path(args.december).read_text().splitlines())
                     if r.get("dataset") == "workbench" and r.get("condition") == "solo"]
-    report["confirmatory"] = confirmatory(conditions, december)
+    pilot_cases = frozenset()
+    if args.pilot:
+        rows = (json.loads(line) for line in Path(args.pilot).read_text().splitlines() if line.strip())
+        pilot_cases = frozenset(row["case"] for row in rows if row.get("type") == "trial")
+    report["confirmatory"] = confirmatory(conditions, december, pilot_cases)
     report["mechanisms"] = {"M1_truncation_mediation": m1_truncation_mediation(conditions),
                             "M2_natural_length": m2_natural_length(conditions),
                             "M3_resample_correlation": m3_resample_correlation(conditions),
