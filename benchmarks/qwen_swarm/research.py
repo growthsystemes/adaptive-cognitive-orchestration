@@ -13,6 +13,7 @@ import json
 import math
 from pathlib import Path
 import random
+import re
 import sqlite3
 from statistics import mean
 from threading import BoundedSemaphore
@@ -37,6 +38,7 @@ from topologies import Session
 
 # Version 2 adds per-call reasoning text, timing, prompt digest, response identity and optional logprobs.
 TRACE_SCHEMA = "aco-trace/2"
+SAMPLING_OPTIONS = bench.SAMPLING_OPTIONS
 
 
 ARMS = ("solo", "loop", "best-of-n", "vote", "swarm", "verifier", "dag", "blackboard", "adaptive",
@@ -516,6 +518,10 @@ def run(args, cases, header, work, runners):
     schedule = [(case.id, arm, seed, runner) for case in cases for arm in args.arms
                 for seed in args.seeds for runner in header["runtimes"]]
     random.Random(args.sample_seed).shuffle(schedule)
+    if args.shard:
+        # Every shard shuffles the same schedule and keeps every N-th trial: the shards partition it.
+        index, count = args.shard
+        schedule = schedule[index::count]
     valid, prior = set(schedule), {}
     if args.resume:
         previous = read_jsonl(args.resume, allow_partial_last=True)
@@ -566,19 +572,63 @@ def run(args, cases, header, work, runners):
         for row in trials_in_order:
             rows[row["runtime"]].append(row)
             emit(row)
-        for runner, trials in rows.items():
-            direct = rows.get("direct", ()) if runner == "hermes" else ()
-            for row in summaries(trials, args.dataset, args.arms, runner, direct, args.reference_arm):
-                emit(row)
-            for condition in ("shared-review", "shared-aggregation"):
-                paired = [row for row in trials if row["condition"] == condition]
-                if paired:
-                    for alt in ablation_summaries(paired, condition, runner):
-                        emit(alt)
-            oracle = paired_oracle(trials, args.arms, runner, args.reference_arm)
-            if oracle:
-                emit(oracle)
+        if not args.shard:
+            emit_summaries(emit, rows, args.dataset, args.arms, args.reference_arm)
     return int(any(row["error"] for trials in rows.values() for row in trials))
+
+
+def emit_summaries(emit, rows, dataset, arms, reference_arm):
+    for runner, trials in rows.items():
+        direct = rows.get("direct", ()) if runner == "hermes" else ()
+        for row in summaries(trials, dataset, arms, runner, direct, reference_arm):
+            emit(row)
+        for condition in ("shared-review", "shared-aggregation"):
+            paired = [row for row in trials if row["condition"] == condition]
+            if paired:
+                for alt in ablation_summaries(paired, condition, runner):
+                    emit(alt)
+        oracle = paired_oracle(trials, arms, runner, reference_arm)
+        if oracle:
+            emit(oracle)
+
+
+def merge_shards(paths, out):
+    """Join shard traces of one run into a single trace with the summaries of an unsharded run."""
+    headers, trials = [], []
+    for path in paths:
+        rows = read_jsonl(Path(path))
+        headers.append(rows[0])
+        trials += [row for row in rows[1:] if row["type"] == "trial"]
+    counts = {header["shard"].split("/")[1] if header.get("shard") else None for header in headers}
+    if len(counts) != 1 or None in counts:
+        raise ValueError("Merge requires shard traces of one sharding")
+    count = int(counts.pop())
+    if sorted(int(h["shard"].split("/")[0]) for h in headers) != list(range(count)):
+        raise ValueError(f"Merge requires each of the {count} shards exactly once")
+    shared = [{k: v for k, v in h.items() if k != "shard"} for h in headers]
+    if any(h != shared[0] for h in shared[1:]):
+        raise ValueError("Shard headers differ beyond the shard index")
+    header = shared[0] | {"shard": None, "merged_shards": count}
+    keys = [(row["case"], row["condition"], row["seed"], row["runtime"]) for row in trials]
+    expected = {(case, arm, seed, runner) for case in header["case_ids"] for arm in header["conditions"]
+                for seed in header["seeds"] for runner in header["runtimes"]}
+    if len(keys) != len(set(keys)) or set(keys) != expected:
+        raise ValueError(f"Shards hold {len(set(keys))} distinct trials for {len(expected)} planned "
+                         f"({len(keys) - len(set(keys))} duplicates)")
+    order = {case: i for i, case in enumerate(header["case_ids"])}
+    trials.sort(key=lambda row: (order[row["case"]], header["conditions"].index(row["condition"]), row["seed"],
+                                 row["runtime"]))
+    rows = defaultdict(list)
+    with Path(out).open("x", encoding="utf-8", newline="\n") as handle:
+        def emit(row):
+            print(json.dumps(row, ensure_ascii=True), file=handle, flush=True)
+
+        emit(header)
+        for row in trials:
+            rows[row["runtime"]].append(row)
+            emit(row)
+        emit_summaries(emit, rows, header["dataset"], header["conditions"], header["reference_arm"])
+    return len(trials)
 
 
 def arguments(argv):
@@ -634,6 +684,10 @@ def arguments(argv):
     parser.add_argument("--review-thinking", choices=("on", "off"),
                         help="Override the thinking mode for direct Qwen review roles")
     parser.add_argument("--runtime", choices=RUNTIMES, default="direct")
+    parser.add_argument("--shard", help="Run only shard I of N of the shuffled trial schedule, as I/N")
+    for name, kind in SAMPLING_OPTIONS.items():
+        parser.add_argument("--" + name.replace("_", "-"), type=kind,
+                            help=f"Send {name} with every request (default: the server's own default)")
     args = parser.parse_args(argv)
     args.arms = args.arms or DEFAULTS[args.dataset]
     if (args.budget < 200 or args.timeout < 1 or not math.isfinite(args.temperature)
@@ -641,6 +695,11 @@ def arguments(argv):
             or len(set(args.arms)) != len(args.arms) or len(set(args.seeds)) != len(args.seeds)
             or not math.isfinite(args.router_penalty) or args.router_penalty < 0):
         parser.error("Use positive limits/timeouts, budget >= 200, temperature in [0,2], distinct arms and seeds")
+    if args.shard is not None:
+        match = re.fullmatch(r"([0-9]+)/([0-9]+)", args.shard)
+        if not match or not 0 <= int(match[1]) < int(match[2]) <= 256 or not args.out:
+            parser.error("--shard takes I/N with 0 <= I < N <= 256, and requires --out")
+        args.shard = int(match[1]), int(match[2])
     if not 0 <= args.logprobs <= 20:
         parser.error("--logprobs must be between 0 and 20")
     args.workbench_limits = None
@@ -796,6 +855,9 @@ def main(argv=None):
     header = dict(type="run", experiment="qwen-swarm-public-v2", trace_schema=TRACE_SCHEMA, dataset=args.dataset,
                   split=args.split, sample_seed=args.sample_seed, model=args.model, url=args.url,
                   temperature=args.temperature, thinking=args.thinking, logprobs=args.logprobs, timeout=args.timeout,
+                  sampling={name: getattr(args, name) for name in SAMPLING_OPTIONS
+                            if getattr(args, name) is not None} or None,
+                  shard="/".join(map(str, args.shard)) if args.shard else None,
                   seeds=args.seeds, conditions=args.arms, reference_arm=args.reference_arm,
                   quality_contracts=args.quality_contracts, review_thinking=args.review_thinking,
                   trial_workers=args.trial_workers,

@@ -210,6 +210,8 @@ def request_json(url, payload, api_key, timeout):
         return json.load(response)
 
 
+SAMPLING_OPTIONS = {"top_p": float, "top_k": int, "min_p": float, "presence_penalty": float,
+                    "repetition_penalty": float}
 LOGPROB_TAIL = 48
 REASONING_END = "</think>"
 END_TOKENS = {"<|im_end|>", "<|endoftext|>"}
@@ -264,6 +266,9 @@ class Qwen:
             "temperature": self.args.temperature, "seed": seed, "stream": False,
             "chat_template_kwargs": {"enable_thinking": self.args.thinking},
         }
+        # Unset sampling options fall back to the server, which applies the model's generation_config.
+        payload |= {name: getattr(self.args, name) for name in SAMPLING_OPTIONS
+                    if getattr(self.args, name, None) is not None}
         top = getattr(self.args, "logprobs", 0) or 0
         if top:
             payload |= {"logprobs": True, "top_logprobs": top}

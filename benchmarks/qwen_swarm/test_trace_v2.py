@@ -1,12 +1,15 @@
 import argparse
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from threading import Thread
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import benchmark
 import research
+import research_data as data
 from research_workbench import Workbench, WorkbenchLimits
 
 
@@ -94,6 +97,15 @@ class TraceSchemaTests(unittest.TestCase):
         self.assertIsNone(benchmark.logprob_summary(cut, reasoning="So")["answer"])
         self.assertEqual(benchmark.logprob_summary(cut, reasoning=None)["answer"]["tokens"], 1)
 
+    def test_sampling_options_are_sent_only_when_set(self):
+        qwen = self.qwen(0)
+        qwen.args.top_p, qwen.args.top_k = 0.95, 20
+        qwen("When does it end?", 512, 42)
+        self.assertEqual((FakeVllm.requests[-1]["top_p"], FakeVllm.requests[-1]["top_k"]), (0.95, 20))
+        self.assertNotIn("presence_penalty", FakeVllm.requests[-1])
+        self.qwen(0)("When does it end?", 512, 42)
+        self.assertNotIn("top_p", FakeVllm.requests[-1])
+
     def test_session_steps_keep_the_new_fields(self):
         session = research.PublicSession(research.Prompt("workbench", "Task", "Task", False), self.qwen(0), 42)
         session.call("tool-agent", "Task", 256, 100)
@@ -153,6 +165,57 @@ class TruncationRecoveryTests(unittest.TestCase):
         self.assertEqual(seeds, [100, 101])
         self.assertEqual(session.steps[0]["cap"], 1024)
         self.assertIn("Reformat the previous reply", prompts[-1])
+
+
+def answer_by_seed(prompt, cap, seed):
+    answer = "right" if seed % 2 == 0 else "wrong"
+    return "FINAL: " + json.dumps(dict(answerable=True, answer=answer, support=[1])), {
+        "input_tokens": 20, "output_tokens": 10, "finish": "stop"}
+
+
+class ShardTests(unittest.TestCase):
+    def run_trace(self, path, *extra):
+        cases = [data.Case(f"q{i}", f"g{i}", "2hop/chain", f"Question {i}",
+                           dict(answerable=True, answers=["right"], support=[1])) for i in range(4)]
+        with (patch.object(data, "fingerprint", return_value={}), patch.object(data, "load", return_value=cases),
+              patch.object(research.bench, "Qwen", return_value=answer_by_seed)):
+            return research.main(["musique-ans", "--out", str(path), "--seeds", "42", "1051",
+                                  "--arms", "solo", "vote", "--url", "http://localhost:8000/v1", *extra])
+
+    @staticmethod
+    def rows(path):
+        return [json.loads(line) for line in Path(path).read_text().splitlines()]
+
+    def test_shards_partition_the_run_and_merge_into_the_unsharded_trace(self):
+        with TemporaryDirectory() as temp:
+            temp = Path(temp)
+            self.assertEqual(self.run_trace(temp / "full.jsonl"), 0)
+            shards = [temp / f"s{i}.jsonl" for i in range(3)]
+            for i, shard in enumerate(shards):
+                self.assertEqual(self.run_trace(shard, "--shard", f"{i}/3"), 0)
+                self.assertFalse(any(r["type"] == "summary" for r in self.rows(shard)))
+            self.assertEqual(research.merge_shards(shards, temp / "merged.jsonl"), 16)
+            full, merged = self.rows(temp / "full.jsonl"), self.rows(temp / "merged.jsonl")
+
+            def outcomes(rows):
+                return sorted((r["case"], r["condition"], r["seed"], r["correct"]) for r in rows if r["type"] == "trial")
+
+            def scores(rows):
+                return sorted((r["condition"], str(r["dimension"]), str(r["value"]), r["correct"], r["n"])
+                              for r in rows if r["type"] == "summary")
+
+            self.assertEqual(outcomes(merged), outcomes(full))
+            self.assertEqual(scores(merged), scores(full))
+            self.assertEqual(merged[0]["merged_shards"], 3)
+            self.assertEqual({k: v for k, v in merged[0].items() if k not in ("shard", "merged_shards")},
+                             {k: v for k, v in full[0].items() if k != "shard"})
+            with self.assertRaisesRegex(ValueError, "each of the 3 shards"):
+                research.merge_shards(shards[:2], temp / "missing.jsonl")
+            with self.assertRaisesRegex(ValueError, "each of the 3 shards"):
+                research.merge_shards([shards[0], shards[0], shards[1]], temp / "repeated.jsonl")
+            self.assertEqual(self.run_trace(temp / "other.jsonl", "--shard", "2/3", "--temperature", "0.7"), 0)
+            with self.assertRaisesRegex(ValueError, "differ beyond the shard"):
+                research.merge_shards([*shards[:2], temp / "other.jsonl"], temp / "mixed.jsonl")
 
 
 if __name__ == "__main__":

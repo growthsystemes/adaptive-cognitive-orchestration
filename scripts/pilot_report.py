@@ -82,7 +82,9 @@ def main():
         december = {r["case"]: bool(r["correct"]) for r in map(json.loads, Path(args.december).read_text().splitlines())
                     if r.get("dataset") == "workbench" and r.get("condition") == "solo"}
     report = {"conditions": []}
-    for path in sorted(glob.glob(str(Path(args.run) / "C*.jsonl"))):
+    for path in sorted(glob.glob(str(Path(args.run) / "*.jsonl"))):
+        if Path(path).name == "server-metrics.jsonl":
+            continue
         header, trials = load(path)
         report["conditions"].append(condition(Path(path).stem, header, trials, december))
     metrics = Path(args.run) / "server-metrics.jsonl"
