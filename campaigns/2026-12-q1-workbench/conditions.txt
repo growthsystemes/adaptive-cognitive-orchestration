@@ -1,0 +1,7 @@
+# Q1 · reasoning or robustness? Solo agent on the 530 WorkBench holdout tasks, three seeds.
+# NAME                options added to COMMON (see campaign.env)
+C0-1024-reformat      --thinking
+C1-1024-resample      --thinking --workbench-truncation-recovery resample
+C2-4096-reformat      --thinking --workbench-turn-tokens 4096
+C3-4096-resample      --thinking --workbench-turn-tokens 4096 --workbench-truncation-recovery resample
+C4-nothink-1024

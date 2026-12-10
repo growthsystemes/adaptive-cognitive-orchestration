@@ -96,9 +96,11 @@ Le débit croît encore à 16 requêtes. En décembre, la campagne tournait à e
 
 ## 5. Contraintes d’exécution
 
-- **WorkBench s’exécute essai par essai.** L’état du simulateur est global au processus, et le harnais refuse `--trial-workers` sur ce jeu. À environ 200 essais Solo par heure, les 7 950 essais de la première question prendraient une quarantaine d’heures. Il faut répartir les cas entre plusieurs processus ou plusieurs Jobs, chacun avec son propre simulateur.
-- **Le serveur est partagé.** Le gateway accepte aussi l’agent de production, le backend de staging, Open WebUI et d’autres démonstrations. Le parallélisme de la campagne doit laisser de la marge et les latences doivent être lues avec la charge enregistrée.
-- **Le volume actuel est trop petit.** Le PVC de décembre fait 1 Gi, dont 506 Mo occupés. Les 12 300 appels du run du soir pèsent 12 Mo sans raisonnement. Avec le raisonnement, 100 000 appels représentent plusieurs centaines de mégaoctets : prévoir un volume dédié d’au moins 10 Gi.
+- **WorkBench garde l’état du simulateur dans le processus.** Le harnais refuse donc `--trial-workers` sur ce jeu. `--shard I/N` fait tourner un processus sur une tranche du calendrier d’essais mélangé : les N tranches le partagent exactement. [`scripts/merge_shards.py`](../scripts/merge_shards.py) réunit les tranches en une trace identique à celle d’un run non réparti (mêmes essais, mêmes résumés) et refuse une tranche manquante, répétée ou issue d’un autre run. Un processus WorkBench occupe environ 70 Mo.
+- **[`scripts/run_campaign.sh`](../scripts/run_campaign.sh) pilote une campagne** : contrôle de l’endpoint, échantillonnage des métriques du serveur, N processus par condition, reprise d’une tranche interrompue à partir de sa trace partielle, fusion et rapport.
+- **Le serveur est partagé.** Le gateway accepte aussi l’agent de production, le backend de staging, Open WebUI et d’autres démonstrations. Le parallélisme de la campagne doit laisser de la marge ; la charge est enregistrée toutes les 15 secondes.
+- **Stockage.** Le quota du namespace (192 Gi, dont 189 utilisés) limite le volume de campagne `qwen-aco-v2-20261210` à **2 Gi**, monté sur `/runs`. Les données WorkBench et les dépendances restent sur le volume de décembre, monté en lecture seule. Avec 4,6 Ko par appel, 2 Gi couvrent largement 100 000 appels.
+- **Réglages d’échantillonnage.** Le harnais n’envoie que la température et la graine. `top_p`, `top_k`, `min_p` et les pénalités viennent alors du `generation_config.json` du modèle, que vLLM applique par défaut, comme en décembre. Les options `--top-p`, `--top-k`, `--min-p`, `--presence-penalty` et `--repetition-penalty` les fixent dans la requête et dans l’en-tête du run ; elles restent vides tant que les valeurs du serveur ne sont pas connues, pour ne pas s’écarter de décembre.
 
 ## 6. Matrice proposée pour la première question
 
@@ -139,6 +141,6 @@ Ces chiffres portent sur 53 tâches et un seul tirage : ils valident l’instrum
 
 1. Fait le 10 décembre : `--enable-prompt-tokens-details` est actif, le cache est mesuré appel par appel.
 2. Valider la matrice de Q1, notamment le plafond de 4 096 tokens et le retrait de la règle d’arrêt.
-3. Répartir WorkBench sur plusieurs processus avant la campagne complète.
-4. Créer le volume dédié à la campagne.
+3. Fait : répartition de WorkBench sur plusieurs processus.
+4. Fait : volume de campagne de 2 Gi (quota du namespace).
 5. Fixer le créneau d’exécution compte tenu des autres clients du serveur.
