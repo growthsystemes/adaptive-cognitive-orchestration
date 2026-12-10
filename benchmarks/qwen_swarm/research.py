@@ -30,9 +30,13 @@ from research_runtime import completions
 from research_scores import (
     musique_prediction, musique_score, normalized_answer, plan_tokens, taskbench_prediction, taskbench_score,
 )
-from research_workbench import DEFAULT_REVIEW_TOKENS, WorkbenchLimits, sandbox
+from research_workbench import (DEFAULT_REVIEW_TOKENS, DEFAULT_TURN_TOKENS, TRUNCATION_RECOVERIES, WorkbenchLimits,
+                                sandbox)
 import routing
 from topologies import Session
+
+# Version 2 adds per-call reasoning text, timing, prompt digest, response identity and optional logprobs.
+TRACE_SCHEMA = "aco-trace/2"
 
 
 ARMS = ("solo", "loop", "best-of-n", "vote", "swarm", "verifier", "dag", "blackboard", "adaptive",
@@ -604,6 +608,11 @@ def arguments(argv):
     parser.add_argument("--workbench-max-agent-turns", type=int, help="WorkBench actor turns including closure")
     parser.add_argument("--workbench-max-verification-calls", type=int, help="WorkBench review calls per trial")
     parser.add_argument("--workbench-review-context", choices=("full", "focused"))
+    parser.add_argument("--workbench-turn-tokens", type=int,
+                        help=f"Generation cap per agent turn, thinking included (default: {DEFAULT_TURN_TOKENS})")
+    parser.add_argument("--workbench-truncation-recovery", choices=TRUNCATION_RECOVERIES,
+                        help="After a truncated, unusable agent reply: reformat it (default) or resample the turn")
+    parser.add_argument("--workbench-max-resamples", type=int, help="Resamples per agent turn (default: 2)")
     parser.add_argument("--workbench-review-tokens", type=int,
                         help=f"Generation cap per write review (WorkBench default: {DEFAULT_REVIEW_TOKENS})")
     parser.add_argument("--trial-workers", type=int, default=1,
@@ -620,6 +629,8 @@ def arguments(argv):
     parser.add_argument("--temperature", type=float, default=0.2)
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--thinking", action="store_true")
+    parser.add_argument("--logprobs", type=int, default=0,
+                        help="Record a summary of answer-token logprobs with this many alternatives (0: off)")
     parser.add_argument("--review-thinking", choices=("on", "off"),
                         help="Override the thinking mode for direct Qwen review roles")
     parser.add_argument("--runtime", choices=RUNTIMES, default="direct")
@@ -630,9 +641,12 @@ def arguments(argv):
             or len(set(args.arms)) != len(args.arms) or len(set(args.seeds)) != len(args.seeds)
             or not math.isfinite(args.router_penalty) or args.router_penalty < 0):
         parser.error("Use positive limits/timeouts, budget >= 200, temperature in [0,2], distinct arms and seeds")
+    if not 0 <= args.logprobs <= 20:
+        parser.error("--logprobs must be between 0 and 20")
     args.workbench_limits = None
     separate_limits = (args.workbench_max_agent_turns, args.workbench_max_verification_calls,
-                       args.workbench_review_context)
+                       args.workbench_review_context, args.workbench_turn_tokens,
+                       args.workbench_truncation_recovery, args.workbench_max_resamples)
     if any(value is not None for value in separate_limits):
         if args.dataset != "workbench":
             parser.error("WorkBench limits and review context require WorkBench")
@@ -640,8 +654,15 @@ def arguments(argv):
             parser.error("WorkBench actor limit must be between 1 and 60")
         if args.workbench_max_verification_calls is not None and args.workbench_max_verification_calls < 0:
             parser.error("WorkBench review limit cannot be negative")
-        args.workbench_limits = WorkbenchLimits(args.workbench_max_agent_turns, args.workbench_max_verification_calls,
-                                                args.workbench_review_context or "full")
+        if args.workbench_turn_tokens is not None and args.workbench_turn_tokens < 64:
+            parser.error("WorkBench turn cap must be at least 64 tokens")
+        if args.workbench_max_resamples is not None and not 0 <= args.workbench_max_resamples <= 5:
+            parser.error("WorkBench resamples must be between 0 and 5")
+        args.workbench_limits = WorkbenchLimits(
+            args.workbench_max_agent_turns, args.workbench_max_verification_calls,
+            args.workbench_review_context or "full", args.workbench_turn_tokens or DEFAULT_TURN_TOKENS,
+            args.workbench_truncation_recovery or "reformat",
+            2 if args.workbench_max_resamples is None else args.workbench_max_resamples)
     experimental = set(args.arms) & set.union(*quality.QUALITY_ARMS.values())
     if args.trial_workers < 1:
         parser.error("--trial-workers must be positive")
@@ -772,9 +793,9 @@ def main(argv=None):
     digest = sha256()
     for case in cases:
         digest.update(json.dumps(asdict(case), sort_keys=True).encode() + b"\n")
-    header = dict(type="run", experiment="qwen-swarm-public-v2", dataset=args.dataset, split=args.split,
-                  sample_seed=args.sample_seed, model=args.model, url=args.url,
-                  temperature=args.temperature, thinking=args.thinking, timeout=args.timeout,
+    header = dict(type="run", experiment="qwen-swarm-public-v2", trace_schema=TRACE_SCHEMA, dataset=args.dataset,
+                  split=args.split, sample_seed=args.sample_seed, model=args.model, url=args.url,
+                  temperature=args.temperature, thinking=args.thinking, logprobs=args.logprobs, timeout=args.timeout,
                   seeds=args.seeds, conditions=args.arms, reference_arm=args.reference_arm,
                   quality_contracts=args.quality_contracts, review_thinking=args.review_thinking,
                   trial_workers=args.trial_workers,

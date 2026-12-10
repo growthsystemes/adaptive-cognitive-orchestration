@@ -15,7 +15,7 @@ from statistics import median, quantiles
 import sys
 from tempfile import TemporaryDirectory
 from threading import Lock, Thread
-from time import perf_counter
+from time import perf_counter, time
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -210,28 +210,67 @@ def request_json(url, payload, api_key, timeout):
         return json.load(response)
 
 
+LOGPROB_TAIL = 48
+
+
+def logprob_summary(logprobs, tail=LOGPROB_TAIL):
+    # Keep a compact confidence signal: aggregates over every answer token, full detail on the
+    # tail where FINAL and CALL directives are written. Full per-token lists would dominate traces.
+    tokens = (logprobs or {}).get("content") or []
+    if not tokens:
+        return None
+    values = [t["logprob"] for t in tokens]
+    margins = [t["top_logprobs"][0]["logprob"] - t["top_logprobs"][1]["logprob"]
+               for t in tokens if len(t.get("top_logprobs") or ()) > 1]
+    return {
+        "tokens": len(values), "sum": round(sum(values), 4), "mean": round(sum(values) / len(values), 4),
+        "min": round(min(values), 4), "below_log_half": sum(v < -0.6931 for v in values),
+        "mean_top2_margin": round(sum(margins) / len(margins), 4) if margins else None,
+        "tail": [[t["token"], round(t["logprob"], 4),
+                  [[alt["token"], round(alt["logprob"], 4)] for alt in (t.get("top_logprobs") or ())[1:]]]
+                 for t in tokens[-tail:]],
+    }
+
+
 class Qwen:
     def __init__(self, args):
         self.args = args
         self.key = os.environ.get("QWEN_SWARM_API_KEY")
 
     def complete(self, messages, cap, seed):
-        started = perf_counter()
-        response = request_json(f"{self.args.url}/chat/completions", {
+        started_at, started = time(), perf_counter()
+        payload = {
             "model": self.args.model, "messages": messages, "max_tokens": cap,
             "temperature": self.args.temperature, "seed": seed, "stream": False,
             "chat_template_kwargs": {"enable_thinking": self.args.thinking},
-        }, self.key, self.args.timeout)
+        }
+        top = getattr(self.args, "logprobs", 0) or 0
+        if top:
+            payload |= {"logprobs": True, "top_logprobs": top}
+        response = request_json(f"{self.args.url}/chat/completions", payload, self.key, self.args.timeout)
         choice, usage = response["choices"][0], response["usage"]
         if response["model"] != self.args.model:
             raise ValueError(f"Unexpected response model: {response['model']}")
         if not 0 <= usage["completion_tokens"] <= cap:
             raise ValueError("Backend exceeded the per-call generation cap")
+        message = choice.get("message") or {}
+        # vLLM reasoning parsers expose the thinking text separately from the answer.
+        reasoning = message.get("reasoning_content")
+        if reasoning is None:
+            reasoning = message.get("reasoning")
         metrics = {
             "input_tokens": usage["prompt_tokens"], "output_tokens": usage["completion_tokens"],
             "cached_input_tokens": (usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
+            "reasoning_tokens": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
             "finish": choice["finish_reason"], "model_ms": round(1000 * (perf_counter() - started)),
+            "started_at": round(started_at, 3), "request_seed": seed,
+            "prompt_sha256": sha256(json.dumps(messages, ensure_ascii=False, sort_keys=True).encode()).hexdigest(),
+            "prompt_chars": sum(len(m.get("content") or "") for m in messages),
+            "response_id": response.get("id"), "system_fingerprint": response.get("system_fingerprint"),
+            "reasoning": reasoning,
         }
+        if top:
+            metrics["logprobs"] = logprob_summary(choice.get("logprobs"))
         return response, metrics
 
     def __call__(self, prompt, cap, seed):

@@ -11,6 +11,9 @@ from research_output import TOOL_FORMAT, json_output, repair_tool_output, tool_o
 
 DEFAULT_REVIEW_TOKENS = 2048
 CLOSURE_TOKENS = 256
+DEFAULT_TURN_TOKENS = 1024
+RESAMPLE_SEED_STRIDE = 10_000
+TRUNCATION_RECOVERIES = ("reformat", "resample")
 DELETIONS = {
     "calendar.delete_event": ("calendar_events", "event_id"),
     "email.delete_email": ("emails", "email_id"),
@@ -24,6 +27,12 @@ class WorkbenchLimits:
     agent_turns: int | None = None
     verification_calls: int | None = None
     review_context: str = "full"
+    # Generation cap per agent turn, thinking included. 1024 reproduces the December 2026 campaign.
+    turn_tokens: int = DEFAULT_TURN_TOKENS
+    # "reformat" asks the model to rewrite a truncated reply (December 2026 behaviour);
+    # "resample" draws the same turn again with a new seed, up to max_resamples times.
+    truncation_recovery: str = "reformat"
+    max_resamples: int = 2
 
 
 @contextmanager
@@ -168,9 +177,9 @@ class Workbench:
             value = {"name": value["name"], "args": value["args"]}
         return (directive, value) if directive else None
 
-    def ensemble_turn(self, session, mode, prompt, available, index, closing):
+    def ensemble_turn(self, session, mode, prompt, available, index, closing, turn_tokens=DEFAULT_TURN_TOKENS):
         # Identical candidate caps and seeds in both arms for the same remaining budget.
-        cap = min(1024, available // 4)
+        cap = min(turn_tokens, available // 4)
         offset = 1000 + 4 * index
         start = len(session.steps)
         replies = session.parallel([("action-candidate", prompt, cap, offset + i) for i in range(3)],
@@ -246,11 +255,28 @@ class Workbench:
             cap = budget if closing or limits.agent_turns is None else budget - CLOSURE_TOKENS
             prompt = context + "\n" + directive_prompt
             if ensemble:
-                directive, value, step, spent = self.ensemble_turn(session, ensemble, prompt, cap, index, closing)
+                directive, value, step, spent = self.ensemble_turn(session, ensemble, prompt, cap, index, closing,
+                                                                   limits.turn_tokens)
             else:
-                text, spent = session.call("tool-agent", prompt, min(cap, 1024), 100 + index)
-                step = session.steps[-1]
-                directive, value = tool_output(text, allow_plain_final=step.get("finish") != "length")
+                attempt = 0
+                while True:
+                    text, spent = session.call("tool-agent", prompt, min(cap, limits.turn_tokens),
+                                               100 + index + RESAMPLE_SEED_STRIDE * attempt)
+                    step = session.steps[-1]
+                    step.update(workbench_turn=index + 1, attempt=attempt)
+                    directive, value = tool_output(text, allow_plain_final=step.get("finish") != "length")
+                    retry = (limits.truncation_recovery == "resample" and directive is None
+                             and "error" not in step and step.get("finish") == "length"
+                             and attempt < limits.max_resamples and len(session.steps) + 1 <= call_limit
+                             and budget - max(1, spent) - (CLOSURE_TOKENS if limits.agent_turns is not None else 0)
+                             >= min_budget)
+                    if not retry:
+                        break
+                    # A truncated reply is a sampling failure: discard it instead of asking to reformat it.
+                    step["discarded_truncation"] = True
+                    budget -= max(1, spent)
+                    cap = budget if limits.agent_turns is None else budget - CLOSURE_TOKENS
+                    attempt += 1
             budget -= max(1, spent)
             if "error" in step:
                 break
