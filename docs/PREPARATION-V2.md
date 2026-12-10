@@ -137,6 +137,8 @@ Environ **7 950 essais et 40 000 appels**. Avant la campagne, un pilote d’une 
 
 Ces chiffres portent sur 53 tâches et un seul tirage : ils valident l’instrument, pas la conclusion.
 
+**Test de la répartition.** C0 relancé sur les mêmes 53 tâches en 8 processus : 4 min 30 au lieu de 36, médiane de 21 s par essai (19,6 s sans répartition), 557 Mo pour les 8 processus, fusion conforme. Il obtient 41 réussites contre 42 au pilote, mais **7 tâches sur 53 changent d’issue** entre ces deux tirages identiques (4 dans un sens, 3 dans l’autre) ; 36 réussissent et 6 échouent dans les trois tirages, décembre compris. Le bruit d’un tirage est donc d’environ ±4 tâches sur 53, d’où les trois graines de la campagne.
+
 ## 8. Décisions à prendre
 
 1. Fait le 10 décembre : `--enable-prompt-tokens-details` est actif, le cache est mesuré appel par appel.
