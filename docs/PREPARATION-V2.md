@@ -26,13 +26,13 @@ L’en-tête du run porte `trace_schema: "aco-trace/2"`. Chaque appel enregistr�
 
 | Champ | Source | Usage prévu |
 | --- | --- | --- |
-| `reasoning` | `message.reasoning_content` ou `message.reasoning` | Où le raisonnement tourne en rond (créneaux libres), ce que la relecture change, abstentions |
+| `reasoning` | `message.reasoning` (ou `message.reasoning_content` selon la version de vLLM) | Où le raisonnement tourne en rond (créneaux libres), ce que la relecture change, abstentions |
 | `reasoning_tokens` | `usage.completion_tokens_details.reasoning_tokens` si le serveur le fournit | Part exacte du raisonnement ; sinon estimée par les caractères |
 | `started_at` | horloge du client, secondes UTC | Jointure avec les métriques du serveur, effet de la charge |
 | `prompt_sha256`, `prompt_chars` | messages envoyés | Appels à entrée identique : variance d’échantillonnage, coût réel avec cache |
 | `request_seed` | graine envoyée | Traçabilité des rééchantillonnages |
 | `response_id`, `system_fingerprint` | réponse du serveur | Identifier un changement de serveur ou de version en cours de campagne |
-| `logprobs` (option `--logprobs K`) | `choices[0].logprobs` | Résumé : nombre de tokens, moyenne, minimum, marge moyenne entre les deux premiers choix, et détail des 48 derniers tokens, là où s’écrivent `FINAL` et `CALL` |
+| `logprobs` (option `--logprobs K`) | `choices[0].logprobs` | Deux résumés, raisonnement et réponse, coupés au marqueur `</think>` : nombre de tokens, somme, moyenne, minimum, tokens sous 50 % de probabilité, marge moyenne entre les deux premiers choix. Plus le détail des 48 derniers tokens de la réponse, là où s’écrivent `FINAL` et `CALL` |
 | `workbench_turn`, `attempt` | harnais | Rang du tour pour tous les bras ; rang du tirage après une troncature |
 | `discarded_truncation` | harnais | Tirage tronqué écarté au profit d’un nouveau tirage |
 
@@ -69,7 +69,30 @@ Tests : [`test_trace_v2.py`](../benchmarks/qwen_swarm/test_trace_v2.py) vérifie
 | `thinking_can_be_disabled`, `fixed_length_generation` | non | Conditions « sans raisonnement » et mesure de débit à longueur fixe |
 | `--sweep 1 4 8 16` | — | Débit de sortie et latence par niveau de parallélisme, sur une charge de type WorkBench |
 
-**Statut au 10 décembre 2026 : contrôle impossible.** Depuis le 9 décembre à 12 h 40 UTC, toutes les requêtes reçoivent une erreur 502. Le tunnel WireGuard est actif (poignée de main récente, trafic dans les deux sens), mais le serveur GPU ferme la connexion sur le port de vLLM : le processus d’inférence ne sert plus. Le dernier appel réussi date du 9 décembre à 12 h 40.
+**Résultat du 10 décembre 2026, après le redémarrage du serveur.** Le serveur était seul à servir pendant la mesure (aucune autre requête en cours).
+
+| Contrôle | Résultat |
+| --- | --- |
+| Modèle servi | `Qwen/Qwen4-35B-A3B`, contexte maximal 1 048 576 tokens, cache KV en nvfp4 |
+| Texte du raisonnement | **Disponible**, dans `message.reasoning` ; la réponse ne contient pas de `<think>` |
+| Tokens de raisonnement | **Comptés** par le serveur (`completion_tokens_details.reasoning_tokens`) |
+| Logprobs | **Disponibles pour tous les tokens générés, raisonnement compris** : raisonnement, puis `</think>`, puis la réponse, puis `<|im_end|>`. Le résumé coupe donc au marqueur `</think>`. Sur deux exemples, la coupure tombe exactement au rang `reasoning_tokens` |
+| Identité de réponse | `id` et `system_fingerprint` (`vllm-0.1.dev26393+gf247de72b-dd03d111`) présents |
+| Graine | Même texte et même raisonnement sur deux appels successifs à graine égale, serveur au repos. En décembre, sous charge, ce n’était pas le cas |
+| Troncature | `finish = length`, réponse vide, raisonnement partiel conservé |
+| Sans raisonnement | Fonctionne (`enable_thinking = false`) |
+| Tokens servis par le cache, par appel | **Non renvoyés**. Le cache de préfixes est pourtant actif (blocs de 2 112 tokens). Les compteurs globaux de `/metrics` donnent la part servie par le cache : **81 %** des tokens d’invite pendant la mesure de débit. `scripts/sample_server_metrics.py` les échantillonne pendant la campagne |
+
+Débit sur une charge de type WorkBench (invite d’environ 10 000 tokens au préfixe commun, 256 tokens générés) :
+
+| Requêtes simultanées | Tokens générés / s | Latence d’une requête |
+| ---: | ---: | ---: |
+| 1 | 95 | 2,7 s |
+| 4 | 292 | 3,5 s |
+| 8 | 465 | 4,4 s |
+| 16 | 703 | 5,8 s |
+
+Le débit croît encore à 16 requêtes. En décembre, la campagne tournait à environ 1 500 appels par heure avec au plus 8 requêtes simultanées et des essais WorkBench en série. À 16 requêtes, avec environ 400 tokens générés par appel, le serveur suit environ 6 000 appels par heure, à condition de répartir WorkBench sur plusieurs processus.
 
 ## 5. Contraintes d’exécution
 
@@ -93,7 +116,7 @@ Environ **7 950 essais et 40 000 appels**. Avant la campagne, un pilote d’une 
 
 ## 7. Décisions à prendre
 
-1. Relancer vLLM sur le serveur GPU et, si possible, ajouter `--enable-prompt-tokens-details` pour mesurer le cache.
+1. Ajouter `--enable-prompt-tokens-details` au serveur si l’on veut le cache appel par appel ; sinon, s’en tenir aux compteurs globaux échantillonnés.
 2. Valider la matrice de Q1, notamment le plafond de 4 096 tokens et le retrait de la règle d’arrêt.
 3. Répartir WorkBench sur plusieurs processus avant la campagne complète.
 4. Créer le volume dédié à la campagne.
