@@ -22,7 +22,8 @@ def vllm_reply(body):
                   "prompt_tokens_details": {"cached_tokens": 32}},
     }
     if body.get("logprobs"):
-        tokens = [("FINAL", -0.01), (":", -0.02), (' "', -0.1), ("17", -1.2), (":", -0.01), ("05", -0.3), ('"', -0.0)]
+        tokens = [("16", -0.9), (":05", -0.4), ("</think>", -0.0), ("FINAL", -0.01), (":", -0.02), (' "', -0.1),
+                  ("17", -1.2), (":", -0.01), ("05", -0.3), ('"', -0.0), ("<|im_end|>", -0.0)]
         reply["choices"][0]["logprobs"] = {"content": [
             {"token": t, "logprob": lp, "top_logprobs": [{"token": t, "logprob": lp},
                                                          {"token": "alt", "logprob": lp - 2.0}]}
@@ -81,12 +82,17 @@ class TraceSchemaTests(unittest.TestCase):
         _, metrics = self.qwen(2)("When does it end?", 512, 42)
         self.assertEqual(FakeVllm.requests[-1]["top_logprobs"], 2)
         summary = metrics["logprobs"]
-        self.assertEqual(summary["tokens"], 7)
-        self.assertEqual(summary["min"], -1.2)
-        self.assertEqual(summary["below_log_half"], 1)
-        self.assertEqual(summary["mean_top2_margin"], 2.0)
-        self.assertEqual(summary["tail"][3], ["17", -1.2, [["alt", -3.2]]])
+        self.assertEqual((summary["reasoning"]["tokens"], summary["answer"]["tokens"]), (2, 7))
+        self.assertEqual(summary["reasoning"]["below_log_half"], 1)
+        self.assertEqual(summary["answer"]["min"], -1.2)
+        self.assertEqual(summary["answer"]["below_log_half"], 1)
+        self.assertEqual(summary["answer"]["mean_top2_margin"], 2.0)
+        self.assertEqual(summary["answer_tail"][3], ["17", -1.2, [["alt", -3.2]]])
+        self.assertEqual(summary["answer_tail"][-1][0], '"')
         self.assertIsNone(benchmark.logprob_summary(None))
+        cut = {"content": [{"token": "So", "logprob": -0.5, "top_logprobs": []}]}
+        self.assertIsNone(benchmark.logprob_summary(cut, reasoning="So")["answer"])
+        self.assertEqual(benchmark.logprob_summary(cut, reasoning=None)["answer"]["tokens"], 1)
 
     def test_session_steps_keep_the_new_fields(self):
         session = research.PublicSession(research.Prompt("workbench", "Task", "Task", False), self.qwen(0), 42)

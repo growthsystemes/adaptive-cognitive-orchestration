@@ -211,12 +211,11 @@ def request_json(url, payload, api_key, timeout):
 
 
 LOGPROB_TAIL = 48
+REASONING_END = "</think>"
+END_TOKENS = {"<|im_end|>", "<|endoftext|>"}
 
 
-def logprob_summary(logprobs, tail=LOGPROB_TAIL):
-    # Keep a compact confidence signal: aggregates over every answer token, full detail on the
-    # tail where FINAL and CALL directives are written. Full per-token lists would dominate traces.
-    tokens = (logprobs or {}).get("content") or []
+def logprob_stats(tokens):
     if not tokens:
         return None
     values = [t["logprob"] for t in tokens]
@@ -226,9 +225,30 @@ def logprob_summary(logprobs, tail=LOGPROB_TAIL):
         "tokens": len(values), "sum": round(sum(values), 4), "mean": round(sum(values) / len(values), 4),
         "min": round(min(values), 4), "below_log_half": sum(v < -0.6931 for v in values),
         "mean_top2_margin": round(sum(margins) / len(margins), 4) if margins else None,
-        "tail": [[t["token"], round(t["logprob"], 4),
-                  [[alt["token"], round(alt["logprob"], 4)] for alt in (t.get("top_logprobs") or ())[1:]]]
-                 for t in tokens[-tail:]],
+    }
+
+
+def logprob_summary(logprobs, reasoning=None, tail=LOGPROB_TAIL):
+    # vLLM returns logprobs for every generated token, thinking included: reasoning tokens, then
+    # "</think>", then the answer, then an end token. Summarise both parts separately and keep the
+    # answer tail in detail, where FINAL and CALL directives are written. Full per-token lists would
+    # dominate the traces.
+    tokens = (logprobs or {}).get("content") or []
+    if not tokens:
+        return None
+    marker = next((i for i, t in enumerate(tokens) if t["token"] == REASONING_END), None)
+    if marker is not None:
+        thought, answer = tokens[:marker], tokens[marker + 1:]
+    elif reasoning:
+        thought, answer = tokens, []  # truncated before the end of the reasoning
+    else:
+        thought, answer = [], tokens  # thinking disabled
+    answer = [t for t in answer if t["token"] not in END_TOKENS]
+    return {
+        "reasoning": logprob_stats(thought), "answer": logprob_stats(answer),
+        "answer_tail": [[t["token"], round(t["logprob"], 4),
+                         [[alt["token"], round(alt["logprob"], 4)] for alt in (t.get("top_logprobs") or ())[1:]]]
+                        for t in answer[-tail:]],
     }
 
 
@@ -270,7 +290,7 @@ class Qwen:
             "reasoning": reasoning,
         }
         if top:
-            metrics["logprobs"] = logprob_summary(choice.get("logprobs"))
+            metrics["logprobs"] = logprob_summary(choice.get("logprobs"), reasoning)
         return response, metrics
 
     def __call__(self, prompt, cap, seed):
