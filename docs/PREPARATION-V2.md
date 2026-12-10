@@ -81,7 +81,7 @@ Tests : [`test_trace_v2.py`](../benchmarks/qwen_swarm/test_trace_v2.py) vérifie
 | Graine | Même texte et même raisonnement sur deux appels successifs à graine égale, serveur au repos. En décembre, sous charge, ce n’était pas le cas |
 | Troncature | `finish = length`, réponse vide, raisonnement partiel conservé |
 | Sans raisonnement | Fonctionne (`enable_thinking = false`) |
-| Tokens servis par le cache, par appel | **Non renvoyés**. Le cache de préfixes est pourtant actif (blocs de 2 112 tokens). Les compteurs globaux de `/metrics` donnent la part servie par le cache : **81 %** des tokens d’invite pendant la mesure de débit. `scripts/sample_server_metrics.py` les échantillonne pendant la campagne |
+| Tokens servis par le cache, par appel | **Non renvoyés au premier contrôle ; renvoyés depuis l’ajout de `--enable-prompt-tokens-details`** (12 672 sur 14 099 au second appel identique). Le cache de préfixes est pourtant actif (blocs de 2 112 tokens). Les compteurs globaux de `/metrics` donnent la part servie par le cache : **81 %** des tokens d’invite pendant la mesure de débit. `scripts/sample_server_metrics.py` les échantillonne pendant la campagne |
 
 Débit sur une charge de type WorkBench (invite d’environ 10 000 tokens au préfixe commun, 256 tokens générés) :
 
@@ -114,9 +114,30 @@ Q1 : le gain des ensembles sur WorkBench vient-il du raisonnement ou de la robus
 
 Environ **7 950 essais et 40 000 appels**. Avant la campagne, un pilote d’une tâche par gabarit (53 tâches, cinq conditions, une graine, environ 1 300 appels) vérifie les traces de bout en bout : chaque champ du schéma rempli, taille par appel, débit réel.
 
-## 7. Décisions à prendre
+## 7. Pilote du 10 décembre 2026
 
-1. Ajouter `--enable-prompt-tokens-details` au serveur si l’on veut le cache appel par appel ; sinon, s’en tenir aux compteurs globaux échantillonnés.
+53 tâches WorkBench (une par gabarit, les 53 premières de la sélection de décembre), cinq conditions en parallèle, graine 42, `--logprobs 2`, serveur relancé avec `--enable-prompt-tokens-details`. Durée : 36 minutes, 1 248 appels, aucune erreur de transport.
+
+**Les traces sont complètes.** Tous les champs du schéma sont remplis sur 100 % des appels, y compris les tokens servis par le cache. Sur chaque appel non tronqué, raisonnement + `</think>` + réponse + fin redonne exactement les tokens générés. Une trace pèse 4,4 à 5,3 Ko par appel avec raisonnement, 3,4 Ko sans : environ 460 Mo pour 100 000 appels.
+
+| Condition | Réussites / 53 | Gains / pertes vs C0 | Appels tronqués | Tirages écartés | Essais sans clôture | Tokens générés / essai | Part servie par le cache |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| C0 · 1 024, reformuler | 42 | — | 25 | 0 | 8 | 1 754 | 66 % |
+| C1 · 1 024, retirer | 46 | 5 / 1 | 72 | 55 | 4 | 2 909 | 87 % |
+| C2 · 4 096, reformuler | 48 | 7 / 1 | 4 | 0 | 1 | 3 117 | 86 % |
+| C3 · 4 096, retirer | 49 | 7 / 0 | 1 | 1 | 0 | 2 687 | 85 % |
+| C4 · sans raisonnement | 43 | 7 / 6 | 0 | 0 | 0 | 414 | 60 % |
+
+- **C0 reproduit décembre.** 42 réussites, comme le Solo de décembre sur les mêmes tâches ; 4 tâches changent dans chaque sens, ce qui correspond au bruit d’un tirage observé en décembre.
+- **Premier signal, à confirmer sur la campagne.** Relever le plafond à 4 096 tokens supprime presque toutes les troncatures et donne +6 à +7 réussites sur 53. Retirer le tour à 1 024 tokens aide moins (+4) : les nouveaux tirages tronquent à leur tour (72 troncatures, 55 tirages écartés), comme le laissait prévoir la corrélation entre tirages.
+- **Sans raisonnement, le score est le même que C0** (43 contre 42) mais les tâches réussies diffèrent (7 gains, 6 pertes), pour quatre fois moins de tokens générés et des essais trois fois plus courts.
+- **La part servie par le cache dépend des runs voisins.** Les conditions tournaient en parallèle sur les mêmes invites ; les chiffres ci-dessus ne sont pas une propriété de la condition. Ils le deviennent si la campagne mélange les conditions de la même façon.
+
+Ces chiffres portent sur 53 tâches et un seul tirage : ils valident l’instrument, pas la conclusion.
+
+## 8. Décisions à prendre
+
+1. Fait le 10 décembre : `--enable-prompt-tokens-details` est actif, le cache est mesuré appel par appel.
 2. Valider la matrice de Q1, notamment le plafond de 4 096 tokens et le retrait de la règle d’arrêt.
 3. Répartir WorkBench sur plusieurs processus avant la campagne complète.
 4. Créer le volume dédié à la campagne.
