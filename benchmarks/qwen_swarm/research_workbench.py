@@ -14,6 +14,10 @@ CLOSURE_TOKENS = 256
 DEFAULT_TURN_TOKENS = 1024
 RESAMPLE_SEED_STRIDE = 10_000
 TRUNCATION_RECOVERIES = ("reformat", "resample")
+# First line of the task instructions. "synthetic" is the December 2026 wording; "neutral" drops the words
+# that tell the model it acts in a synthetic workspace, and changes nothing else.
+FRAMINGS = {"synthetic": "Complete the requested task in the synthetic workspace.\n",
+            "neutral": "Complete the requested task.\n"}
 DELETIONS = {
     "calendar.delete_event": ("calendar_events", "event_id"),
     "email.delete_email": ("emails", "email_id"),
@@ -33,6 +37,7 @@ class WorkbenchLimits:
     # "resample" draws the same turn again with a new seed, up to max_resamples times.
     truncation_recovery: str = "reformat"
     max_resamples: int = 2
+    framing: str = "synthetic"
 
 
 @contextmanager
@@ -229,8 +234,8 @@ class Workbench:
                     and budget > (CLOSURE_TOKENS if limits.agent_turns is not None else 0))
         instructions = (
             "Today is Thursday, 2023-11-30 and the time is 00:00:00.\n"
-            "Complete the requested task in the synthetic workspace.\n"
-            "For earliest-available scheduling, the workday is 09:00 to 18:00. "
+            + FRAMINGS[limits.framing]
+            + "For earliest-available scheduling, the workday is 09:00 to 18:00. "
             "The meeting must fit entirely inside that window unless the request specifies another window.\n"
             f"{session.task.prompt(())}\n\nAvailable tools:\n{self.catalog}\n\n"
             "Pass tool arguments as strings."

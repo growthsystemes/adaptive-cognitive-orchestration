@@ -31,8 +31,8 @@ from research_runtime import completions
 from research_scores import (
     musique_prediction, musique_score, normalized_answer, plan_tokens, taskbench_prediction, taskbench_score,
 )
-from research_workbench import (DEFAULT_REVIEW_TOKENS, DEFAULT_TURN_TOKENS, TRUNCATION_RECOVERIES, WorkbenchLimits,
-                                sandbox)
+from research_workbench import (DEFAULT_REVIEW_TOKENS, DEFAULT_TURN_TOKENS, FRAMINGS, TRUNCATION_RECOVERIES,
+                                WorkbenchLimits, sandbox)
 import routing
 from topologies import Session
 
@@ -663,6 +663,8 @@ def arguments(argv):
     parser.add_argument("--workbench-truncation-recovery", choices=TRUNCATION_RECOVERIES,
                         help="After a truncated, unusable agent reply: reformat it (default) or resample the turn")
     parser.add_argument("--workbench-max-resamples", type=int, help="Resamples per agent turn (default: 2)")
+    parser.add_argument("--workbench-framing", choices=tuple(FRAMINGS),
+                        help="First line of the task instructions: synthetic (December wording, default) or neutral")
     parser.add_argument("--workbench-review-tokens", type=int,
                         help=f"Generation cap per write review (WorkBench default: {DEFAULT_REVIEW_TOKENS})")
     parser.add_argument("--trial-workers", type=int, default=1,
@@ -705,7 +707,7 @@ def arguments(argv):
     args.workbench_limits = None
     separate_limits = (args.workbench_max_agent_turns, args.workbench_max_verification_calls,
                        args.workbench_review_context, args.workbench_turn_tokens,
-                       args.workbench_truncation_recovery, args.workbench_max_resamples)
+                       args.workbench_truncation_recovery, args.workbench_max_resamples, args.workbench_framing)
     if any(value is not None for value in separate_limits):
         if args.dataset != "workbench":
             parser.error("WorkBench limits and review context require WorkBench")
@@ -721,7 +723,8 @@ def arguments(argv):
             args.workbench_max_agent_turns, args.workbench_max_verification_calls,
             args.workbench_review_context or "full", args.workbench_turn_tokens or DEFAULT_TURN_TOKENS,
             args.workbench_truncation_recovery or "reformat",
-            2 if args.workbench_max_resamples is None else args.workbench_max_resamples)
+            2 if args.workbench_max_resamples is None else args.workbench_max_resamples,
+            args.workbench_framing or "synthetic")
     experimental = set(args.arms) & set.union(*quality.QUALITY_ARMS.values())
     if args.trial_workers < 1:
         parser.error("--trial-workers must be positive")

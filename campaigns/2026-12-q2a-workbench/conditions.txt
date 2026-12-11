@@ -1,0 +1,7 @@
+# Q2a · at 4,096 tokens per turn: does the "synthetic workspace" wording matter, and do Vote and Swarm still
+# beat a single agent once truncation is neutralised? Analysis plan: docs/ANALYSIS-PLAN-Q2A.md.
+# NAME                  [shards=N] options added to COMMON (see campaign.env); later options override COMMON.
+R-solo-4096             shards=1 --arms solo --seeds 42
+S-solo-4096-neutral     shards=3 --arms solo --seeds 42 1051 2077 --workbench-framing neutral
+V-vote-4096             shards=1 --arms vote --seeds 42 --budget 143360
+W-swarm-4096            shards=2 --arms swarm --seeds 42 --budget 143360

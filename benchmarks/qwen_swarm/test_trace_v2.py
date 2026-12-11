@@ -167,6 +167,48 @@ class TruncationRecoveryTests(unittest.TestCase):
         self.assertIn("Reformat the previous reply", prompts[-1])
 
 
+class FramingTests(TruncationRecoveryTests):
+    DECEMBER = "Today is Thursday, 2023-11-30 and the time is 00:00:00.\nComplete the requested task in the synthetic workspace.\n"
+
+    def first_prompt(self, limits):
+        _, _, _, prompts = self.run_with(limits, [('FINAL: "Done"', "stop")])
+        return prompts[0]
+
+    def test_default_framing_keeps_the_december_instructions(self):
+        self.assertTrue(self.first_prompt(WorkbenchLimits(agent_turns=20)).startswith(self.DECEMBER))
+
+    def test_neutral_framing_only_drops_the_synthetic_workspace_words(self):
+        december = self.first_prompt(WorkbenchLimits(agent_turns=20))
+        neutral = self.first_prompt(WorkbenchLimits(agent_turns=20, framing="neutral"))
+        self.assertNotIn("synthetic", neutral)
+        self.assertEqual(neutral, december.replace("Complete the requested task in the synthetic workspace.",
+                                                   "Complete the requested task."))
+
+    def test_cli_records_the_framing_in_the_limits(self):
+        args = research.arguments(["workbench", "--out", "x.jsonl", "--url", "http://localhost:8000/v1",
+                                   "--workbench-framing", "neutral", "--workbench-turn-tokens", "4096"])
+        self.assertEqual((args.workbench_limits.framing, args.workbench_limits.turn_tokens), ("neutral", 4096))
+        default = research.arguments(["workbench", "--out", "x.jsonl", "--url", "http://localhost:8000/v1",
+                                      "--workbench-turn-tokens", "4096"])
+        self.assertEqual(default.workbench_limits.framing, "synthetic")
+
+    def test_ensemble_candidates_get_the_full_turn_cap_when_the_budget_allows(self):
+        work = self.workbench()
+        replies = iter([('FINAL: "Done"', "stop")] * 8)
+
+        def complete(prompt, cap, seed):
+            text, finish = next(replies)
+            return text, dict(input_tokens=20, output_tokens=10, finish=finish)
+
+        session = research.PublicSession(research.Prompt("workbench", "Task", "Task", False), complete, 0)
+        work.run(session, 4 * 35840, limits=WorkbenchLimits(agent_turns=20, turn_tokens=4096), ensemble="vote")
+        self.assertEqual({s["cap"] for s in session.steps}, {4096})
+        session = research.PublicSession(research.Prompt("workbench", "Task", "Task", False), complete, 0)
+        replies = iter([('FINAL: "Done"', "stop")] * 8)
+        work.run(session, 8000, limits=WorkbenchLimits(agent_turns=20, turn_tokens=4096), ensemble="vote")
+        self.assertLess(max(s["cap"] for s in session.steps), 4096)
+
+
 def answer_by_seed(prompt, cap, seed):
     answer = "right" if seed % 2 == 0 else "wrong"
     return "FINAL: " + json.dumps(dict(answerable=True, answer=answer, support=[1])), {
