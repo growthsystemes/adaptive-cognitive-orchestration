@@ -1,0 +1,460 @@
+{
+ "X1_vs_december_ensembles": {
+  "tasks": 317,
+  "note": "December runs and Q1 ran on different days: independent draws, other server load",
+  "C0": {
+   "success_pct": 84.54,
+   "tokens_per_case": 43193,
+   "calls_per_case": 4.6,
+   "p50_s": 29.4,
+   "p95_s": 95.5
+  },
+  "C2": {
+   "success_pct": 90.85,
+   "tokens_per_case": 47261,
+   "calls_per_case": 4.85,
+   "p50_s": 28.2,
+   "p95_s": 172.1
+  },
+  "C3": {
+   "success_pct": 91.8,
+   "tokens_per_case": 47203,
+   "calls_per_case": 4.85,
+   "p50_s": 27.2,
+   "p95_s": 208.6
+  },
+  "C4": {
+   "success_pct": 76.34,
+   "tokens_per_case": 32820,
+   "calls_per_case": 3.69,
+   "p50_s": 8.6,
+   "p95_s": 26.2
+  },
+  "december_loop": {
+   "success_pct": 81.39,
+   "tokens_per_case": 58241,
+   "calls_per_case": 6.08,
+   "p50_s": 19.3,
+   "p95_s": 43.8
+  },
+  "december_vote": {
+   "success_pct": 87.7,
+   "tokens_per_case": 144400,
+   "calls_per_case": 15.06,
+   "p50_s": 19.3,
+   "p95_s": 70.2
+  },
+  "december_swarm": {
+   "success_pct": 89.59,
+   "tokens_per_case": 168562,
+   "calls_per_case": 17.67,
+   "p50_s": 29.0,
+   "p95_s": 116.7
+  },
+  "paired": {
+   "C2 - december_swarm": {
+    "wins": 13,
+    "losses": 9,
+    "pairs": 317,
+    "delta_pp": 1.26,
+    "bootstrap_95_pp": [
+     -2.52,
+     5.38
+    ],
+    "p_sign_flip": 0.7069146542672866
+   },
+   "C2 - december_vote": {
+    "wins": 18,
+    "losses": 8,
+    "pairs": 317,
+    "delta_pp": 3.15,
+    "bootstrap_95_pp": [
+     0.32,
+     5.99
+    ],
+    "p_sign_flip": 0.09884505774711265
+   },
+   "C3 - december_swarm": {
+    "wins": 14,
+    "losses": 7,
+    "pairs": 317,
+    "delta_pp": 2.21,
+    "bootstrap_95_pp": [
+     -1.27,
+     6.31
+    ],
+    "p_sign_flip": 0.42762861856907153
+   },
+   "C3 - december_vote": {
+    "wins": 19,
+    "losses": 6,
+    "pairs": 317,
+    "delta_pp": 4.1,
+    "bootstrap_95_pp": [
+     1.26,
+     6.96
+    ],
+    "p_sign_flip": 0.03249837508124594
+   }
+  }
+ },
+ "X2_residual_failures": {
+  "C0": {
+   "failures": 272,
+   "failures_with_a_final_answer_pct": 30.1,
+   "tasks_never_solved": 51,
+   "never_solved_by_family": {
+    "customer_relationship_manager": 8,
+    "multi_domain": 35,
+    "project_management": 4,
+    "analytics": 2,
+    "email": 1,
+    "calendar": 1
+   },
+   "never_solved_by_kind": {
+    "write": 44,
+    "read_only": 7
+   },
+   "failures_by_family": {
+    "customer_relationship_manager": 42,
+    "multi_domain": 159,
+    "email": 14,
+    "project_management": 13,
+    "analytics": 27,
+    "calendar": 17
+   }
+  },
+  "C2": {
+   "failures": 128,
+   "failures_with_a_final_answer_pct": 81.2,
+   "tasks_never_solved": 19,
+   "never_solved_by_family": {
+    "project_management": 3,
+    "calendar": 2,
+    "multi_domain": 10,
+    "email": 1,
+    "customer_relationship_manager": 3
+   },
+   "never_solved_by_kind": {
+    "write": 18,
+    "read_only": 1
+   },
+   "failures_by_family": {
+    "customer_relationship_manager": 24,
+    "multi_domain": 57,
+    "calendar": 13,
+    "email": 8,
+    "project_management": 12,
+    "analytics": 14
+   }
+  },
+  "C3": {
+   "failures": 125,
+   "failures_with_a_final_answer_pct": 86.4,
+   "tasks_never_solved": 23,
+   "never_solved_by_family": {
+    "customer_relationship_manager": 6,
+    "project_management": 3,
+    "multi_domain": 12,
+    "analytics": 1,
+    "calendar": 1
+   },
+   "never_solved_by_kind": {
+    "write": 21,
+    "read_only": 2
+   },
+   "failures_by_family": {
+    "customer_relationship_manager": 28,
+    "multi_domain": 54,
+    "project_management": 11,
+    "analytics": 14,
+    "calendar": 10,
+    "email": 8
+   }
+  },
+  "C2_and_C3_never_solved": 13,
+  "C2_never_solved_templates": {
+   "templates": 12,
+   "largest_template_share": 3
+  }
+ },
+ "X3_noise": {
+  "C0": {
+   "tasks_with_mixed_outcomes": 84,
+   "mixed_pct": 15.8,
+   "mean_flips_between_two_seeds": 56.0,
+   "success_pct_by_seed": {
+    "42": 83.77,
+    "1051": 83.21,
+    "2077": 81.7
+   }
+  },
+  "C1": {
+   "tasks_with_mixed_outcomes": 65,
+   "mixed_pct": 12.3,
+   "mean_flips_between_two_seeds": 43.3,
+   "success_pct_by_seed": {
+    "42": 87.17,
+    "1051": 84.15,
+    "2077": 86.42
+   }
+  },
+  "C2": {
+   "tasks_with_mixed_outcomes": 53,
+   "mixed_pct": 10.0,
+   "mean_flips_between_two_seeds": 35.3,
+   "success_pct_by_seed": {
+    "42": 91.89,
+    "1051": 92.26,
+    "2077": 91.7
+   }
+  },
+  "C3": {
+   "tasks_with_mixed_outcomes": 40,
+   "mixed_pct": 7.5,
+   "mean_flips_between_two_seeds": 26.7,
+   "success_pct_by_seed": {
+    "42": 91.89,
+    "1051": 93.4,
+    "2077": 91.13
+   }
+  },
+  "C4": {
+   "tasks_with_mixed_outcomes": 132,
+   "mixed_pct": 24.9,
+   "mean_flips_between_two_seeds": 88.0,
+   "success_pct_by_seed": {
+    "42": 75.28,
+    "1051": 75.85,
+    "2077": 74.72
+   }
+  }
+ },
+ "X4_cost": {
+  "C0": {
+   "generated_tokens_per_trial": 1860,
+   "input_tokens_per_trial": 43074,
+   "calls_per_trial": 4.75,
+   "cached_input_share": 0.69,
+   "p50_s": 31.0,
+   "p95_s": 102.4,
+   "truncated_call_pct": 9.15,
+   "truncated_with_empty_answer_pct": 77.0
+  },
+  "C1": {
+   "generated_tokens_per_trial": 2923,
+   "input_tokens_per_trial": 54146,
+   "calls_per_trial": 5.84,
+   "cached_input_share": 0.798,
+   "p50_s": 29.6,
+   "p95_s": 208.9,
+   "truncated_call_pct": 21.5,
+   "truncated_with_empty_answer_pct": 82.2
+  },
+  "C2": {
+   "generated_tokens_per_trial": 2685,
+   "input_tokens_per_trial": 45479,
+   "calls_per_trial": 4.94,
+   "cached_input_share": 0.706,
+   "p50_s": 29.2,
+   "p95_s": 196.7,
+   "truncated_call_pct": 0.85,
+   "truncated_with_empty_answer_pct": 85.1
+  },
+  "C3": {
+   "generated_tokens_per_trial": 2924,
+   "input_tokens_per_trial": 46128,
+   "calls_per_trial": 5.01,
+   "cached_input_share": 0.748,
+   "p50_s": 28.6,
+   "p95_s": 213.7,
+   "truncated_call_pct": 1.6,
+   "truncated_with_empty_answer_pct": 92.9
+  },
+  "C4": {
+   "generated_tokens_per_trial": 377,
+   "input_tokens_per_trial": 32986,
+   "calls_per_trial": 3.74,
+   "cached_input_share": 0.631,
+   "p50_s": 8.8,
+   "p95_s": 27.0,
+   "truncated_call_pct": 0.02,
+   "truncated_with_empty_answer_pct": 0.0
+  }
+ },
+ "X5_reasoning": {
+  "reasoning_tokens_by_turn_C2_C3": {
+   "1": {
+    "calls": 3180,
+    "median": 75,
+    "p90": 187
+   },
+   "2": {
+    "calls": 3177,
+    "median": 159,
+    "p90": 542
+   },
+   "3": {
+    "calls": 2901,
+    "median": 239,
+    "p90": 835
+   },
+   "4": {
+    "calls": 2111,
+    "median": 375,
+    "p90": 1318
+   },
+   "5": {
+    "calls": 1411,
+    "median": 411,
+    "p90": 1478
+   },
+   "6+": {
+    "calls": 2938,
+    "median": 646,
+    "p90": 1895
+   }
+  },
+  "success_by_longest_turn_C2_C3": {
+   "0-1024": {
+    "trials": 2334,
+    "success_pct": 95.5
+   },
+   "1025-2048": {
+    "trials": 534,
+    "success_pct": 88.8
+   },
+   "2049-4096": {
+    "trials": 312,
+    "success_pct": 71.8
+   }
+  },
+  "share_over_1024_by_family_C2_C3": {
+   "analytics": 0.117,
+   "calendar": 0.095,
+   "customer_relationship_manager": 0.066,
+   "email": 0.028,
+   "multi_domain": 0.271,
+   "project_management": 0.033
+  },
+  "agent_turns_median": {
+   "success": 4.0,
+   "failure": 5.0
+  }
+ },
+ "X6_routing": {
+  "by_kind": {
+   "C0": {
+    "read_only": 83.87,
+    "write": 82.68
+   },
+   "C1": {
+    "read_only": 87.81,
+    "write": 85.51
+   },
+   "C2": {
+    "read_only": 93.91,
+    "write": 91.53
+   },
+   "C3": {
+    "read_only": 94.27,
+    "write": 91.69
+   },
+   "C4": {
+    "read_only": 91.76,
+    "write": 71.78
+   }
+  },
+  "trials_by_kind": {
+   "read_only": 279,
+   "write": 1311
+  },
+  "oracle_kind_routing_C4_read_C2_write": {
+   "success_pct": 91.57,
+   "generated_tokens_per_trial": 2369,
+   "note": "Uses the reference annotation, unknown at inference time: an upper bound for a router on task kind"
+  },
+  "C2_alone": {
+   "success_pct": 91.95,
+   "generated_tokens_per_trial": 2685
+  }
+ },
+ "X7_silent_failures": {
+  "C0": {
+   "trials_with_final_answer": 1400,
+   "failures_among_them": 82,
+   "auroc_among_answered": 0.604
+  },
+  "C2": {
+   "trials_with_final_answer": 1566,
+   "failures_among_them": 104,
+   "auroc_among_answered": 0.71
+  },
+  "C4": {
+   "trials_with_final_answer": 1568,
+   "failures_among_them": 371,
+   "auroc_among_answered": 0.759
+  }
+ },
+ "X8_reasoning_content": {
+  "calls_by_output_length_C2_C3": {
+   "<=1024": {
+    "calls": 13375,
+    "evaluator_share": 0.017,
+    "ambiguity_share": 0.117,
+    "hesitation_share": 0.541,
+    "hesitation_words_per_call": 1.8,
+    "duplicate_sentence_share": 0.0009
+   },
+   "1025-2048": {
+    "calls": 1799,
+    "evaluator_share": 0.213,
+    "ambiguity_share": 0.504,
+    "hesitation_share": 0.978,
+    "hesitation_words_per_call": 12.2,
+    "duplicate_sentence_share": 0.0031
+   },
+   ">2048": {
+    "calls": 646,
+    "evaluator_share": 0.721,
+    "ambiguity_share": 0.862,
+    "hesitation_share": 0.995,
+    "hesitation_words_per_call": 40.3,
+    "duplicate_sentence_share": 0.0041
+   }
+  },
+  "trials_mentioning_the_evaluator": {
+   "trials": 600,
+   "success_pct": 77.8,
+   "other_trials": 2580,
+   "other_success_pct": 95.3
+  },
+  "trials_with_a_turn_truncated_at_4096": {
+   "trials": 97,
+   "success_pct": 48.5
+  }
+ },
+ "X9_december_hard_core": {
+  "tasks_failed_by_all_five_december_architectures": 19,
+  "C0": {
+   "solved_at_least_once": 1,
+   "solved_three_times": 0
+  },
+  "C1": {
+   "solved_at_least_once": 1,
+   "solved_three_times": 0
+  },
+  "C2": {
+   "solved_at_least_once": 7,
+   "solved_three_times": 3
+  },
+  "C3": {
+   "solved_at_least_once": 6,
+   "solved_three_times": 3
+  },
+  "C4": {
+   "solved_at_least_once": 7,
+   "solved_three_times": 4
+  }
+ }
+}

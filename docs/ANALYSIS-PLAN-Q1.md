@@ -66,3 +66,9 @@ Quatre contrastes appariés sur le taux de réussite, en points de pourcentage, 
 - Aucune conclusion hors de WorkBench ni hors de ce modèle.
 - Pas de seuil de signification sur les mécanismes ni sur les analyses exploratoires.
 - La part servie par le cache dépend des conditions qui tournaient en même temps ; elle n’est pas attribuée à une condition.
+
+---
+
+## Après la campagne (ajouté le 11 décembre 2026)
+
+Le texte ci-dessus est inchangé depuis son commit du 10 décembre. La campagne s’est terminée le 11 décembre à 01 h 37 UTC. Le contrôle 3 a échoué sur 4 appels dont le modèle n’a produit aucun token de raisonnement (`reasoning_tokens = 0`), sans champ manquant : l’analyse a été lancée avec `--skip-gates`, et l’écart est décrit avec les résultats. Les analyses ajoutées après la lecture des résultats sont marquées comme exploratoires. [Résultats de Q1](../results/2026-12-10-q1-workbench/README.md)

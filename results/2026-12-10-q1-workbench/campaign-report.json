@@ -1,0 +1,112 @@
+{
+ "conditions": [
+  {
+   "condition": "C0-1024-reformat",
+   "trials": 1590,
+   "correct": 1318,
+   "calls": 7548,
+   "calls_per_trial": 4.75,
+   "transport_errors": 0,
+   "truncated_calls": 691,
+   "empty_truncated": 532,
+   "discarded_truncations": 0,
+   "format_repairs": 716,
+   "no_final_answer": 190,
+   "output_tokens_median": 286.0,
+   "reasoning_share": 0.789,
+   "trial_seconds_median": 31.0,
+   "trace_bytes_per_call": 4384,
+   "missing_fields": {
+    "reasoning_text": 2
+   },
+   "token_accounting_consistent": 6855
+  },
+  {
+   "condition": "C1-1024-resample",
+   "trials": 1590,
+   "correct": 1366,
+   "calls": 9282,
+   "calls_per_trial": 5.84,
+   "transport_errors": 0,
+   "truncated_calls": 1996,
+   "empty_truncated": 1641,
+   "discarded_truncations": 1546,
+   "format_repairs": 482,
+   "no_final_answer": 120,
+   "output_tokens_median": 381.0,
+   "reasoning_share": 0.851,
+   "trial_seconds_median": 29.6,
+   "trace_bytes_per_call": 4407,
+   "missing_fields": {
+    "reasoning_text": 1
+   },
+   "token_accounting_consistent": 7285
+  },
+  {
+   "condition": "C2-4096-reformat",
+   "trials": 1590,
+   "correct": 1462,
+   "calls": 7860,
+   "calls_per_trial": 4.94,
+   "transport_errors": 0,
+   "truncated_calls": 67,
+   "empty_truncated": 57,
+   "discarded_truncations": 0,
+   "format_repairs": 102,
+   "no_final_answer": 24,
+   "output_tokens_median": 306.0,
+   "reasoning_share": 0.822,
+   "trial_seconds_median": 29.2,
+   "trace_bytes_per_call": 5042,
+   "missing_fields": {
+    "reasoning_text": 1
+   },
+   "token_accounting_consistent": 7792
+  },
+  {
+   "condition": "C3-4096-resample",
+   "trials": 1590,
+   "correct": 1465,
+   "calls": 7960,
+   "calls_per_trial": 5.01,
+   "transport_errors": 0,
+   "truncated_calls": 127,
+   "empty_truncated": 118,
+   "discarded_truncations": 102,
+   "format_repairs": 45,
+   "no_final_answer": 17,
+   "output_tokens_median": 310.5,
+   "reasoning_share": 0.835,
+   "trial_seconds_median": 28.6,
+   "trace_bytes_per_call": 5181,
+   "missing_fields": {},
+   "token_accounting_consistent": 7833
+  },
+  {
+   "condition": "C4-nothink-1024",
+   "trials": 1590,
+   "correct": 1197,
+   "calls": 5944,
+   "calls_per_trial": 3.74,
+   "transport_errors": 0,
+   "truncated_calls": 1,
+   "empty_truncated": 0,
+   "discarded_truncations": 0,
+   "format_repairs": 99,
+   "no_final_answer": 22,
+   "output_tokens_median": 71.0,
+   "reasoning_share": 0.0,
+   "trial_seconds_median": 8.8,
+   "trace_bytes_per_call": 3410,
+   "missing_fields": {},
+   "token_accounting_consistent": 0
+  }
+ ],
+ "server": {
+  "window_s": 32633,
+  "prefix_cache_hit_share": 0.723,
+  "max_running": 15.0,
+  "max_waiting": 1.0,
+  "mean_generation_tokens_per_s": 524.7
+ }
+}

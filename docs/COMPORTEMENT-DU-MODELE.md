@@ -527,6 +527,8 @@ Sur TaskBench, les erreurs nettes du modèle sont des ajouts inutiles, comme un 
 
 ## Ce qu’il faudrait mesurer ensuite
 
+*Les points 1 à 4 ont été mesurés sur WorkBench par la campagne Q1 du 10 décembre : [résultats](../results/2026-12-10-q1-workbench/README.md). Le raisonnement enregistré ne tourne pas en rond (moins de 0,5 % de phrases répétées) ; ses tours longs hésitent entre des interprétations de la consigne et cherchent à deviner le correcteur.*
+
 1. **Enregistrer le texte du raisonnement** (`reasoning_content`) pour voir où il tourne en rond, notamment sur les tâches de créneau libre.
 2. **Faire varier le plafond par tour** (1 024, 2 048, 4 096) sur WorkBench, avec et sans relance après troncature.
 3. **Comparer raisonnement activé et désactivé** sur les trois jeux.

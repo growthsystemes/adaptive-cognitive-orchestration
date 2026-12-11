@@ -178,7 +178,7 @@ Environ **8 relèvent d’une consigne ambiguë ou d’une convention implicite 
 **Pour concevoir un agent avec ce modèle**
 
 1. **Corriger la forme de façon déterministe avant d’ajouter des appels.** Remettre les arguments au format attendu, normaliser les réponses courtes et ne plus suggérer de parenthèses dans les exemples de format captent une bonne part de ce que Loop apporte, sans appel supplémentaire.
-2. **Traiter la troncature comme une panne, pas comme une erreur de format.** Avec le raisonnement activé, un plafond de 1 024 tokens par tour est trop bas dès que l’historique s’allonge. Relever ce plafond, ou rééchantillonner après une sortie tronquée au lieu de demander de reformater une réponse vide, devrait récupérer une part importante du gain des ensembles. Une estimation fragile situe Solo autour de 272 à 275 réussites sur 317 avec un tirage de plus, contre 278 pour Vote, pour environ 1,05 fois son coût. **C’est l’expérience à faire en priorité.**
+2. **Traiter la troncature comme une panne, pas comme une erreur de format.** Avec le raisonnement activé, un plafond de 1 024 tokens par tour est trop bas dès que l’historique s’allonge. Relever ce plafond, ou rééchantillonner après une sortie tronquée au lieu de demander de reformater une réponse vide, devrait récupérer une part importante du gain des ensembles. Une estimation fragile situe Solo autour de 272 à 275 réussites sur 317 avec un tirage de plus, contre 278 pour Vote, pour environ 1,05 fois son coût. **C’est l’expérience à faire en priorité.** *Faite le 10 décembre (Q1) : un plafond de 4 096 tokens donne +9,1 points et rejoint Swarm ; le retirage ne donne que +3,0 points, car le tirage suivant tronque 2 fois sur 3. [Résultats](../results/2026-12-10-q1-workbench/README.md)*
 3. **Utiliser l’accord entre candidats pour décider de s’arrêter, pas pour décider qui a raison.** Voter sur ce que la tâche évalue, puis ne solliciter un coordinateur qu’en cas de désaccord.
 4. **Ne pas attendre d’un relecteur du même modèle qu’il détecte ses propres erreurs systématiques.** Les erreurs qui comptent sont partagées par l’agent, ses candidats et son vérificateur. Un contrôle utile doit s’appuyer sur une information externe : invariants métier, schéma des outils, état réel de l’environnement.
 5. **Mesurer le comportement d’abstention.** Les gains de Loop et Swarm sur MuSiQue-Ans viennent en partie de réponses données là où le modèle s’abstenait. Sur des questions sans réponse, ce gain peut devenir une erreur.
@@ -187,7 +187,7 @@ Environ **8 relèvent d’une consigne ambiguë ou d’une convention implicite 
 
 1. **Répéter chaque configuration plusieurs fois** et regrouper les cas qui partagent une sous-question ou un gabarit dans les intervalles de confiance.
 2. **Corriger ou exclure les cas dont le corrigé est inatteignable ou faux**, et publier une variante de score tolérante au format à côté du score officiel.
-3. **Neutraliser la règle d’arrêt après deux sorties inexploitables** sur WorkBench, puis comparer à nouveau les cinq architectures : c’est la seule façon de séparer un gain de raisonnement d’un gain de robustesse.
+3. **Neutraliser la règle d’arrêt après deux sorties inexploitables** sur WorkBench, puis comparer à nouveau les cinq architectures : c’est la seule façon de séparer un gain de raisonnement d’un gain de robustesse. *Fait pour l’agent seul (Q1) ; reste à comparer les ensembles au même budget.*
 4. **Mesurer le coût en tokens distincts** ou avec le cache du serveur, en plus des tokens facturables.
 
 ## Sources et reproduction

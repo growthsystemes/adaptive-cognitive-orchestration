@@ -1,0 +1,6 @@
+condition,label,trials,correct,success_pct,wins_vs_C0,losses_vs_C0,delta_pp_vs_C0,ci95_low_pp,ci95_high_pp,no_final_answer,wrong_side_effects,closed_with_wrong_state,calls_per_trial,truncated_call_pct,input_tokens_per_trial,cached_input_share,output_tokens_per_trial,reasoning_tokens_per_trial,p50_s,p95_s
+C0,1024-reformat,1590,1318,82.89,,,,,,190,46,36,4.75,9.15,43074,0.69,1860,1467,31.0,102.4
+C1,1024-resample,1590,1366,85.91,104,56,3.02,0.88,5.28,120,61,43,5.84,21.5,54146,0.798,2923,2487,29.6,208.9
+C2,4096-reformat,1590,1462,91.95,182,38,9.06,4.53,14.03,24,56,48,4.94,0.85,45479,0.706,2685,2206,29.2,196.7
+C3,4096-resample,1590,1465,92.14,178,31,9.25,4.84,14.03,17,55,53,5.01,1.6,46128,0.748,2924,2441,28.6,213.7
+C4,nothink-1024-reformat,1590,1197,75.28,129,250,-7.61,-13.02,-1.89,22,197,174,3.74,0.02,32986,0.631,377,0,8.8,27.0
