@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="375" viewBox="0 0 900 375" role="img" aria-labelledby="titre description">
+<title id="titre">WorkBench : Solo, Vote et Swarm à 1 024 et à 4 096 tokens par tour, sur 317 tâches</title>
+<desc id="description">Relever le plafond par tour déplace les trois architectures vers le haut à consommation presque constante. La frontière observée comprend Solo · 1 024, Solo · 4 096, Vote · 4 096 et Swarm · 4 096.</desc>
+<rect width="900" height="375" fill="#ffffff"/>
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#788997"/></marker></defs>
+<g fill="#20354a" font-family="DejaVu Sans, sans-serif">
+<line x1="85" y1="300.00" x2="860" y2="300.00" stroke="#d9e2e8"/>
+<text x="74.00" y="305.00" text-anchor="end" font-size="14">80 %</text>
+<line x1="85" y1="270.00" x2="860" y2="270.00" stroke="#d9e2e8"/>
+<text x="74.00" y="275.00" text-anchor="end" font-size="14">82 %</text>
+<line x1="85" y1="240.00" x2="860" y2="240.00" stroke="#d9e2e8"/>
+<text x="74.00" y="245.00" text-anchor="end" font-size="14">84 %</text>
+<line x1="85" y1="210.00" x2="860" y2="210.00" stroke="#d9e2e8"/>
+<text x="74.00" y="215.00" text-anchor="end" font-size="14">86 %</text>
+<line x1="85" y1="180.00" x2="860" y2="180.00" stroke="#d9e2e8"/>
+<text x="74.00" y="185.00" text-anchor="end" font-size="14">88 %</text>
+<line x1="85" y1="150.00" x2="860" y2="150.00" stroke="#d9e2e8"/>
+<text x="74.00" y="155.00" text-anchor="end" font-size="14">90 %</text>
+<line x1="85" y1="120.00" x2="860" y2="120.00" stroke="#d9e2e8"/>
+<text x="74.00" y="125.00" text-anchor="end" font-size="14">92 %</text>
+<line x1="85" y1="90.00" x2="860" y2="90.00" stroke="#d9e2e8"/>
+<text x="74.00" y="95.00" text-anchor="end" font-size="14">94 %</text>
+<line x1="85" y1="60.00" x2="860" y2="60.00" stroke="#d9e2e8"/>
+<text x="74.00" y="65.00" text-anchor="end" font-size="14">96 %</text>
+<line x1="85" y1="30.00" x2="860" y2="30.00" stroke="#d9e2e8"/>
+<text x="74.00" y="35.00" text-anchor="end" font-size="14">98 %</text>
+<line x1="166.58" y1="300" x2="166.58" y2="305" stroke="#788997"/>
+<text x="166.58" y="324.00" text-anchor="middle" font-size="15">1×</text>
+<line x1="370.53" y1="300" x2="370.53" y2="305" stroke="#788997"/>
+<text x="370.53" y="324.00" text-anchor="middle" font-size="15">2×</text>
+<line x1="574.47" y1="300" x2="574.47" y2="305" stroke="#788997"/>
+<text x="574.47" y="324.00" text-anchor="middle" font-size="15">3×</text>
+<line x1="778.42" y1="300" x2="778.42" y2="305" stroke="#788997"/>
+<text x="778.42" y="324.00" text-anchor="middle" font-size="15">4×</text>
+<line x1="85" y1="300" x2="860" y2="300" stroke="#788997"/>
+<text x="22.00" y="165.00" text-anchor="middle" font-size="16" transform="rotate(-90 22 165.0)">Tâches réussies</text>
+<text x="472.50" y="352.00" text-anchor="middle" font-size="16">Tokens par tâche, multiple de Solo à 1 024 tokens par tour</text>
+<line x1="167.35" y1="251.29" x2="178.28" y2="123.53" stroke="#788997" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fleche)"/>
+<line x1="626.98" y1="175.73" x2="612.17" y2="104.43" stroke="#788997" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fleche)"/>
+<line x1="742.22" y1="147.36" x2="756.94" y2="80.74" stroke="#788997" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fleche)"/>
+<path d="M166.579,260.252L179.128,113.565L610.130,94.637L759.093,70.978" fill="none" stroke="#006d72" stroke-width="2.5"/>
+<circle cx="166.58" cy="260.25" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="176.58" y="278.25" text-anchor="start" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Solo · 1 024</text>
+<text x="176.58" y="296.25" text-anchor="start" font-size="13" fill="#475b70" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">82,6 % · 1,00×</text>
+<path d="M 628.81 179.04 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="638.81" y="202.54" text-anchor="start" font-size="16" fill="#536477" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Vote · 1 024</text>
+<text x="638.81" y="220.54" text-anchor="start" font-size="13" fill="#475b70" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">87,7 % · 3,27×</text>
+<path d="M 740.28 150.65 l 5.5 5.5 -5.5 5.5 -5.5 -5.5 Z" fill="white" stroke="#536477" stroke-width="2"/>
+<text x="752.28" y="162.15" text-anchor="start" font-size="16" fill="#536477" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">Swarm · 1 024</text>
+<text x="752.28" y="180.15" text-anchor="start" font-size="13" fill="#475b70" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">89,6 % · 3,81×</text>
+<circle cx="179.13" cy="113.56" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="191.13" y="87.56" text-anchor="start" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-weight="bold">Solo · 4 096</text>
+<text x="191.13" y="105.56" text-anchor="start" font-size="13" fill="#475b70" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">92,4 % · 1,06×</text>
+<circle cx="610.13" cy="94.64" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="598.13" y="64.64" text-anchor="end" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-weight="bold">Vote · 4 096</text>
+<text x="598.13" y="82.64" text-anchor="end" font-size="13" fill="#475b70" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">93,7 % · 3,17×</text>
+<circle cx="759.09" cy="70.98" r="6" fill="#006d72" stroke="white" stroke-width="1.5"/>
+<text x="747.09" y="40.98" text-anchor="end" font-size="16" fill="#006d72" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round" font-weight="bold">Swarm · 4 096</text>
+<text x="747.09" y="58.98" text-anchor="end" font-size="13" fill="#475b70" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">95,3 % · 3,91×</text>
+</g></svg>

@@ -2,7 +2,7 @@
 
 Campagne du 11 au 12 décembre 2026. **Les 530 tâches WorkBench du holdout, à 4 096 tokens par tour dans toutes les conditions : l’agent seul avec la consigne de décembre (R) et avec une consigne neutre (S, trois graines), Vote (V) et Swarm (W). 3 180 essais et 27 279 appels au modèle.** Le plan d’analyse a été commité avant le lancement. [Plan pré-enregistré](../../docs/ANALYSIS-PLAN-Q2A.md) · [Q1, qui motive cette campagne](../2026-12-10-q1-workbench/README.md) · [Ensembles de décembre](../2026-12-08-workbench-ensembles/README.md)
 
-Fichiers : [CSV par condition](summary.csv) · [métriques par essai](trials.jsonl) · [analyse pré-enregistrée](analysis.json) · [analyses exploratoires](exploration.json) · [rapport de campagne](campaign-report.json)
+Fichiers : [graphique](workbench-budget.svg) · [CSV par condition](summary.csv) · [métriques par essai](trials.jsonl) · [analyse pré-enregistrée](analysis.json) · [analyses exploratoires](exploration.json) · [rapport de campagne](campaign-report.json)
 
 ## Conclusions
 
@@ -12,6 +12,10 @@ Fichiers : [CSV par condition](summary.csv) · [métriques par essai](trials.jso
 - **Swarm stabilise, il n’étend pas.** Les 20 tâches qu’il gagne sur R sont des tâches que l’agent seul réussit **une fois sur deux** sur ses sept runs. Swarm ne réussit **aucune** tâche que l’agent seul ne réussit jamais. Il écrit faux moins souvent : 10 écritures fausses et 9 clôtures sur un état faux, contre 17 et 16 pour R *(exploratoire pour l’interprétation)*.
 - **Ce gain coûte cher.** Swarm consomme **3,7 fois** les tokens de R, génère 3,8 fois plus et double la durée médiane d’un essai (56,5 s contre 26,3 s). Soit environ **4,2 millions de tokens par réussite supplémentaire**.
 - **Retirer « synthetic workspace » de la consigne ne change rien.** Réussite identique (91,95 % dans les deux cas, +0,0 point [−1,5 à +1,4]). Les raisonnements qui évoquent le correcteur ne diminuent pas : 20,0 % des essais contre 17,7 %, +2,3 points [−0,1 à +4,7], p de Holm = 0,28. La piste avancée par Q1 ne se confirme pas : le modèle déduit le contexte d’évaluation de la tâche elle-même, pas de ce mot.
+
+![WorkBench, 317 tâches : Solo, Vote et Swarm à 1 024 puis à 4 096 tokens par tour. Les trois montent à consommation presque constante ; la frontière observée comprend Solo à 1 024, puis Solo, Vote et Swarm à 4 096.](workbench-budget.svg)
+
+Sur les 317 tâches du run à cinq architectures (graine 42), chaque flèche relie une architecture plafonnée à 1 024 tokens par tour (décembre) à la même architecture à 4 096 tokens (Q2a). Les trois montent de 6 à 10 points à consommation presque constante. **Solo à 4 096 tokens domine Vote et Swarm de décembre** : 92,4 % pour 1,06 fois les tokens de Solo à 1 024, contre 87,7 % et 89,6 % pour plus de 3 fois. À 4 096 tokens, Vote et Swarm restent sur la frontière : sur ces tâches, Vote ajoute 1,3 point à Solo pour 3 fois ses tokens, Swarm 2,9 points pour 3,7 fois. La latence n’est pas tracée : les deux campagnes ont tourné à des jours et sous des charges différents. [Script du graphique](../../scripts/plot_budget.py)
 
 ## Contrôles avant analyse
 
@@ -194,6 +198,9 @@ python3 scripts/analyze_q2a.py RUN --q1 Q1_RUN --ensembles results/2026-12-08-wo
 # Analyses exploratoires et export
 python3 scripts/explore_q2a.py RUN --q1 Q1_RUN --out exploration.json
 python3 scripts/export_q2a.py RUN results/2026-12-11-q2a-workbench
+
+# Graphique (bibliothèque standard, à partir des fichiers publiés)
+python3 scripts/plot_budget.py
 ```
 
 Les traces brutes (invites, raisonnements, réponses, logprobs résumés) pèsent 246 Mo et ne sont pas publiées. [`trials.jsonl`](trials.jsonl) garde, pour chaque essai, les mêmes champs que pour Q1 : l’issue, la nature de l’échec, les métriques de WorkBench, les tokens, le plus long tour, les troncatures, les réparations de format et la durée.
