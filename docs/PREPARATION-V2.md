@@ -1,6 +1,6 @@
 # Préparation de la campagne v2 · traces, réglages et contrôle de l’endpoint
 
-État au 10 décembre 2026, avant la campagne Q1. **Les résultats de Q1 sont publiés depuis le 11 décembre : [résultats et analyse](../results/2026-12-10-q1-workbench/README.md).** Ce document prépare la campagne suivante de l’étude : séparer un gain de raisonnement d’un gain de robustesse sur WorkBench, puis comparer contexte métier et calcul supplémentaire. Il décrit ce que les traces de décembre contiennent réellement, ce que la version 2 du schéma ajoute, les nouveaux réglages du harnais et le contrôle à faire sur le serveur avant de lancer.
+État au 10 décembre 2026, avant la campagne Q1. **Les résultats de Q1 sont publiés depuis le 11 décembre : [résultats et analyse](../results/2026-12-10-q1-workbench/README.md).** **Ceux de Q2a depuis le 12 décembre : [résultats et analyse](../results/2026-12-11-q2a-workbench/README.md).** Ce document prépare la campagne suivante de l’étude : séparer un gain de raisonnement d’un gain de robustesse sur WorkBench, puis comparer contexte métier et calcul supplémentaire. Il décrit ce que les traces de décembre contiennent réellement, ce que la version 2 du schéma ajoute, les nouveaux réglages du harnais et le contrôle à faire sur le serveur avant de lancer.
 
 [Retour à l’étude](../README.md) · [Comportement du modèle](COMPORTEMENT-DU-MODELE.md) · [Analyse des traces](ANALYSE-DES-TRACES.md)
 
@@ -146,3 +146,4 @@ Ces chiffres portent sur 53 tâches et un seul tirage : ils valident l’instrum
 3. Fait : répartition de WorkBench sur plusieurs processus.
 4. Fait : volume de campagne de 2 Gi (quota du namespace).
 5. Fait : campagne de 16 h 32 à 01 h 37 UTC, 15 requêtes simultanées au plus, une seule empreinte de serveur.
+6. Fait : Q2a (consigne neutre, Vote et Swarm à 4 096 tokens par tour), du 11 décembre 17 h au 12 décembre 01 h 37 UTC, 3 180 essais, 13 requêtes simultanées au plus, même empreinte de serveur que Q1.

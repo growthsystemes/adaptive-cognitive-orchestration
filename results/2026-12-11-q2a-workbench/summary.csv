@@ -1,0 +1,5 @@
+condition,label,trials,correct,success_pct,wins_vs_R,losses_vs_R,delta_pp_vs_R,ci95_low_pp,ci95_high_pp,no_final_answer,wrong_side_effects,closed_with_wrong_state,calls_per_trial,truncated_call_pct,input_tokens_per_trial,cached_input_share,output_tokens_per_trial,reasoning_tokens_per_trial,p50_s,p95_s
+R,solo-4096,530,490,92.45,,,,,,7,17,16,4.9,0.69,45157,0.716,2624,2144,26.3,151.5
+S,solo-4096-neutral,1590,1462,91.95,16,16,0.0,-1.7,1.7,17,52,59,4.62,0.65,42228,0.669,2475,2001,24.8,151.9
+V,vote-4096,530,491,92.64,11,10,0.19,-1.13,1.51,5,18,16,14.78,0.93,135771,0.815,8279,6831,30.8,189.3
+W,swarm-4096,530,506,95.47,20,4,3.02,1.13,5.09,5,10,9,17.93,1.67,164720,0.82,9966,8058,56.5,318.6

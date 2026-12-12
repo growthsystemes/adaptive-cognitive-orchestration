@@ -184,7 +184,7 @@ def m3_ensembles(conditions):
         if name not in conditions:
             continue
         steps = [s for t in conditions[name]["trials"] for s in q1.calls(t)]
-        unanimous = total = overrides = 0
+        unanimous = total = overrides = with_majority = 0
         override_success = []
         for t in conditions[name]["trials"]:
             overridden = False
@@ -197,18 +197,23 @@ def m3_ensembles(conditions):
                 if None not in keys and len(set(keys)) == 1:
                     unanimous += 1
                 coordinator = [s for s in turn if s.get("role") == "action-coordinator"]
-                if coordinator and coordinator[0].get("selected_action"):
-                    majority = Counter(k for k in keys if k).most_common(1)
-                    if majority and proposal_key(coordinator[0]) != majority[0][0]:
+                # A majority needs two identical proposals out of three. Until 2026-12-12 the first of three distinct
+                # proposals counted as the majority, which turned almost every split turn into an override.
+                majority = Counter(k for k in keys if k).most_common(1)
+                if majority and majority[0][1] >= 2:
+                    with_majority += 1
+                    if coordinator and coordinator[0].get("selected_action") and proposal_key(coordinator[0]) != majority[0][0]:
                         overrides += 1
                         overridden = True
             if overridden:
                 override_success.append(ok(t))
         out[name] = {"truncated_calls_pct": round(100 * sum(s.get("finish") == "length" for s in steps) / len(steps), 2),
                      "invalid_candidate_pct": round(100 * sum(s.get("valid_output") is False for s in steps) / len(steps), 2),
-                     "unanimous_turns_pct": round(100 * unanimous / max(1, total), 1), "turns": total}
+                     "unanimous_turns_pct": round(100 * unanimous / max(1, total), 1),
+                     "majority_turns_pct": round(100 * with_majority / max(1, total), 1), "turns": total}
         if name == "W":
-            out[name]["coordinator_overrides"] = overrides
+            out[name]["coordinator_overrides_of_a_majority"] = overrides
+            out[name]["trials_with_an_override"] = len(override_success)
             out[name]["success_pct_of_trials_with_an_override"] = (round(100 * float(np.mean(override_success)), 1)
                                                                     if override_success else None)
     return out

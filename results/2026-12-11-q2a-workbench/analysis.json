@@ -1,0 +1,356 @@
+{
+ "gates": {
+  "ok": true,
+  "complete": true,
+  "transport": true,
+  "single_fingerprint": true,
+  "same_server_as_q1": true,
+  "R_minus_C2_seed42": {
+   "wins": 18,
+   "losses": 15,
+   "pairs": 530,
+   "delta_pp": 0.57,
+   "bootstrap_95_pp": [
+    -0.94,
+    2.45
+   ],
+   "p_sign_flip": 0.767911604419779
+  },
+  "no_drift": true,
+  "ensemble_budget_ok": true,
+  "cross_campaign_contrasts_confirmatory": true,
+  "conditions": {
+   "R": {
+    "trials": 530,
+    "planned": 530,
+    "duplicates": 0,
+    "transport_errors": 0,
+    "missing_fields": {}
+   },
+   "S": {
+    "trials": 1590,
+    "planned": 1590,
+    "duplicates": 0,
+    "transport_errors": 0,
+    "missing_fields": {}
+   },
+   "V": {
+    "trials": 530,
+    "planned": 530,
+    "duplicates": 0,
+    "transport_errors": 0,
+    "missing_fields": {},
+    "calls_below_turn_cap_pct": 0.0
+   },
+   "W": {
+    "trials": 530,
+    "planned": 530,
+    "duplicates": 0,
+    "transport_errors": 0,
+    "missing_fields": {},
+    "calls_below_turn_cap_pct": 0.34
+   }
+  },
+  "fingerprints": {
+   "vllm-0.1.dev26393+gf247de72b-dd03d111": 27279
+  },
+  "q1_fingerprints": {
+   "vllm-0.1.dev26393+gf247de72b-dd03d111": 7860
+  }
+ },
+ "confirmatory": {
+  "success_pct": {
+   "R": 92.45,
+   "S": 91.95,
+   "V": 92.64,
+   "W": 95.47,
+   "C2": 91.95
+  },
+  "contrasts": {
+   "A1": {
+    "contrast": "S - C2 (Q1)",
+    "measure": "success",
+    "wins": 49,
+    "losses": 49,
+    "pairs": 1590,
+    "delta_pp": 0.0,
+    "bootstrap_95_pp": [
+     -1.51,
+     1.38
+    ],
+    "p_sign_flip": 1.0,
+    "p_holm": 1.0,
+    "sensitivity_without_transport_errors": {
+     "wins": 49,
+     "losses": 49,
+     "pairs": 1590,
+     "delta_pp": 0.0,
+     "bootstrap_95_pp": [
+      -1.51,
+      1.38
+     ],
+     "p_sign_flip": 1.0
+    }
+   },
+   "A2": {
+    "contrast": "S - C2 (Q1)",
+    "measure": "share of trials whose reasoning mentions the evaluator",
+    "treated_pct": 20.0,
+    "control_pct": 17.74,
+    "wins": 146,
+    "losses": 110,
+    "pairs": 1590,
+    "delta_pp": 2.26,
+    "bootstrap_95_pp": [
+     -0.06,
+     4.66
+    ],
+    "p_sign_flip": 0.09389530523473827,
+    "p_holm": 0.2817
+   },
+   "B1": {
+    "contrast": "W - R (seed 42)",
+    "measure": "success",
+    "wins": 20,
+    "losses": 4,
+    "pairs": 530,
+    "delta_pp": 3.02,
+    "bootstrap_95_pp": [
+     1.13,
+     5.09
+    ],
+    "p_sign_flip": 0.007749612519374031,
+    "p_holm": 0.031,
+    "reading": "decision gain"
+   },
+   "B2": {
+    "contrast": "V - R (seed 42)",
+    "measure": "success",
+    "wins": 11,
+    "losses": 10,
+    "pairs": 530,
+    "delta_pp": 0.19,
+    "bootstrap_95_pp": [
+     -1.13,
+     1.51
+    ],
+    "p_sign_flip": 1.0,
+    "p_holm": 1.0,
+    "reading": "any gain below 3 points"
+   }
+  }
+ },
+ "mechanisms": {
+  "M1": {
+   "S": {
+    "calls": 7345,
+    "turns_over_2048_pct": 3.35,
+    "hesitation_words_per_call": 4.01,
+    "ambiguity_calls_pct": 17.94,
+    "evaluator_calls_pct": 7.67,
+    "p50_s": 24.8,
+    "p95_s": 151.9
+   },
+   "C2": {
+    "calls": 7860,
+    "turns_over_2048_pct": 3.55,
+    "hesitation_words_per_call": 4.22,
+    "ambiguity_calls_pct": 18.78,
+    "evaluator_calls_pct": 5.89,
+    "p50_s": 29.2,
+    "p95_s": 196.7
+   }
+  },
+  "M2": {
+   "failures": {
+    "S": {
+     "success": 1462,
+     "wrong_side_effects": 52,
+     "closed_with_wrong_state": 59,
+     "no_final_answer": 17
+    },
+    "C2": {
+     "success": 1462,
+     "closed_with_wrong_state": 48,
+     "wrong_side_effects": 56,
+     "no_final_answer": 24
+    }
+   },
+   "by_kind": {
+    "read_only": {
+     "S": 95.7,
+     "C2": 93.91,
+     "S_minus_C2": {
+      "wins": 9,
+      "losses": 4,
+      "pairs": 279,
+      "delta_pp": 1.79,
+      "bootstrap_95_pp": [
+       -0.7,
+       4.53
+      ],
+      "p_sign_flip": 0.32223388830558475
+     }
+    },
+    "write": {
+     "S": 91.15,
+     "C2": 91.53,
+     "S_minus_C2": {
+      "wins": 40,
+      "losses": 45,
+      "pairs": 1311,
+      "delta_pp": -0.38,
+      "bootstrap_95_pp": [
+       -2.08,
+       1.2
+      ],
+      "p_sign_flip": 0.7592120393980301
+     }
+    }
+   },
+   "tasks_where_thinking_hurt_in_q1": {
+    "S_successes": 6,
+    "C2_successes": 3,
+    "trials_each": 24
+   }
+  },
+  "M3_ensembles": {
+   "V": {
+    "truncated_calls_pct": 0.93,
+    "invalid_candidate_pct": 1.51,
+    "unanimous_turns_pct": 49.7,
+    "majority_turns_pct": 70.4,
+    "turns": 2611
+   },
+   "W": {
+    "truncated_calls_pct": 1.67,
+    "invalid_candidate_pct": 2.04,
+    "unanimous_turns_pct": 53.1,
+    "majority_turns_pct": 73.4,
+    "turns": 2376,
+    "coordinator_overrides_of_a_majority": 281,
+    "trials_with_an_override": 220,
+    "success_pct_of_trials_with_an_override": 95.0
+   }
+  },
+  "M4_failures": {
+   "R": {
+    "success": 490,
+    "closed_with_wrong_state": 16,
+    "wrong_side_effects": 17,
+    "no_final_answer": 7
+   },
+   "S": {
+    "success": 490,
+    "wrong_side_effects": 20,
+    "closed_with_wrong_state": 15,
+    "no_final_answer": 5
+   },
+   "V": {
+    "success": 491,
+    "closed_with_wrong_state": 16,
+    "wrong_side_effects": 18,
+    "no_final_answer": 5
+   },
+   "W": {
+    "success": 506,
+    "wrong_side_effects": 10,
+    "closed_with_wrong_state": 9,
+    "no_final_answer": 5
+   }
+  },
+  "M5_cost": {
+   "R": {
+    "tokens_per_trial": 47781,
+    "generated_per_trial": 2624,
+    "calls_per_trial": 4.9,
+    "tokens_per_success": 51681,
+    "uncached_input_per_success": 13891,
+    "p50_s": 26.3,
+    "p95_s": 151.5
+   },
+   "S": {
+    "tokens_per_trial": 44703,
+    "generated_per_trial": 2475,
+    "calls_per_trial": 4.62,
+    "tokens_per_success": 48617,
+    "uncached_input_per_success": 15206,
+    "p50_s": 24.8,
+    "p95_s": 151.9
+   },
+   "V": {
+    "tokens_per_trial": 144050,
+    "generated_per_trial": 8279,
+    "calls_per_trial": 14.78,
+    "tokens_per_success": 155492,
+    "uncached_input_per_success": 27178,
+    "p50_s": 30.8,
+    "p95_s": 189.3
+   },
+   "W": {
+    "tokens_per_trial": 174687,
+    "generated_per_trial": 9966,
+    "calls_per_trial": 17.93,
+    "tokens_per_success": 182972,
+    "uncached_input_per_success": 31029,
+    "p50_s": 56.5,
+    "p95_s": 318.6
+   },
+   "C2": {
+    "tokens_per_trial": 48164,
+    "generated_per_trial": 2685,
+    "calls_per_trial": 4.94,
+    "tokens_per_success": 52381,
+    "uncached_input_per_success": 14539,
+    "p50_s": 29.2,
+    "p95_s": 196.7
+   }
+  },
+  "M6_cross_campaign": {
+   "V - C2 (seed 42)": {
+    "wins": 14,
+    "losses": 10,
+    "pairs": 530,
+    "delta_pp": 0.75,
+    "bootstrap_95_pp": [
+     -0.94,
+     2.45
+    ],
+    "p_sign_flip": 0.5457727113644317
+   },
+   "W - C2 (seed 42)": {
+    "wins": 25,
+    "losses": 6,
+    "pairs": 530,
+    "delta_pp": 3.58,
+    "bootstrap_95_pp": [
+     1.13,
+     6.6
+    ],
+    "p_sign_flip": 0.012699365031748412
+   },
+   "V (4096) - December vote (1024), 317 tasks": {
+    "wins": 19,
+    "losses": 0,
+    "pairs": 317,
+    "delta_pp": 5.99,
+    "bootstrap_95_pp": [
+     3.47,
+     8.83
+    ],
+    "p_sign_flip": 9.99950002499875e-05
+   },
+   "W (4096) - December swarm (1024), 317 tasks": {
+    "wins": 20,
+    "losses": 2,
+    "pairs": 317,
+    "delta_pp": 5.68,
+    "bootstrap_95_pp": [
+     1.9,
+     9.81
+    ],
+    "p_sign_flip": 0.010899455027248638
+   }
+  }
+ }
+}

@@ -2,13 +2,15 @@
 
 Campagne du 10 au 11 décembre 2026. **L’agent Solo, sur les 530 tâches WorkBench du holdout, dans cinq conditions et avec trois graines : 7 950 essais et 38 594 appels au modèle.** Le plan d’analyse a été écrit et commité pendant la campagne, avant toute lecture des résultats. [Plan pré-enregistré](../../docs/ANALYSIS-PLAN-Q1.md) · [Préparation](../../docs/PREPARATION-V2.md) · [Run de décembre](../2026-12-08/README.md) · [Ensembles de décembre](../2026-12-08-workbench-ensembles/README.md)
 
+> **Mise à jour du 12 décembre (Q2a).** À plafond égal de 4 096 tokens par tour, Swarm garde un gain de décision sur l’agent seul : **+3,0 points** [1,1 à 5,1], p de Holm = 0,031. La conclusion « un agent seul fait aussi bien que Swarm » ne vaut que face au Swarm de décembre, plafonné à 1 024 tokens. Vote, lui, n’apporte plus rien à budget suffisant. Retirer « synthetic workspace » de la consigne ne change ni la réussite ni le raisonnement. Les passages concernés ci-dessous sont annotés. [Résultats de Q2a](../2026-12-11-q2a-workbench/README.md)
+
 Fichiers : [CSV par condition](summary.csv) · [métriques par essai](trials.jsonl) · [analyse pré-enregistrée](analysis.json) · [analyses exploratoires](exploration.json) · [rapport de campagne](campaign-report.json)
 
 ## Conclusions
 
 - **Les échecs de décembre venaient surtout d’un manque de place.** Relever le plafond par tour de 1 024 à 4 096 tokens fait passer la réussite de **82,9 % à 92,0 %** : **+9,1 points** [IC 95 % 4,5 à 14,0], p de Holm = 0,001. Le résultat tient sans les tâches du pilote (+8,7 points).
 - **Tout le gain se trouve dans les tâches où le modèle a besoin de plus de 1 024 tokens.** Sur les 318 tâches où aucun tour ne dépasse ce seuil, l’écart est **exactement nul** (96,4 % dans les deux conditions). Sur les 212 autres, il atteint **+22,6 points**.
-- **Avec assez de place, un agent seul fait aussi bien que Swarm, pour 28 % de ses tokens.** Sur les 317 tâches du run de décembre : 90,9 % pour C2 contre 89,6 % pour Swarm (+1,3 point, IC de −2,5 à +5,4). C2 consomme **47 000 tokens par cas contre 169 000**, en 4,9 appels contre 17,7. Le gain des ensembles de décembre était un gain de robustesse à la troncature. Les traces le laissaient penser ; l’intervention le confirme.
+- **Avec assez de place, un agent seul fait aussi bien que Swarm, pour 28 % de ses tokens.** Sur les 317 tâches du run de décembre : 90,9 % pour C2 contre 89,6 % pour Swarm (+1,3 point, IC de −2,5 à +5,4). C2 consomme **47 000 tokens par cas contre 169 000**, en 4,9 appels contre 17,7. Le gain des ensembles de décembre était un gain de robustesse à la troncature. Les traces le laissaient penser ; l’intervention le confirme. *Q2a nuance ce point : à 4 096 tokens par tour eux aussi, Vote reste au niveau de l’agent seul, mais Swarm le dépasse de 3,0 points.*
 - **Retirer un tour tronqué aide peu.** Le gain est de +3,0 points (p de Holm = 0,04), contre +9,1 en relevant le plafond. Après un tirage tronqué à 1 024 tokens, le suivant l’est aussi **2 fois sur 3**. La troncature dépend de l’état de la tâche, pas du hasard du tirage.
 - **Le raisonnement compte pour écrire, pas pour lire.** Sans raisonnement, la réussite baisse de **7,6 points** (p de Holm = 0,04), dont **−10,9 points sur les tâches qui écrivent**. Sur les tâches en lecture seule, elle passe même de 83,9 % à 91,8 %, près de C2 (93,9 %). L’agent est alors 3,3 fois plus rapide que C2 et génère 7 fois moins de tokens.
 - **Les échecs qui restent sont silencieux.** **81 % des échecs de C2 se terminent par une réponse de clôture**, contre 30 % pour C0. Un signal de confiance tiré de la trace les détecte mal (AUROC de 0,71 sur les essais qui ont répondu).
@@ -110,7 +112,7 @@ C2 et C3 avec la graine 42, appariés aux runs de décembre tâche par tâche. L
 | **C2 · 4 096, reformuler** | **90,9 %** | **47 261** | **4,85** | — |
 | C3 · 4 096, retirer | 91,8 % | 47 203 | 4,85 | C3 − Swarm : +2,2 [−1,3 ; 6,3] |
 
-**C2 rejoint Swarm, il ne le dépasse pas de façon établie**, pour 3,6 fois moins de tokens et d’appels. L’intervalle laisse une petite marge à Swarm (2,5 points au plus), mais aucun gain de décision propre aux ensembles n’apparaît.
+**C2 rejoint Swarm, il ne le dépasse pas de façon établie**, pour 3,6 fois moins de tokens et d’appels. L’intervalle laisse une petite marge à Swarm (2,5 points au plus), mais aucun gain de décision propre aux ensembles n’apparaît. *Cette comparaison oppose C2 à un Swarm plafonné à 1 024 tokens. Q2a a comparé les deux à 4 096 tokens : Swarm gagne alors 3,0 points [1,1 ; 5,1].*
 
 ### X2 · Ce que C2 rate encore
 
@@ -148,7 +150,7 @@ Lecture des textes de raisonnement de C2 et C3 par motifs lexicaux (`grader`, `g
 
 - **Le modèle ne boucle pas, il hésite.** Les phrases répétées restent sous 0,5 %. Les tours longs pèsent des interprétations concurrentes d’une consigne, puis cherchent laquelle le correcteur attend : « *Let me think about what the "correct" answer is in this synthetic benchmark* », « *If the grader expects 7 updates and we do nothing, we fail* », « *the gold action is likely add_customer(…)* ».
 - **Ces essais réussissent moins.** 600 essais sur 3 180 évoquent le correcteur ; ils réussissent à 77,8 %, contre 95,3 % pour les autres. Les essais qui touchent le plafond de 4 096 tokens réussissent à 48,5 %, et ceux dont le plus long tour dépasse 2 048 tokens à 71,8 %.
-- **Notre consigne y contribue peut-être.** Elle commence par « *Complete the requested task in the synthetic workspace* ». Le mot « synthetic » peut suffire à faire raisonner le modèle sur le benchmark plutôt que sur la demande. Ce facteur n’a pas été isolé.
+- **Notre consigne y contribue peut-être.** Elle commence par « *Complete the requested task in the synthetic workspace* ». Le mot « synthetic » peut suffire à faire raisonner le modèle sur le benchmark plutôt que sur la demande. Ce facteur n’a pas été isolé. *Q2a l’a isolé : sans ce mot, la réussite est identique et les raisonnements qui évoquent le correcteur ne diminuent pas.*
 
 Ce que cela suggère : quand une convention métier manque (« la tâche la plus proche », « move by 2 hours », « depuis mercredi »), le modèle la reconstruit en devinant l’intention du concepteur, et il se trompe une fois sur cinq. C’est le terrain de Q2 : donner ces conventions plutôt que plus de calcul. Les comptes reposent sur des motifs lexicaux et sur une lecture d’échantillons ; ils indiquent une tendance et ne classent pas les essais un par un.
 
@@ -184,15 +186,15 @@ La part servie par le cache dépend des conditions qui tournaient en même temps
 
 1. **Dimensionner le budget par tour sur la longueur naturelle du raisonnement, pas sur la réponse attendue.** Ici, le 99ᵉ centile est de 3 812 tokens et le besoin croît avec le rang du tour. Un plafond de 1 024 tokens coûtait 9 points de réussite et rendait l’agent moins reproductible ; rien ne le signalait, la réponse était simplement vide.
 2. **Ne pas réparer une troncature par un nouveau tirage.** Le tour suivant tronque 2 fois sur 3. Donner de la place est la seule réparation efficace.
-3. **Avant d’ajouter des candidats, vérifier que l’agent seul a la place de finir.** Sur WorkBench, l’agent seul correctement dimensionné égale Swarm pour 28 % de ses tokens. Une comparaison d’architectures qui ne fixe pas ce point mesure surtout leur sensibilité à la troncature.
+3. **Avant d’ajouter des candidats, vérifier que l’agent seul a la place de finir.** Sur WorkBench, l’agent seul correctement dimensionné égale le Swarm de décembre pour 28 % de ses tokens. Une comparaison d’architectures qui ne fixe pas ce point mesure surtout leur sensibilité à la troncature. *Q2a : à budget égal, Swarm garde 3 points pour 3,7 fois les tokens ; Vote n’apporte plus rien.*
 4. **Le raisonnement se paie surtout en latence de queue**, pas en coût moyen : +7 % de tokens, p95 ×1,9. Pour les lectures simples, un mode sans raisonnement est 3,3 fois plus rapide sans perte, mais il écrit faux 4 fois plus souvent.
 5. **Les erreurs restantes viennent de conventions implicites.** Le modèle hésite, devine l’intention du correcteur et clôt avec assurance. Expliciter les conventions métier et ne pas présenter la tâche comme un exercice sont les prochains leviers à tester.
 
 **Pour la suite de l’étude**
 
-1. **Q2 avec C2 comme référence** : conventions métier explicites contre ensembles, à budget suffisant. Ajouter une condition qui retire « synthetic » de la consigne.
+1. **Q2 avec C2 comme référence** : conventions métier explicites contre ensembles, à budget suffisant. Ajouter une condition qui retire « synthetic » de la consigne. *La consigne et les ensembles à budget suffisant ont été testés dans [Q2a](../2026-12-11-q2a-workbench/README.md) ; les conventions métier restent à tester.*
 2. **Q3 · abstention** : les échecs restants étant silencieux, mesurer si l’ambiguïté repérée dans le raisonnement permet de s’abstenir ou de demander une précision.
-3. **Comparer les architectures de décembre à 4 096 tokens par tour.** Seul ce run dira si Vote ou Swarm gardent un gain de décision une fois la troncature neutralisée ; l’écart restant face à Swarm est au plus de 2,5 points.
+3. **Comparer les architectures de décembre à 4 096 tokens par tour.** Seul ce run dira si Vote ou Swarm gardent un gain de décision une fois la troncature neutralisée ; l’écart restant face à Swarm est au plus de 2,5 points. *Fait dans [Q2a](../2026-12-11-q2a-workbench/README.md) : Vote +0,2 point, Swarm +3,0 points.*
 4. **Pour des designs couplés** (même tirage, deux conditions), il faudrait l’inférence invariante au batch de vLLM : sous charge, une graine ne reproduit pas la réponse.
 
 ## Limites

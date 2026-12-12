@@ -1,0 +1,94 @@
+{
+ "conditions": [
+  {
+   "condition": "R-solo-4096",
+   "trials": 530,
+   "correct": 490,
+   "calls": 2597,
+   "calls_per_trial": 4.9,
+   "transport_errors": 0,
+   "truncated_calls": 18,
+   "empty_truncated": 15,
+   "discarded_truncations": 0,
+   "format_repairs": 29,
+   "no_final_answer": 7,
+   "output_tokens_median": 309,
+   "reasoning_share": 0.817,
+   "trial_seconds_median": 26.3,
+   "trace_bytes_per_call": 5023,
+   "missing_fields": {
+    "reasoning_text": 1
+   },
+   "token_accounting_consistent": 2578
+  },
+  {
+   "condition": "S-solo-4096-neutral",
+   "trials": 1590,
+   "correct": 1462,
+   "calls": 7345,
+   "calls_per_trial": 4.62,
+   "transport_errors": 0,
+   "truncated_calls": 48,
+   "empty_truncated": 42,
+   "discarded_truncations": 0,
+   "format_repairs": 67,
+   "no_final_answer": 17,
+   "output_tokens_median": 306,
+   "reasoning_share": 0.809,
+   "trial_seconds_median": 24.8,
+   "trace_bytes_per_call": 5018,
+   "missing_fields": {},
+   "token_accounting_consistent": 7297
+  },
+  {
+   "condition": "V-vote-4096",
+   "trials": 530,
+   "correct": 491,
+   "calls": 7833,
+   "calls_per_trial": 14.78,
+   "transport_errors": 0,
+   "truncated_calls": 73,
+   "empty_truncated": 66,
+   "discarded_truncations": 0,
+   "format_repairs": 3,
+   "no_final_answer": 5,
+   "output_tokens_median": 313,
+   "reasoning_share": 0.825,
+   "trial_seconds_median": 30.8,
+   "trace_bytes_per_call": 4536,
+   "missing_fields": {
+    "attempt": 7833
+   },
+   "token_accounting_consistent": 7760
+  },
+  {
+   "condition": "W-swarm-4096",
+   "trials": 530,
+   "correct": 506,
+   "calls": 9504,
+   "calls_per_trial": 17.93,
+   "transport_errors": 0,
+   "truncated_calls": 159,
+   "empty_truncated": 145,
+   "discarded_truncations": 0,
+   "format_repairs": 3,
+   "no_final_answer": 5,
+   "output_tokens_median": 294.0,
+   "reasoning_share": 0.809,
+   "trial_seconds_median": 56.5,
+   "trace_bytes_per_call": 4491,
+   "missing_fields": {
+    "attempt": 9504,
+    "reasoning_text": 2
+   },
+   "token_accounting_consistent": 9343
+  }
+ ],
+ "server": {
+  "window_s": 31012,
+  "prefix_cache_hit_share": 0.768,
+  "max_running": 13.0,
+  "max_waiting": 2.0,
+  "mean_generation_tokens_per_s": 483.7
+ }
+}
