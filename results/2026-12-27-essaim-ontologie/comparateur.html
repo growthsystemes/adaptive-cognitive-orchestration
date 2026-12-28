@@ -6,11 +6,11 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 @media print{body{font-size:11pt;background:white}main{padding:0}header,details{display:none}h2,h3{break-after:avoid}.scroll,#explore,tr{break-inside:avoid}table{font-size:9pt}*{print-color-adjust:exact}}
 </style>
 <header>ONTOLOGIE &nbsp; / &nbsp; RECHERCHE &nbsp; · &nbsp; 28 DÉCEMBRE 2026</header>
-<main><details><summary>Sommaire</summary><nav><a href="#s1">Protocole de la nuit</a><a href="#s2">Qualité, durée et dépense sur les dix lacs inédits</a><a href="#s3">Où l’Architecte gagne et où il perd</a><a href="#s4">Ce que les étapes intermédiaires révèlent</a><a href="#s5">Bloc 2 · Ce qui change sur les lacs déjà étudiés</a><a href="#s6">Décisions et prochaine expérience</a><a href="#s7">Couverture et incidents</a><a href="#s8">Scores par lac</a><a href="#s9">Comment vérifier les résultats</a></nav></details><h1>Construire une ontologie à plusieurs · Ce que l’Architecte apporte</h1>
+<main><details><summary>Sommaire</summary><nav><a href="#s1">Protocole de la nuit</a><a href="#s2">Les neuf architectures en détail</a><a href="#s3">Qualité, durée et dépense sur les dix lacs inédits</a><a href="#s4">Où l’Architecte gagne et où il perd</a><a href="#s5">Ce que les étapes intermédiaires révèlent</a><a href="#s6">Ce que révèlent les traces</a><a href="#s7">Bloc 2 · Ce qui change sur les lacs déjà étudiés</a><a href="#s8">Décisions et prochaine expérience</a><a href="#s9">Couverture et incidents</a><a href="#s10">Scores par lac</a><a href="#s11">Comment vérifier les résultats</a></nav></details><h1>Construire une ontologie à plusieurs · Ce que l’Architecte apporte</h1>
 <p><strong>Essaims d’agents · Volet II · 27–28 décembre 2026 · Qwen4-35B-A3B</strong></p>
 <p>Faut-il confier une ontologie à un seul agent, répartir les fichiers entre plusieurs agents ou faire construire plusieurs modèles complets et choisir le meilleur ? Nous comparons neuf méthodes sur vingt lacs de données. Le premier bloc de dix lacs inédits sert à trancher. Le second permet d’explorer les écarts sur des lacs déjà étudiés.</p>
 <p><strong>Décision proposée · Conserver l’agent seul par défaut.</strong> Sur les dix lacs inédits, l’Architecte obtient 0,536 contre 0,522 pour l’agent seul. Son gain moyen de <strong>0,013</strong> reste sous le seuil de 0,050. L’intervalle à 95 % va de −0,040 à +0,067. L’Architecte prend davantage de temps et de calcul sur chacun des dix lacs.</p>
-<p><strong>Pour améliorer la qualité</strong>, les relectures de l’agent seul sont la piste la plus régulière. Elles progressent sur neuf lacs. Leur coût incite à tester une relecture courte centrée sur les mesures métier et les contraintes. <strong>Pour réduire l’attente quand on accepte plusieurs agents</strong>, quatre essais indépendants donnent en 18 minutes un score proche de celui des relectures en 113 minutes. Il reste à démontrer leur équivalence.</p>
+<p><strong>Pour améliorer la qualité</strong>, les relectures de l’agent seul sont la piste la plus régulière. Elles progressent sur neuf lacs. Une première relecture dégrade cinq lacs. Après trois passes, on observe déjà 54 % du gain final pour 25 % de la dépense supplémentaire. Ce seuil reste à tester sur de nouveaux lacs. <strong>Pour réduire l’attente quand on accepte plusieurs agents</strong>, quatre essais indépendants donnent en 18 minutes un score proche de celui des relectures en 113 minutes. Il reste à démontrer leur équivalence.</p>
 <p>L’essaim de quatre agents qui se partagent les sources arrive en tête en moyenne. Son avantage sur quatre essais indépendants tient à <strong>0,010</strong>, avec cinq victoires et cinq défaites. Ces données ne justifient pas encore de généraliser cette coordination.</p>
 <section id="explore"></section><h2 id="s1">Protocole de la nuit</h2>
 <p>Un lac est un ensemble de fichiers. À partir de ces seuls fichiers, chaque mode construit les tables, les concepts et les liens d’une ontologie. La tâche T1 d’OntologyBench mesure leur correspondance avec une référence cachée. Une personne peut préférer une autre représentation. Le banc ne teste ni les réponses à des questions métier, ni le coût de maintenance du modèle.</p>
@@ -21,7 +21,85 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 <li><strong>Bloc 2, exploration.</strong> Les dix lacs de la nuit précédente, dont six BI-Bench, trois KramaBench et un RelBench. On garde ses résultats à part. La famille, les formats, le volume, les limites d’exécution et la familiarité des lacs empêchent d’attribuer les différences à leur seule taille.</li>
 <li><strong>Calcul.</strong> Chaque lac pèse autant. Les écarts comparent les deux méthodes sur le même lac. L’intervalle à 95 % provient de 10 000 rééchantillonnages des lacs avec remise. Le test bilatéral inverse les signes des dix écarts selon les 1 024 combinaisons possibles. Ces calculs décrivent la variabilité entre lacs. Ils ne mesurent pas la variabilité d’un second tirage sur le même lac.</li>
 </ul>
-<h2 id="s2">Qualité, durée et dépense sur les dix lacs inédits</h2>
+<h2 id="s2">Les neuf architectures en détail</h2>
+<p>Chaque méthode doit livrer trois fichiers YAML cohérents entre eux. Le <strong>modèle sémantique</strong> décrit les tables, leur grain (ce que représente une ligne), les jointures et les mesures. L’<strong>ontologie</strong> définit les concepts, les relations, les hiérarchies et les contraintes. Le <strong>fichier de correspondance</strong> rattache les colonnes aux concepts. Changer ce troisième fichier peut modifier la façon dont le correcteur évalue les deux autres.</p>
+<p>Les neuf lettres désignent neuf points de comparaison. Deux se trouvent au milieu d’une autre exécution. Pour les lire, on peut suivre les chemins de décision.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Organisation</th>
+<th>Qui voit quoi pendant le travail ?</th>
+<th>Qui choisit la version livrée ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A → B</td>
+<td>Un agent voit toutes les sources. Les relecteurs successifs héritent de ses fichiers.</td>
+<td>Le premier arrêt donne A. La dernière version admissible donne B.</td>
+</tr>
+<tr>
+<td>C → E</td>
+<td>Quatre agents travaillent séparément sur le lac entier. Un cinquième voit ensuite leurs solutions.</td>
+<td>Le sélecteur automatique donne C. Le cinquième agent révise ce choix pour E.</td>
+</tr>
+<tr>
+<td>D et F</td>
+<td>Quatre ou deux agents partagent les tâches et les messages. Chacun possède ses propres fichiers.</td>
+<td>Les agents actifs doivent voter pour la même fusion.</td>
+</tr>
+<tr>
+<td>G</td>
+<td>Le coordinateur répartit les sources. Chaque constructeur traite son lot.</td>
+<td>Le coordinateur reprend la main après la fusion.</td>
+</tr>
+<tr>
+<td>H</td>
+<td>Un architecte fixe les règles communes. Un vérificateur examine les propositions avant la fusion.</td>
+<td>Un intégrateur statue sur les points transversaux.</td>
+</tr>
+<tr>
+<td>I</td>
+<td>Un agent reçoit les sources et le même relevé automatique que H.</td>
+<td>Il s’arrête comme A.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>A · Une première version produite seul</h3>
+<p>L’agent explore les fichiers par commandes, teste ses hypothèses sur les données et écrit les trois livrables. Il peut laisser des notes pour reprendre après renouvellement du contexte. Au moment où il déclare avoir fini, le programme vérifie la structure et rejoue les contrôles de données disponibles. En cas d’erreur, il lui renvoie les problèmes, dans la limite de cinq tentatives de clôture. La référence T1 reste cachée.</p>
+<p>Sur les dix lacs inédits, <strong>une seule session suffit à chaque fois</strong>. Les 340 appels au modèle ont déclenché 390 commandes. La première sauvegarde qui passe les contrôles de format arrive tard, après 93 % du temps et 97 % de la dépense de A en médiane. Sur cinq lacs, le contenu change encore avant l’arrêt. Couper au premier fichier valide économiserait donc peu de calcul au point médian et changerait parfois le résultat évalué.</p>
+<h3>B · Des relectures successives du même modèle</h3>
+<p>B poursuit A. Chaque nouvelle passe repart dans un contexte neuf, avec les fichiers déjà produits. Le relecteur doit documenter son examen source par source, corriger les trois livrables si besoin et repasser les contrôles. Une passe incomplète peut demander plusieurs sessions. La présence d’une entrée pour chaque source atteste la couverture du compte rendu. Elle ne mesure pas la profondeur de l’examen.</p>
+<p>Le compteur de stabilité revient à zéro après une modification. <strong>Deux passes complètes consécutives sans changement</strong> suffisent pour arrêter. Sur le bloc 1, sept exécutions atteignent cette condition et trois épuisent le budget. On peut donc observer directement ce qu’aurait donné un arrêt après une, deux ou trois passes, sans relancer le modèle.</p>
+<h3>C · Quatre solutions complètes et un sélecteur</h3>
+<p>Quatre agents disposent chacun de 300 000 unités et travaillent en parallèle sur les mêmes données. Ils ne se distribuent aucune sous-tâche. Le programme attend les quatre solutions et les classe dans cet ordre, en passant au critère suivant uniquement en cas d’égalité.</p>
+<ol>
+<li>Préférer un format valide.</li>
+<li>Minimiser les contradictions détectées avec les données.</li>
+<li>Maximiser le nombre de fichiers cités dans le modèle sémantique.</li>
+<li>Maximiser le nombre d’occurrences littérales de <code>expression:</code> dans ce modèle.</li>
+<li>Conserver le premier numéro d’essai en cas d’égalité complète.</li>
+</ol>
+<p>Le quatrième critère sert d’approximation de la couverture des colonnes. Plusieurs expressions peuvent répéter une information ou décrire une correspondance erronée. La sélection récompense alors une propriété du texte produit.</p>
+<h3>D · Quatre agents et un tableau de tâches partagé</h3>
+<p>Chaque agent consulte le tableau, réserve au plus deux tâches à la fois, travaille dans son répertoire et soumet les preuves demandées. Une réservation peut expirer après dix minutes d’inactivité. Aucune n’a expiré dans les dix équipes. Les messages permettent de signaler une clé, un conflit de nom ou une jointure à examiner.</p>
+<p>Un autre agent doit relire chaque source. Une tâche de liaison devient accessible une fois les deux sources traitées. Après les relectures, un membre prend en charge le modèle entier, notamment les mesures qui traversent plusieurs fichiers. La fusion rapproche les éléments par nom. <strong>Un vote porte sur une version précise</strong> et une modification invalide le consensus antérieur. Les quatre agents ont voté pour la version finale sur chacun des dix lacs. Les 203 relectures ont bien été réalisées par un agent différent de celui qui avait traité la source.</p>
+<h3>E · Un cinquième agent arbitre les désaccords</h3>
+<p>Le cinquième agent reçoit les quatre brouillons, leurs notes disponibles et une copie de C comme point de départ. Sa consigne lui demande de confronter les divergences aux données, puis de documenter les arbitrages. Une proposition isolée peut être conservée si elle se vérifie. Il peut réécrire les trois fichiers dans le budget restant sur les 1 500 000 unités communes.</p>
+<p>Les traces isolent <strong>267 appels supplémentaires</strong> après les quatre essais. Dans les dix cas, au moins un livrable change. Sur trois lacs, le score affiché reste pourtant celui du candidat de départ. Il faut donc distinguer la reprise d’une solution, la modification de ses fichiers et l’amélioration mesurable de son contenu.</p>
+<h3>F · Le même tableau à deux agents</h3>
+<p>F garde les règles de réservation, de preuve, de relecture croisée, de fusion et de vote de D, ainsi que son plafond collectif. À deux, chaque source n’a qu’un seul relecteur possible. Une fois le travail distribué, il reste moins de latitude pour réaffecter la vérification à un agent libre.</p>
+<p>Sur les cinq lacs communs, la paire envoie 85 messages contre 190 à quatre. Elle effectue 1 114 appels contre 1 949, pour <strong>26,7 minutes contre 26,4</strong> en moyenne. La baisse de calcul est nette. Le délai de livraison reste proche sur ce sous-ensemble.</p>
+<h3>G · Un coordinateur distribue puis rassemble</h3>
+<p>Le coordinateur propose un plan, les noms communs et les jonctions entre lots. Le programme affecte les sources oubliées aux lots les moins chargés en nombre de sources. Les constructeurs travaillent simultanément dans des répertoires séparés. Le côté qui porte la référence prend en charge la jointure vers l’autre lot.</p>
+<p>À la fin du dernier lot, le programme fusionne les fragments par nom et relève les conflits. Le coordinateur reprend le plan et les fichiers dans un nouveau contexte pour corriger le résultat global. Neuf lacs mobilisent quatre constructeurs et un lac en mobilise trois. Le coordinateur doit donc rapprocher <strong>39 contributions</strong> sur dix lacs.</p>
+<h3>H · Un contrat commun, une vérification puis une intégration</h3>
+<p>H commence par un relevé automatique. L’architecte définit ensuite les entités attendues, le grain, les clés, les unités et les mesures. Il regroupe les sources par sujet. Les constructeurs produisent leurs fragments et peuvent écrire des demandes concernant les autres lots. Sur 22 lots, 16 contiennent un fichier de demandes non vide.</p>
+<p>Un vérificateur distinct examine les propositions avant fusion. Les 27 points remontés donnent lieu à <strong>14 reprises de lots</strong>, plusieurs corrections pouvant revenir au même constructeur. Après ces reprises, le programme fusionne les fragments. L’intégrateur doit traiter les liens probables et les mesures, en les déclarant ou en justifiant leur rejet. Les contrôles peuvent repérer une réponse manquante. Ils ne garantissent pas qu’un rejet soit justifié sur le fond.</p>
+<h3>I · Un agent seul avec le relevé de H</h3>
+<p>Le relevé décrit les colonnes, leurs valeurs distinctes et leurs valeurs absentes. Il recherche des clés simples ou composites et propose des liens à partir du recouvrement des valeurs et des noms. Le seuil d’inclusion de 90 % laisse passer des rapprochements à vérifier. Le temps de préparation, 5,6 secondes en moyenne sur le bloc 1, entre dans la durée de I et de H.</p>
+<p>Les relevés de H et de I sont <strong>identiques octet par octet pour chacun des vingt lacs</strong>. Dans les vingt exécutions I, au moins une commande mentionne le fichier. Cela prouve sa disponibilité et sa consultation apparente, sans dire quelles suggestions ont été suivies. Sur le bloc 1, I passe de 340 à 298 appels par rapport à A. Les tirages dépendent aussi de l’identité de l’exécution et de l’agent. L’écart A–I inclut cette variabilité.</p>
+<h2 id="s3">Qualité, durée et dépense sur les dix lacs inédits</h2>
 <p>Le score T1 va de 0 à 1. Les durées et dépenses sont des moyennes par lac. Les deux dernières colonnes donnent la médiane des rapports à A calculés lac par lac. Les temps couvrent l’exécution entière jusqu’à l’arrêt, hors attente dans la file et notation.</p>
 <div class="scroll"><table>
 <thead>
@@ -232,7 +310,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 </table></div>
 <p>¹ Médiane des rapports par lac. Les quatre séries ont dix versions au format valide. L’intervalle d’écart recouvre zéro pour chacune. H bat B sur trois lacs à ce stade. D en gagne sept, tout en prenant environ le tiers du temps de B, mais il prend deux fois le temps de A. La référence choisie change donc l’interprétation du gain de vitesse.</p>
 <p><strong>Deux pièges de mesure.</strong> Sur <code>138368400</code>, le dernier brouillon de B sous le coût de G a un YAML illisible. Revenir au dernier format valide fait passer G − B de +0,039 à −0,005 en moyenne. Pour I, six lacs n’ont encore aucune version de B au coût visé et un septième n’a pas de version valide. Le calcul automatique remplace les absences par zéro lorsqu’il connaît des versions ultérieures. Son apparent avantage de +0,323 pour I ne permet pas de juger la qualité à dépense comparable.</p>
-<h2 id="s3">Où l’Architecte gagne et où il perd</h2>
+<h2 id="s4">Où l’Architecte gagne et où il perd</h2>
 <p>T1 fait la moyenne de trois couches. <strong>S</strong> décrit les tables et leurs calculs, <strong>M</strong> la correspondance entre données et concepts, <strong>O</strong> les relations, hiérarchies et contraintes. Chaque couche donne le même poids à ses critères applicables. Les moyennes par critère ci-dessous ne s’additionnent donc pas directement.</p>
 <div class="scroll"><table>
 <thead>
@@ -344,7 +422,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 <li><strong>Comptabilité, <code>244046227</code> · −0,115.</strong> H et A livrent chacun 21 tables. Le score de jointure de H atteint 0,726 contre 0,579. Pourtant, le correcteur ne reconnaît aucune des 24 relations de H et en reconnaît 13 des 35 de A. Les colonnes correctement rattachées passent de 136 à 63 sur 241. Les contrôles techniques ont laissé passer ce désaccord de modélisation.</li>
 <li><strong>Ventes par province, <code>310701654</code> · −0,102.</strong> H conserve 20 tables comme la référence. A en crée sept, dont une table commune de ventes provinciales. H gagne sur la lecture (1,000 contre 0,300) et perd sur les concepts (0,286 contre 0,615). Les deux constructeurs de H se sont partagé 18 et 2 fichiers. Compter les fichiers donne ici une mauvaise indication du parallélisme réellement disponible.</li>
 </ul>
-<h2 id="s4">Ce que les étapes intermédiaires révèlent</h2>
+<h2 id="s5">Ce que les étapes intermédiaires révèlent</h2>
 <h3>Le travail d’intégration de H</h3>
 <p>Sur huit lacs, deux constructeurs ont reçu du travail. Sur les deux autres, ils étaient trois. Le vérificateur a formulé 27 demandes de correction sur dix lacs. Aucun point ne restait marqué comme non vérifié ou indécis en fin d’exécution.</p>
 <div class="scroll"><table>
@@ -388,7 +466,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 <p>Les dix équipes terminent par vote. Elles comptent 203 sources terminées, autant de relectures et dix tâches sur le modèle entier. Chacune déclare désormais entre 3 et 15 mesures métier. Le défaut d’omission systématique observé le 26 a disparu dans cet échantillon. Les lacs et les limites ont changé en même temps que le programme. On ne peut pas attribuer l’écart de score entre les nuits à cette seule correction.</p>
 <p>D gagne huit fois face à A. Ses deux pertes valent −0,018 et −0,204. Cette dernière, sur le lac comptable, explique une grande partie de l’incertitude autour de sa moyenne de +0,050 (intervalle de −0,016 à +0,100). La comparaison qui isole mieux le partage, D contre C, reste à cinq victoires sur dix. D dépense en moyenne 159 201 unités de plus que C pour +0,010.</p>
 <h3>Quatre brouillons, puis un choix ou une synthèse</h3>
-<p>Les 40 brouillons de C et les versions avant intégration de H ont été notés séparément. Le sélecteur privilégie le format, la cohérence avec les données, puis la couverture des fichiers et des colonnes. Il n’a pas accès à la référence.</p>
+<p>Les 40 brouillons de C et les versions avant intégration de H ont été notés séparément. Le sélecteur privilégie le format, la cohérence avec les données, puis le nombre de fichiers cités et enfin le nombre de mentions <code>expression:</code>. Il n’a pas accès à la référence.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -419,7 +497,261 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 <p>La synthèse ajoute en moyenne 22 891 unités et 5,9 minutes à C. Elle dépasse le meilleur des quatre sur un seul lac. Son gain médian sur C vaut +0,001. Sur <code>110371958</code>, elle apporte +0,129. Sur <code>244046227</code>, elle retire 0,125 alors que la sélection avait retenu le meilleur brouillon. Une prochaine expérience pourrait conserver le candidat initial et demander une justification vérifiable des changements avant de l’écraser.</p>
 <h3>F · Deux agents sur les cinq lacs où la paire a pu partir</h3>
 <p>Sur ces seuls lacs, F obtient 0,514, A 0,554 et D 0,637. La paire gagne trois fois face à A mais perd 0,307 sur <code>113826403</code>. D et F prennent environ 26 et 27 minutes respectivement. F demande moins de calcul (215 350 unités contre 343 016 pour D). Les cinq lacs correspondent au calendrier d’un seul pod. Leur résultat ne permet pas de choisir le nombre optimal d’agents.</p>
-<h2 id="s5">Bloc 2 · Ce qui change sur les lacs déjà étudiés</h2>
+<h2 id="s6">Ce que révèlent les traces</h2>
+<p>Nous avons rapproché <strong>145 journaux</strong> des versions sauvegardées et des sorties du correcteur. Les 105 journaux principaux et les 40 journaux des essais indépendants contiennent 823 sessions, 23 513 appels au modèle et 28 598 utilisations d’outils. Un appel peut déclencher plusieurs outils. Les totaux excluent les tentatives interrompues et comptent une seule fois A dans B et C dans E.</p>
+<p>Les résultats qui suivent concernent le <strong>bloc 1</strong>. Ce sont des analyses rétrospectives. Les 131 relectures proviennent de dix trajectoires et les 40 essais de dix groupes. L’unité de comparaison reste le lac.</p>
+<h3>À quelle relecture le gain apparaît-il ?</h3>
+<p>Nous avons repéré chaque fin de relecture complète, retrouvé la dernière version correspondante et réutilisé son score lorsqu’il existait déjà. <strong>69 versions supplémentaires</strong> ont été notées avec le correcteur local, en incluant le diagnostic du lac <code>277309008</code> du bloc 2. Aucune nouvelle génération n’a été nécessaire. Les seules versions de fin de passe sont retenues pour les arrêts simulés. La ligne B reprend le résultat effectivement livré, y compris si le budget a coupé la passe suivante.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Arrêt simulé ou observé</th>
+<th style="text-align:right">T1 moyen</th>
+<th style="text-align:right">Mieux / égal / moins bien que A</th>
+<th style="text-align:right">Minutes cumulées</th>
+<th style="text-align:right">Unités cumulées</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align:right">0,5224</td>
+<td style="text-align:right">0 / 10 / 0</td>
+<td style="text-align:right">14,1</td>
+<td style="text-align:right">55 475</td>
+</tr>
+<tr>
+<td>Après 1 passe</td>
+<td style="text-align:right">0,5280</td>
+<td style="text-align:right">4 / 1 / 5</td>
+<td style="text-align:right">22,7</td>
+<td style="text-align:right">87 050</td>
+</tr>
+<tr>
+<td>Après 2</td>
+<td style="text-align:right">0,5333</td>
+<td style="text-align:right">7 / 0 / 3</td>
+<td style="text-align:right">30,8</td>
+<td style="text-align:right">115 836</td>
+</tr>
+<tr>
+<td><strong>Après 3</strong></td>
+<td style="text-align:right"><strong>0,5430</strong></td>
+<td style="text-align:right"><strong>9 / 0 / 1</strong></td>
+<td style="text-align:right"><strong>39,2</strong></td>
+<td style="text-align:right"><strong>147 013</strong></td>
+</tr>
+<tr>
+<td>Après 4</td>
+<td style="text-align:right">0,5437</td>
+<td style="text-align:right">9 / 0 / 1</td>
+<td style="text-align:right">46,7</td>
+<td style="text-align:right">173 185</td>
+</tr>
+<tr>
+<td>Après 5</td>
+<td style="text-align:right">0,5462</td>
+<td style="text-align:right">9 / 0 / 1</td>
+<td style="text-align:right">54,4</td>
+<td style="text-align:right">201 122</td>
+</tr>
+<tr>
+<td>Première passe sans modification</td>
+<td style="text-align:right">0,5467</td>
+<td style="text-align:right">9 / 0 / 1</td>
+<td style="text-align:right">76,4</td>
+<td style="text-align:right">282 850</td>
+</tr>
+<tr>
+<td>B livré</td>
+<td style="text-align:right">0,5606</td>
+<td style="text-align:right">9 / 0 / 1</td>
+<td style="text-align:right">113,4</td>
+<td style="text-align:right">419 318</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Une seule passe dégrade cinq lacs.</strong> À trois passes, neuf lacs dépassent A. L’écart moyen de +0,0206 représente 54 % du gain final de B sur A, pour 25 % de la dépense supplémentaire. Ces proportions portent sur les différences de moyennes après soustraction de A. Ce point d’arrêt mérite un test indépendant. Le choix de trois passes a bénéficié de la connaissance des scores.</p>
+<p>Sur les 131 transitions entre fins de passe, première passe comprise, <strong>26 améliorent T1, 13 le dégradent et 92 le laissent identique au millième</strong>. Parmi ces 92, 30 n’ont aucune modification signalée et 62 ont modifié les livrables. Ces 92 passes mobilisent environ 2,39 millions d’unités, soit 66 % de la dépense supplémentaire totale de B. Une étape sans effet immédiat peut préparer une correction ultérieure. Le score arrondi masque aussi de petits écarts.</p>
+<p><strong>Pourquoi une passe stable ne suffit pas toujours.</strong> Sur <code>554151827</code>, le score reste à 0,667 de la troisième à la seizième relecture. La quatrième ne change déjà rien aux fichiers. À la dix-septième, l’ajout d’un concept racine <code>Event</code> et de liens d’héritage porte T1 à 0,766. À la dix-huitième, deux contraintes de non-négativité accompagnent le passage à 0,775. Le modèle final retrouve les quatre liens hiérarchiques attendus sur cinq proposés. La quinzième passe n’en proposait aucun. Ce lac explique à lui seul 0,0108 des 0,0139 de gain moyen entre la première passe sans modification et B.</p>
+<p>Une piste consiste à <strong>contrôler ce qui reste à examiner</strong> avant d’arrêter. Si aucune hiérarchie n’est proposée, demander explicitement si plusieurs concepts ont un parent commun et sur quelles données s’appuie cette hypothèse. Il faudra aussi mesurer les hiérarchies inventées par cette consigne.</p>
+<h3>Que vaut le quatrième brouillon ?</h3>
+<p>Sur les dix groupes, <strong>les quatre candidats sont à égalité sur les trois premiers critères</strong>. Toute la décision repose donc sur le nombre de mentions <code>expression:</code> et, pour <code>113826403</code>, <code>244046227</code> et <code>280113507</code>, sur le numéro d’essai entre les candidats de tête. Sur <code>244046227</code>, les essais 1, 2 et 3 affichent chacun 442 mentions, avec des scores de 0,441, 0,346 et 0,326. Le premier numéro donne ici le meilleur résultat par hasard.</p>
+<p>Nous avons rejoué le sélecteur en restreignant ses choix aux premiers candidats terminés. Les temps proviennent du signal de fin propre à chaque essai. Les horloges démarrent lors de l’initialisation de chaque répertoire. Les écarts de temps restent donc approximatifs.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Solutions disponibles au moment du choix</th>
+<th style="text-align:right">T1 moyen</th>
+<th>Ce que change l’attente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Première solution terminée</td>
+<td style="text-align:right">0,5130</td>
+<td>Aucun choix à effectuer</td>
+</tr>
+<tr>
+<td>Trois premières, même sélecteur</td>
+<td style="text-align:right">0,5270</td>
+<td>Une solution reste en cours</td>
+</tr>
+<tr>
+<td>Quatre solutions, mode C</td>
+<td style="text-align:right">0,5625</td>
+<td>La dernière est retenue sur quatre lacs</td>
+</tr>
+</tbody>
+</table></div>
+<p>L’écart entre les deux dernières arrivées vaut <strong>79 secondes en médiane et 175 en moyenne</strong>. Sur <code>244046227</code>, l’attente atteint 17,7 minutes pour un candidat écarté. Sur <code>soccer_2016</code>, 103 secondes supplémentaires font passer le choix de 0,428 à 0,723. Ce seul lac explique <strong>83 %</strong> du gain moyen de la quatrième arrivée. Sans lui, l’écart tombe de +0,0355 à +0,0067. Sur <code>113826403</code>, attendre la dernière solution fait même perdre 0,028.</p>
+<p>Ce calcul conserve les quatre exécutions déjà lancées. Il ne chiffre ni les économies d’une annulation, ni le temps qu’auraient mis trois agents lancés seuls. Pour améliorer C, une prochaine expérience pourrait comparer le comptage des expressions à la couverture des <strong>couples fichier–colonne distincts et vérifiés</strong>.</p>
+<h3>Une synthèse peut améliorer les tables et dégrader les liens</h3>
+<p>Sur <code>244046227</code>, E passe de 0,441 à 0,316. Le taux de lecture monte pourtant de 0,727 à 0,773 et le nombre de mesures reconnues passe de deux à trois. En parallèle, les correspondances de colonnes correctes tombent de <strong>134 à 84 sur 241</strong>, et les relations reconnues de <strong>13 à 5 sur 25</strong>. Une règle de validation centrée sur la lecture aurait accepté cette régression.</p>
+<p>Sur <code>110371958</code>, la synthèse fait l’inverse sur les relations. Elle en retrouve six sur douze, contre deux pour C, et le score monte de 0,461 à 0,590. Le contrôle à essayer avant de remplacer C est une comparaison des liens supprimés et ajoutés, avec des requêtes qui vérifient les clés, la cardinalité et les lignes sans correspondance. Les nombres de bonnes relations ci-dessus exigent la référence cachée et servent uniquement au diagnostic.</p>
+<h3>Où passe le temps quand les agents travaillent ensemble ?</h3>
+<p>Pour chaque appel, nous reconstruisons son intervalle en soustrayant sa durée à son horodatage de fin. Nous mesurons ensuite la part de la durée totale du lac où <strong>au moins deux appels au modèle sont en cours simultanément</strong>. Le tableau donne la médiane de ces parts et les nombres cumulés sur les lacs. Les commandes locales et les requêtes des autres exécutions ne comptent pas dans le chevauchement.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th style="text-align:right">Lacs</th>
+<th style="text-align:right">Appels au modèle</th>
+<th style="text-align:right">Utilisations d’outils</th>
+<th style="text-align:right">Temps avec au moins deux appels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">340</td>
+<td style="text-align:right">390</td>
+<td style="text-align:right">0 %</td>
+</tr>
+<tr>
+<td>B, A compris</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">4 604</td>
+<td style="text-align:right">5 575</td>
+<td style="text-align:right">0 %</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1 447</td>
+<td style="text-align:right">1 665</td>
+<td style="text-align:right">82,6 %</td>
+</tr>
+<tr>
+<td>D</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">4 091</td>
+<td style="text-align:right">5 271</td>
+<td style="text-align:right">87,8 %</td>
+</tr>
+<tr>
+<td>E, C compris</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1 714</td>
+<td style="text-align:right">1 996</td>
+<td style="text-align:right">60,7 %</td>
+</tr>
+<tr>
+<td>F</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1 114</td>
+<td style="text-align:right">1 514</td>
+<td style="text-align:right">62,6 %</td>
+</tr>
+<tr>
+<td>G</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1 332</td>
+<td style="text-align:right">1 592</td>
+<td style="text-align:right">42,2 %</td>
+</tr>
+<tr>
+<td>H</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1 522</td>
+<td style="text-align:right">1 841</td>
+<td style="text-align:right">23,4 %</td>
+</tr>
+<tr>
+<td>I</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">298</td>
+<td style="text-align:right">331</td>
+<td style="text-align:right">0 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>D fait souvent travailler plusieurs agents simultanément. Il effectue aussi <strong>2,83 fois autant d’appels que C</strong> et prend 28,4 minutes en moyenne contre 18,0. Le chevauchement décrit la concurrence des requêtes. Il ne mesure ni l’occupation du GPU ni la part de calcul qui améliore les livrables.</p>
+<h3>D et F · Le coût du tableau partagé</h3>
+<p><strong>Réserver une tâche.</strong> Chez D, 211 des 781 tentatives de réservation échouent (27 %). La tâche est déjà prise dans 100 cas et terminée dans 65. Les 46 autres refus tiennent aux prérequis ou à la limite des deux tâches. Ainsi, 78 % des refus concernent un travail qui n’est plus disponible. Une attribution en une seule opération de la prochaine tâche éligible éviterait à l’agent de choisir à partir d’une liste qui peut changer entre deux appels.</p>
+<p><strong>Lire l’état du travail.</strong> Les 348 consultations du tableau produisent 11,77 millions de caractères, soit 64 % du texte renvoyé par tous les outils de D. Sur 4 091 appels au modèle, 1 283 demandent uniquement des opérations du tableau, pour environ 921 660 unités, soit <strong>23,7 % de la dépense de D</strong>. Cela inclut la coordination utile, notamment les validations. Les appels mixtes sont exclus. La longueur des réponses en caractères ne se convertit pas directement en coût, surtout avec le cache.</p>
+<p><strong>Finir ensemble.</strong> En médiane, il reste 31,5 % du temps d’exécution lorsque l’un des agents réserve la révision globale. Les autres terminent encore 831 appels, y compris ceux déjà lancés, pour 17,8 % de la dépense totale de D. Cette part recoupe les appels au tableau. Les deux pourcentages ne s’additionnent pas. Sur 70 tentatives de vote, 16 arrivent avant la fin des tâches et cinq portent sur une version dépassée. Il s’écoule encore 125 secondes en médiane entre le premier vote enregistré et la fin. Pendant cet intervalle, les agents peuvent encore vérifier ou modifier le modèle.</p>
+<p><strong>Passer à deux.</strong> Sur les cinq mêmes lacs, F essuie 49 refus sur 298 réservations, contre 100 sur 357 pour D. En revanche, la clôture d’une tâche est refusée 19 fois pour F et quatre fois pour D. <strong>Un seul lac, <code>113826403</code>, concentre 16 des 19 refus de F</strong>, dont huit contrôles de lecture manquants et six problèmes de réservation. Les tables finales passent toutes le contrôle de lecture. F retrouve pourtant seulement 35 correspondances de colonnes sur 96 et aucune relation sur 14, contre 83 et sept pour D. Ces incidents constituent un signal à surveiller. Ce cas isolé ne démontre pas qu’ils ont causé la perte de score.</p>
+<h3>G et H · Le contrat réduit-il les conflits de fusion ?</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mesure sur les dix lacs</th>
+<th style="text-align:right">G · Coordinateur</th>
+<th style="text-align:right">H · Architecte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lots construits</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td>Conflits relevés à la fusion</td>
+<td style="text-align:right">78</td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td>Lacs touchés</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Durée moyenne de préparation</td>
+<td style="text-align:right">124 s</td>
+<td style="text-align:right">68 s</td>
+</tr>
+<tr>
+<td>Durée moyenne de construction</td>
+<td style="text-align:right">546 s</td>
+<td style="text-align:right">654 s</td>
+</tr>
+<tr>
+<td>Écart moyen entre les deux dernières fins de lot</td>
+<td style="text-align:right">81 s</td>
+<td style="text-align:right">232 s</td>
+</tr>
+<tr>
+<td>Part médiane de la construction avec un seul lot restant</td>
+<td style="text-align:right">11,3 %</td>
+<td style="text-align:right">35,5 %</td>
+</tr>
+<tr>
+<td>Temps moyen après la construction</td>
+<td style="text-align:right">373 s</td>
+<td style="text-align:right">890 s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H arrive à la fusion avec moins de désaccords.</strong> Il a aussi moins de lots à réunir et ses constructeurs ont déjà pu corriger leurs fragments. Le rapport brut de 78 à 15 mélange ces trois effets. Un test du contrat seul devrait garder la même répartition et le même vérificateur, puis compter les conflits avant et après correction.</p>
+<p><strong>Le délai vient surtout de ce qui suit les lots.</strong> H économise 55 secondes de préparation, prend 108 secondes de plus en construction, puis 517 secondes de plus après celle-ci. Cette dernière phase explique donc environ 91 % des 570 secondes d’écart moyen avec G. Elle inclut la vérification, les reprises et l’intégration. Équilibrer les lots ne suffirait pas à combler cet écart.</p>
+<p>Sur <code>310701654</code>, les deux constructeurs reçoivent 18 et 2 fichiers. Pendant <strong>405 des 820 secondes</strong> de construction, un seul lot reste en cours. L’expérience suivante pourrait estimer le poids des lots à partir des volumes, des formats et du nombre de liens entre sources, puis comparer le temps du dernier lot à qualité égale.</p>
+<h3>I et H · Un relevé identique peut mener à deux modèles opposés</h3>
+<p>Sur <code>254957695</code>, A, I et H obtiennent tous 1,000 au contrôle de lecture. A retrouve <strong>23 relations sur 27 proposées</strong>, I seulement <strong>3 sur 30</strong>, H <strong>22 sur 27</strong>, pour 26 attendues. Les scores T1 sont respectivement de 0,816, 0,462 et 0,803. Le résultat de I illustre le risque de contrôler uniquement la quantité de liens déclarés ou la lisibilité des tables.</p>
+<p>Le relevé reçu par I et H étant identique, la divergence apparaît dans la suite du travail. Pour identifier l’étape utile, il faudrait suivre chaque lien proposé depuis le relevé jusqu’à sa déclaration ou son rejet, avec un motif vérifiable. Les traces actuelles ne permettent pas d’attribuer les 19 relations supplémentaires reconnues chez H à la seule intervention du vérificateur.</p>
+<h2 id="s7">Bloc 2 · Ce qui change sur les lacs déjà étudiés</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -471,14 +803,50 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 <li><strong><code>wildfire</code></strong> donne +0,208 pour H face à A, mais G passe devant H (0,337 contre 0,297). Le relevé automatique de H laisse de côté deux fichiers GeoPackage et un script sur ce lac. Sur <code>biomedical</code>, 27 entrées, dont des feuilles Excel, restent hors relevé après la limite de 200 secondes. Sur les lacs inédits, toutes les entrées sont couvertes. Les agents gardent accès aux sources brutes.</li>
 </ul>
 <p><strong>Les relectures sont sensibles à une forte régression.</strong> Sur ce bloc, B améliore huit lacs, en laisse un inchangé et en dégrade un. Sa progression moyenne se limite à +0,003 (intervalle de −0,051 à +0,042). Le recul de 0,206 sur <code>277309008</code> absorbe presque tous les gains. Cela justifie de mesurer la perte maximale en plus du gain moyen lors du prochain essai.</p>
-<h2 id="s6">Décisions et prochaine expérience</h2>
+<h3>Comment une seule correspondance fait tomber deux couches à zéro</h3>
+<p>Sur <code>277309008</code>, nous avons suivi la régression de B jusqu’à la sauvegarde qui fait disparaître le dernier concept apparié. Le premier arrêt vaut 0,365. Les relectures 1 à 7 donnent 0,350. La huitième descend à 0,159 et les six suivantes ne récupèrent rien. La couche S reste à 0,477 entre les relectures 7 et 8. M passe de 0,241 à zéro et O de 0,333 à zéro.</p>
+<p>Le correcteur de concepts rapproche les concepts à partir des colonnes auxquelles ils sont rattachés. Pour être admissible, une paire doit partager au moins la moitié des colonnes distinctes des deux ensembles réunis. C’est le seuil de Jaccard de 0,5.</p>
+<p>Pendant la huitième passe, entre les sauvegardes 018 et 019, la correspondance de <code>Purchase</code> s’étend via <code>Wallet</code>, notamment avec <code>coin_purchases.totalWorth</code>. Le correcteur retrouve toujours les <strong>mêmes 148 colonnes communes</strong> avec <code>BuyEvent</code>. Ce qui change, c’est le dénominateur.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Fichier de correspondance</th>
+<th style="text-align:right">Colonnes de Purchase</th>
+<th style="text-align:right">Communes avec BuyEvent</th>
+<th style="text-align:right">Union</th>
+<th style="text-align:right">Jaccard</th>
+<th>Paire retenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>018</td>
+<td style="text-align:right">148</td>
+<td style="text-align:right">148</td>
+<td style="text-align:right">280</td>
+<td style="text-align:right">0,529</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>019</td>
+<td style="text-align:right">185</td>
+<td style="text-align:right">148</td>
+<td style="text-align:right">317</td>
+<td style="text-align:right">0,467</td>
+<td>Non</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Test par échange de fichiers.</strong> Sur des copies locales, nous avons gardé le modèle sémantique et l’ontologie de 018 puis de 019, et testé chacun de ces deux ensembles avec les deux fichiers de correspondance. Dans les deux sens, le fichier 018 rétablit l’unique paire et le fichier 019 la supprime. Ce test isole l’effet du fichier sur l’appariement. Il ne valide ni le sens métier du lien vers le portefeuille ni le score complet des deux versions hybrides.</p>
+<p>Une extension des correspondances peut ainsi faire perdre un concept déjà reconnu, même si toutes ses colonnes communes sont conservées. En production, la référence reste inaccessible. Un contrôle possible consiste à signaler toute extension importante du périmètre d’un concept et à vérifier si les nouvelles colonnes décrivent cette entité ou une entité voisine. Pour l’évaluation, il serait utile de conserver aussi le recouvrement continu, afin de distinguer le franchissement d’un seuil d’une disparition des données.</p>
+<h2 id="s8">Décisions et prochaine expérience</h2>
 <ol>
 <li><strong>Conserver A par défaut.</strong> H ne passe pas le critère annoncé et ne réduit jamais le temps de A sur le bloc principal. Le relevé seul I est plus rapide sur neuf lacs et moins coûteux sur huit, mais son écart va de −0,354 à +0,232. Le proposer comme aide reste à tester.</li>
-<li><strong>Tester d’abord la révision ciblée.</strong> Geler la première version valide et autoriser une seule relecture des mesures et des contraintes. Comparer à A et à B sur de nouveaux lacs. Rejeter une révision qui casse une lecture, une clé ou une relation déjà vérifiée. Mesurer aussi les régressions sémantiques malgré la validité technique.</li>
+<li><strong>Tester d’abord la révision ciblée.</strong> Conserver A comme point de retour. Comparer une passe ciblée sur les mesures et les contraintes à trois passes complètes, à A et à B sur de nouveaux lacs. Fixer ces arrêts avant les essais. Rejeter une révision qui casse une lecture, une clé ou une relation déjà vérifiée. Mesurer aussi les régressions sémantiques malgré la validité technique.</li>
 <li><strong>Réserver la comparaison multi-agent à un besoin défini.</strong> Si l’enjeu est d’obtenir la qualité de B plus vite, comparer C et D à B sous un plafond commun et avec une marge de perte acceptable fixée avant le prochain test. Les intervalles actuels ne permettent pas d’affirmer une équivalence. Si l’enjeu est la qualité, reconfirmer D face à C avant d’investir dans la coordination.</li>
 <li><strong>Vérifier l’usage réel.</strong> Geler les méthodes avant de découvrir de nouveaux lacs, stratifier par formats et familles, répéter les tirages et garder le lac comme unité statistique. Ajouter des questions métier dont les réponses sont vérifiables. Une hausse de T1 accompagnée d’une baisse des bonnes réponses ne justifierait pas de changer le produit.</li>
 </ol>
-<h2 id="s7">Couverture et incidents</h2>
+<h2 id="s9">Couverture et incidents</h2>
 <p>Les deux tâches ont ouvert à 17 h 01 le 27 décembre, heure de Paris. La dernière relecture s’est terminée à 7 h 06 le 28. Les agents pouvaient finir une exécution en cours après 7 h. Les cinq paires restantes n’ont donc pas démarré.</p>
 <div class="scroll"><table>
 <thead>
@@ -515,7 +883,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 <li><strong>Charge.</strong> Les 105 exécutions retenues totalisent 23 513 appels et 20 922 685 tokens générés. Le compteur du premier pod observe 21 346 070 tokens serveur. Après ajout des tentatives interrompues, l’écart résiduel est de 0,047 %. Les sondes ont vu au maximum 12 requêtes en cours et aucune en attente. L’échantillonnage ne garantit pas l’absence de concurrence à tout instant.</li>
 <li><strong>Validité.</strong> Aucune interruption de passerelle ni réponse tronquée dans les résumés, aucune erreur finale de format ni contradiction bloquante. Le contrôle des données laisse néanmoins 75 vérifications indéterminées dans 29 exécutions, dont 21 vérifications dans le bloc 1. Les 778 alertes de commandes incluent des chemins relatifs, des noms de fichiers et des URL présentes dans les données. Le filtrage des traces n’a pas mis en évidence de lecture de la référence. Il ne prouve pas l’isolation complète des quatre essais de C, qui partagent un conteneur.</li>
 </ul>
-<h2 id="s8">Scores par lac</h2>
+<h2 id="s10">Scores par lac</h2>
 <h3>Bloc 1 · Lacs inédits</h3>
 <div class="scroll"><table>
 <thead>
@@ -773,7 +1141,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-v
 </tr>
 </tbody>
 </table></div>
-<h2 id="s9">Comment vérifier les résultats</h2>
+<h2 id="s11">Comment vérifier les résultats</h2>
 <p><strong>Origine.</strong> Graine de répartition 1227. Nous avons utilisé le correcteur T1 d’OntologyBench. Le serveur expose <code>Qwen/Qwen4-35B-A3B</code> avec poids FP8, raisonnement activé, température 1, contexte renouvelé à 250 000 tokens et limite de 40 000 par réponse. Le temps maximal par exécution est de cinq heures.</p>
 <p><strong>Reconstitution.</strong> Les empreintes SHA-256 sont vérifiées après copie. Les modèles finaux proviennent de <code>work/out</code>. A et C sont retrouvés par leur empreinte dans <code>versions</code>, respectivement depuis <code>relay.solo</code> et <code>synthesis.independent</code>. Le script de notation archivé teste par erreur <code>method</code>, variable de la boucle suivante, pour décider si le parent de A est une relecture. La copie locale de préparation teste <code>arm == &quot;relay&quot;</code>. Elle ne crée aucun A à partir de I. Les modèles d’origine et le code du banc restent inchangés.</p>
 <p><strong>Notation.</strong> Le correcteur T1 local utilise les références et les lacs d’OntologyBench, sans juge génératif. Quand le correcteur ne retrouve aucun fichier dans la description d’une table, nous complétons sa liste à partir des chemins présents dans la requête. Cette règle s’applique aux seules copies destinées au correcteur, de la même façon pour tous les modes. Les scores ne se comparent donc pas directement aux classements externes. Le programme d’analyse est exécuté une fois par bloc. Les intervalles du tableau principal utilisent son ordre de calcul et sa graine 1. Avec les valeurs avant arrondi du fichier de notation, H − A vaut +0,0133 et le test bilatéral donne 0,645. La décision est inchangée.</p>
