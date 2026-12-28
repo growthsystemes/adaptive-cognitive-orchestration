@@ -1,5 +1,8 @@
 # Adaptive Cognitive Orchestration
 
+> **[Étude du 27 décembre 2026 · Construire une ontologie à plusieurs](results/2026-12-27-essaim-ontologie/README.md)**
+> Neuf méthodes, 20 lacs de données et 105 exécutions. Sur les dix lacs inédits, l’essaim de quatre agents obtient 0,573 contre 0,562 pour quatre essais indépendants. L’écart reste incertain. Cette étude a son propre protocole et ses résultats sont présentés séparément des campagnes ci-dessous.
+
 **Que gagne-t-on à faire plusieurs appels au même modèle pour résoudre une tâche ?** Ce benchmark compare cinq architectures d’orchestration de **Qwen4-35B-A3B**.
 
 | Architectures | Benchmarks publics | Cas évalués | Essais d’inférence |

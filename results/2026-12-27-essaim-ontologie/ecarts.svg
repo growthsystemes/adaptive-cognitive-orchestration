@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="510" viewBox="0 0 900 510" role="img" aria-labelledby="titre">
+<title id="titre">Écart T1 entre l’Architecte et l’agent seul sur dix lacs inédits</title>
+<rect width="900" height="510" rx="14" fill="#f3f6f5"/>
+<g font-family="system-ui,sans-serif" fill="#16383f" font-size="17">
+<text x="30" y="42" font-size="24" font-weight="700">Architecte moins agent seul · Score T1</text>
+<text x="30" y="74">Dix lacs inédits · 4 gains, 6 pertes · Moyenne +0,013</text>
+<path d="M470 104V462" stroke="#718884"/>
+<text x="450" y="115" text-anchor="end" fill="#983b1d">Agent seul en tête</text>
+<text x="490" y="115" fill="#006957">Architecte en tête</text>
+<text x="30" y="151">138368400</text><rect x="470" y="137" height="18" width="304" rx="3" fill="#006957"/><text x="864" y="151" text-anchor="end" fill="#006957" font-weight="600">+0,152</text>
+<text x="30" y="184">110371958</text><rect x="470" y="170" height="18" width="284" rx="3" fill="#006957"/><text x="864" y="184" text-anchor="end" fill="#006957" font-weight="600">+0,142</text>
+<text x="30" y="217">113826403</text><rect x="470" y="203" height="18" width="152" rx="3" fill="#006957"/><text x="864" y="217" text-anchor="end" fill="#006957" font-weight="600">+0,076</text>
+<text x="30" y="250">103904845</text><rect x="470" y="236" height="18" width="86" rx="3" fill="#006957"/><text x="864" y="250" text-anchor="end" fill="#006957" font-weight="600">+0,043</text>
+<text x="30" y="283">280113507</text><rect x="444" y="269" height="18" width="26" rx="3" fill="#ae4523"/><text x="864" y="283" text-anchor="end" fill="#ae4523" font-weight="600">−0,013</text>
+<text x="30" y="316">254957695</text><rect x="444" y="302" height="18" width="26" rx="3" fill="#ae4523"/><text x="864" y="316" text-anchor="end" fill="#ae4523" font-weight="600">−0,013</text>
+<text x="30" y="349">554151827</text><rect x="436" y="335" height="18" width="34" rx="3" fill="#ae4523"/><text x="864" y="349" text-anchor="end" fill="#ae4523" font-weight="600">−0,017</text>
+<text x="30" y="382">soccer_2016</text><rect x="428" y="368" height="18" width="42" rx="3" fill="#ae4523"/><text x="864" y="382" text-anchor="end" fill="#ae4523" font-weight="600">−0,021</text>
+<text x="30" y="415">310701654</text><rect x="266" y="401" height="18" width="204" rx="3" fill="#ae4523"/><text x="864" y="415" text-anchor="end" fill="#ae4523" font-weight="600">−0,102</text>
+<text x="30" y="448">244046227</text><rect x="240" y="434" height="18" width="230" rx="3" fill="#ae4523"/><text x="864" y="448" text-anchor="end" fill="#ae4523" font-weight="600">−0,115</text>
+<text x="30" y="490" font-size="16">Intervalle à 95 % de la moyenne de −0,040 à +0,067 · Seuil de gain fixé à +0,050</text></g></svg>

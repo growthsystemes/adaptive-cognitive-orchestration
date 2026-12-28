@@ -1,0 +1,805 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Construction d’ontologies · Campagne du 27 décembre 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e38;background:#f7f6f1;font:17px/1.6 system-ui,sans-serif;--accent:#056459;--rust:#aa4022}
+header{background:#102e36;color:white;padding:16px 5vw;letter-spacing:1px;font-size:13px;font-weight:650}main{max-width:970px;padding:24px 4vw 100px;margin:auto}h1,h2,h3{line-height:1.15;text-wrap:balance}h1,h2{font-family:Georgia,serif;font-weight:500;letter-spacing:-.03em}h1{font-size:clamp(36px,5vw,56px)}h2{font-size:34px;margin-top:55px;border-top:1px solid #bec9c5;padding-top:24px}h3{margin-top:32px}code{font: .89em monospace}a{color:var(--accent)}p,li{max-width:80ch}li+li{margin-top:8px}blockquote{margin:20px 0;padding:1px 18px;border-left:4px solid var(--accent);background:#e8f1eb}nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;background:white}td,th{border-bottom:1px solid #d5ded9;padding:9px 7px;text-align:left}th{background:#e5ebe8}td[style*="right"]{white-space:nowrap}tr:hover{background:#e7f2ef}.scroll{overflow:auto}#explore{background:white;border:1px solid #cad4d1;border-radius:8px;padding:clamp(12px,3vw,26px);margin:28px 0;font-size:14px}#explore h3{margin:0;font-size:21px}#controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:18px 0}label{font-weight:600;flex:1}select{font:inherit;width:100%;max-width:100%;min-width:145px;background:#fff;color:inherit;padding:7px;border:1px solid #91a5a3;border-radius:4px;display:block;margin-top:4px}#numbers{padding:10px 0;font-size:16px;line-height:1.55}.bar{height:12px;position:relative;background:linear-gradient(to right,#f5f4f0 49.8%,#91a5a3 49.8% 50.2%,#f5f4f0 50.2%)}i{position:absolute;height:100%}.row{display:grid;grid-template-columns:104px auto 64px;gap:8px;align-items:center;font-variant-numeric:tabular-nums;padding:4px 0}.row b{text-align:right}small{color:#495d60;font-size:13px}#graph{margin:8px 0}summary{cursor:pointer;color:var(--accent)}details{margin-top:26px}
+@media print{body{font-size:11pt;background:white}main{padding:0}header,details{display:none}h2,h3{break-after:avoid}.scroll,#explore,tr{break-inside:avoid}table{font-size:9pt}*{print-color-adjust:exact}}
+</style>
+<header>ONTOLOGIE &nbsp; / &nbsp; RECHERCHE &nbsp; · &nbsp; 28 DÉCEMBRE 2026</header>
+<main><details><summary>Sommaire</summary><nav><a href="#s1">Protocole de la nuit</a><a href="#s2">Qualité, durée et dépense sur les dix lacs inédits</a><a href="#s3">Où l’Architecte gagne et où il perd</a><a href="#s4">Ce que les étapes intermédiaires révèlent</a><a href="#s5">Bloc 2 · Ce qui change sur les lacs déjà étudiés</a><a href="#s6">Décisions et prochaine expérience</a><a href="#s7">Couverture et incidents</a><a href="#s8">Scores par lac</a><a href="#s9">Comment vérifier les résultats</a></nav></details><h1>Construire une ontologie à plusieurs · Ce que l’Architecte apporte</h1>
+<p><strong>Essaims d’agents · Volet II · 27–28 décembre 2026 · Qwen4-35B-A3B</strong></p>
+<p>Faut-il confier une ontologie à un seul agent, répartir les fichiers entre plusieurs agents ou faire construire plusieurs modèles complets et choisir le meilleur ? Nous comparons neuf méthodes sur vingt lacs de données. Le premier bloc de dix lacs inédits sert à trancher. Le second permet d’explorer les écarts sur des lacs déjà étudiés.</p>
+<p><strong>Décision proposée · Conserver l’agent seul par défaut.</strong> Sur les dix lacs inédits, l’Architecte obtient 0,536 contre 0,522 pour l’agent seul. Son gain moyen de <strong>0,013</strong> reste sous le seuil de 0,050. L’intervalle à 95 % va de −0,040 à +0,067. L’Architecte prend davantage de temps et de calcul sur chacun des dix lacs.</p>
+<p><strong>Pour améliorer la qualité</strong>, les relectures de l’agent seul sont la piste la plus régulière. Elles progressent sur neuf lacs. Leur coût incite à tester une relecture courte centrée sur les mesures métier et les contraintes. <strong>Pour réduire l’attente quand on accepte plusieurs agents</strong>, quatre essais indépendants donnent en 18 minutes un score proche de celui des relectures en 113 minutes. Il reste à démontrer leur équivalence.</p>
+<p>L’essaim de quatre agents qui se partagent les sources arrive en tête en moyenne. Son avantage sur quatre essais indépendants tient à <strong>0,010</strong>, avec cinq victoires et cinq défaites. Ces données ne justifient pas encore de généraliser cette coordination.</p>
+<section id="explore"></section><h2 id="s1">Protocole de la nuit</h2>
+<p>Un lac est un ensemble de fichiers. À partir de ces seuls fichiers, chaque mode construit les tables, les concepts et les liens d’une ontologie. La tâche T1 d’OntologyBench mesure leur correspondance avec une référence cachée. Une personne peut préférer une autre représentation. Le banc ne teste ni les réponses à des questions métier, ni le coût de maintenance du modèle.</p>
+<p>Lors de la première campagne, le 26 décembre, chaque agent s’occupait de ses propres sources. L’équipe a livré dix ontologies sans déclarer de mesure métier. Le 27, nous avons ajouté une étape de révision du modèle entier et testé une autre organisation, l’Architecte. Celui-ci fixe un contrat commun, confie les sujets à des constructeurs, fait vérifier leurs propositions puis charge un agent d’intégrer les liens et les mesures.</p>
+<p>Le protocole a fixé le critère avant le lancement. <strong>Une seule comparaison décide</strong>, H contre A sur dix lacs inédits. Il faut à la fois un gain moyen d’au moins 0,050 sur 1 et une borne basse de l’intervalle à 95 % strictement positive. La vitesse est mesurée séparément.</p>
+<ul>
+<li><strong>Bloc 1, décision.</strong> Neuf lacs BI-Bench et un FDABench, de 14 à 24 fichiers. Une exécution par méthode et par lac, avec le tirage numéroté 2. Le numéro identifie la graine, sans répétition sur ces lacs.</li>
+<li><strong>Bloc 2, exploration.</strong> Les dix lacs de la nuit précédente, dont six BI-Bench, trois KramaBench et un RelBench. On garde ses résultats à part. La famille, les formats, le volume, les limites d’exécution et la familiarité des lacs empêchent d’attribuer les différences à leur seule taille.</li>
+<li><strong>Calcul.</strong> Chaque lac pèse autant. Les écarts comparent les deux méthodes sur le même lac. L’intervalle à 95 % provient de 10 000 rééchantillonnages des lacs avec remise. Le test bilatéral inverse les signes des dix écarts selon les 1 024 combinaisons possibles. Ces calculs décrivent la variabilité entre lacs. Ils ne mesurent pas la variabilité d’un second tirage sur le même lac.</li>
+</ul>
+<h2 id="s2">Qualité, durée et dépense sur les dix lacs inédits</h2>
+<p>Le score T1 va de 0 à 1. Les durées et dépenses sont des moyennes par lac. Les deux dernières colonnes donnent la médiane des rapports à A calculés lac par lac. Les temps couvrent l’exécution entière jusqu’à l’arrêt, hors attente dans la file et notation.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th style="text-align:right">T1</th>
+<th style="text-align:right">Minutes</th>
+<th style="text-align:right">Unités</th>
+<th style="text-align:right">Durée / A</th>
+<th style="text-align:right">Dépense / A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · Seul, premier arrêt valide</td>
+<td style="text-align:right">0,522</td>
+<td style="text-align:right">14,1</td>
+<td style="text-align:right">55 475</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>B · Même agent avec relectures</td>
+<td style="text-align:right">0,561</td>
+<td style="text-align:right">113,4</td>
+<td style="text-align:right">419 318</td>
+<td style="text-align:right">7,07</td>
+<td style="text-align:right">6,83</td>
+</tr>
+<tr>
+<td>C · Quatre essais indépendants et sélection</td>
+<td style="text-align:right">0,562</td>
+<td style="text-align:right">18,0</td>
+<td style="text-align:right">230 213</td>
+<td style="text-align:right">1,27</td>
+<td style="text-align:right">4,33</td>
+</tr>
+<tr>
+<td>D · Quatre agents, répartition, relecture croisée et vote</td>
+<td style="text-align:right"><strong>0,573</strong></td>
+<td style="text-align:right">28,4</td>
+<td style="text-align:right">389 414</td>
+<td style="text-align:right">2,03</td>
+<td style="text-align:right">6,73</td>
+</tr>
+<tr>
+<td>E · C puis synthèse par un cinquième agent</td>
+<td style="text-align:right">0,569</td>
+<td style="text-align:right">23,8</td>
+<td style="text-align:right">253 103</td>
+<td style="text-align:right">1,87</td>
+<td style="text-align:right">4,86</td>
+</tr>
+<tr>
+<td>G · Coordinateur, répartition et assemblage</td>
+<td style="text-align:right">0,537</td>
+<td style="text-align:right">17,4</td>
+<td style="text-align:right">141 318</td>
+<td style="text-align:right">1,31</td>
+<td style="text-align:right">2,70</td>
+</tr>
+<tr>
+<td>H · Relevé, contrat, construction, vérification et intégration</td>
+<td style="text-align:right">0,536</td>
+<td style="text-align:right">26,9</td>
+<td style="text-align:right">149 298</td>
+<td style="text-align:right">1,91</td>
+<td style="text-align:right">2,69</td>
+</tr>
+<tr>
+<td>I · Agent seul avec le relevé de H</td>
+<td style="text-align:right">0,524</td>
+<td style="text-align:right"><strong>12,0</strong></td>
+<td style="text-align:right"><strong>50 624</strong></td>
+<td style="text-align:right">0,86</td>
+<td style="text-align:right">0,92</td>
+</tr>
+</tbody>
+</table></div>
+<p>A est le premier arrêt de B. C est le candidat retenu avant la synthèse E. Ces observations partagent donc une partie de leur trajet. F, une équipe de deux utilisant les règles de D, est traité séparément sur les lacs disponibles.</p>
+<p>La dépense pondère les tokens pour Qwen4 selon les débits du banc. Elle additionne la sortie, l’entrée hors cache divisée par 45 et l’entrée en cache divisée par 400. Elle ne donne ni une facture ni la consommation électrique. Les plafonds diffèrent selon les méthodes, de 600 000 unités pour B et I à 1 200 000 pour D, F, G et H, et 1 500 000 pour E dont 4 × 300 000 pour C. La comparaison suivante tient compte des dépenses observées.</p>
+<h3>Le résultat principal résiste-t-il à un lac atypique ?</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Écart sur les mêmes dix lacs</th>
+<th style="text-align:right">Moyenne</th>
+<th style="text-align:right">Intervalle à 95 %</th>
+<th style="text-align:right">Gains / pertes</th>
+<th style="text-align:right">p bilatéral</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>H − A · Organisation complète</strong></td>
+<td style="text-align:right"><strong>+0,013</strong></td>
+<td style="text-align:right"><strong>−0,040 à +0,067</strong></td>
+<td style="text-align:right"><strong>4 / 6</strong></td>
+<td style="text-align:right"><strong>0,648</strong></td>
+</tr>
+<tr>
+<td>H − I · Équipe en plus du relevé</td>
+<td style="text-align:right">+0,011</td>
+<td style="text-align:right">−0,067 à +0,104</td>
+<td style="text-align:right">4 / 6</td>
+<td style="text-align:right">0,836</td>
+</tr>
+<tr>
+<td>H − G · Organisation détaillée face au coordinateur</td>
+<td style="text-align:right">−0,001</td>
+<td style="text-align:right">−0,053 à +0,051</td>
+<td style="text-align:right">4 / 6</td>
+<td style="text-align:right">0,979</td>
+</tr>
+<tr>
+<td>H − B · Organisation face aux relectures</td>
+<td style="text-align:right">−0,025</td>
+<td style="text-align:right">−0,082 à +0,036</td>
+<td style="text-align:right">3 / 7</td>
+<td style="text-align:right">0,455</td>
+</tr>
+<tr>
+<td>I − A · Relevé seul</td>
+<td style="text-align:right">+0,002</td>
+<td style="text-align:right">−0,091 à +0,079</td>
+<td style="text-align:right">6 / 4</td>
+<td style="text-align:right">0,955</td>
+</tr>
+<tr>
+<td>B − A · Relectures</td>
+<td style="text-align:right">+0,038</td>
+<td style="text-align:right">+0,017 à +0,063</td>
+<td style="text-align:right">9 / 1</td>
+<td style="text-align:right">0,006</td>
+</tr>
+<tr>
+<td>D − B · Répartition face aux relectures</td>
+<td style="text-align:right">+0,012</td>
+<td style="text-align:right">−0,051 à +0,062</td>
+<td style="text-align:right">6 / 4</td>
+<td style="text-align:right">0,736</td>
+</tr>
+<tr>
+<td>D − C · Répartition face à la sélection</td>
+<td style="text-align:right">+0,010</td>
+<td style="text-align:right">−0,043 à +0,063</td>
+<td style="text-align:right">5 / 5</td>
+<td style="text-align:right">0,727</td>
+</tr>
+<tr>
+<td>E − C · Ajout de la synthèse</td>
+<td style="text-align:right">+0,007</td>
+<td style="text-align:right">−0,031 à +0,042</td>
+<td style="text-align:right">5 / 2</td>
+<td style="text-align:right">0,531</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>La médiane H − A est de −0,013.</strong> En retirant tour à tour un lac, le gain moyen varie de −0,002 à +0,027. Même le retrait le plus favorable laisse H sous le seuil. L’intervalle complet autorise encore un bénéfice réel supérieur à 0,050. Dix lacs ne suffisent donc pas à exclure un tel bénéfice.</p>
+<p>Seule la première ligne répond à l’hypothèse fixée. Les autres écarts sont exploratoires, sans correction pour la multiplicité. Trois égalités de E et C au millième sont omises du décompte gains / pertes. Les écarts utilisent les notes par lac avant arrondi des moyennes, ce qui explique les différences au millième.</p>
+<h3>Que reste-t-il à dépense comparable ?</h3>
+<p>Pour chaque lac et chaque concurrent, on reprend la dernière version de B disponible sous la dépense du concurrent. B ne sauvegarde qu’aux changements. Le coût de cette version est donc souvent inférieur au plafond visé. Ce calcul compare des versions disponibles à une limite de dépense, sans interpoler entre deux versions.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mode comparé à B</th>
+<th style="text-align:right">T1 du mode</th>
+<th style="text-align:right">T1 de B à ce stade</th>
+<th style="text-align:right">Écart</th>
+<th style="text-align:right">Coût atteint par B¹</th>
+<th style="text-align:right">Durée du mode / durée de B¹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C · Indépendants</td>
+<td style="text-align:right">0,562</td>
+<td style="text-align:right">0,546</td>
+<td style="text-align:right">+0,016</td>
+<td style="text-align:right">92 %</td>
+<td style="text-align:right">0,31</td>
+</tr>
+<tr>
+<td>D · Essaim</td>
+<td style="text-align:right">0,573</td>
+<td style="text-align:right">0,547</td>
+<td style="text-align:right">+0,025</td>
+<td style="text-align:right">87 %</td>
+<td style="text-align:right">0,32</td>
+</tr>
+<tr>
+<td>E · Synthèse</td>
+<td style="text-align:right">0,569</td>
+<td style="text-align:right">0,547</td>
+<td style="text-align:right">+0,022</td>
+<td style="text-align:right">92 %</td>
+<td style="text-align:right">0,39</td>
+</tr>
+<tr>
+<td>H · Architecte</td>
+<td style="text-align:right">0,536</td>
+<td style="text-align:right">0,539</td>
+<td style="text-align:right">−0,0035</td>
+<td style="text-align:right">87 %</td>
+<td style="text-align:right">0,78</td>
+</tr>
+</tbody>
+</table></div>
+<p>¹ Médiane des rapports par lac. Les quatre séries ont dix versions au format valide. L’intervalle d’écart recouvre zéro pour chacune. H bat B sur trois lacs à ce stade. D en gagne sept, tout en prenant environ le tiers du temps de B, mais il prend deux fois le temps de A. La référence choisie change donc l’interprétation du gain de vitesse.</p>
+<p><strong>Deux pièges de mesure.</strong> Sur <code>138368400</code>, le dernier brouillon de B sous le coût de G a un YAML illisible. Revenir au dernier format valide fait passer G − B de +0,039 à −0,005 en moyenne. Pour I, six lacs n’ont encore aucune version de B au coût visé et un septième n’a pas de version valide. Le calcul automatique remplace les absences par zéro lorsqu’il connaît des versions ultérieures. Son apparent avantage de +0,323 pour I ne permet pas de juger la qualité à dépense comparable.</p>
+<h2 id="s3">Où l’Architecte gagne et où il perd</h2>
+<p>T1 fait la moyenne de trois couches. <strong>S</strong> décrit les tables et leurs calculs, <strong>M</strong> la correspondance entre données et concepts, <strong>O</strong> les relations, hiérarchies et contraintes. Chaque couche donne le même poids à ses critères applicables. Les moyennes par critère ci-dessous ne s’additionnent donc pas directement.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Critère</th>
+<th style="text-align:right">Lacs</th>
+<th style="text-align:right">A</th>
+<th style="text-align:right">B</th>
+<th style="text-align:right">D</th>
+<th style="text-align:right">H</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S · Lecture des données</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0,819</td>
+<td style="text-align:right">0,824</td>
+<td style="text-align:right">0,916</td>
+<td style="text-align:right">0,892</td>
+</tr>
+<tr>
+<td>S · Niveau de détail des lignes</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,830</td>
+<td style="text-align:right">0,830</td>
+<td style="text-align:right">0,846</td>
+<td style="text-align:right">0,872</td>
+</tr>
+<tr>
+<td>S · Jointures et cardinalités</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,698</td>
+<td style="text-align:right">0,673</td>
+<td style="text-align:right">0,718</td>
+<td style="text-align:right">0,767</td>
+</tr>
+<tr>
+<td>S · Sens des attributs</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0,692</td>
+<td style="text-align:right">0,703</td>
+<td style="text-align:right">0,660</td>
+<td style="text-align:right">0,518</td>
+</tr>
+<tr>
+<td>S · Mesures métier</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0,358</td>
+<td style="text-align:right">0,628</td>
+<td style="text-align:right">0,590</td>
+<td style="text-align:right">0,434</td>
+</tr>
+<tr>
+<td>M · Colonnes reliées au bon concept</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,557</td>
+<td style="text-align:right">0,561</td>
+<td style="text-align:right">0,601</td>
+<td style="text-align:right">0,560</td>
+</tr>
+<tr>
+<td>M · Concepts</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,644</td>
+<td style="text-align:right">0,639</td>
+<td style="text-align:right">0,726</td>
+<td style="text-align:right">0,638</td>
+</tr>
+<tr>
+<td>M · Correspondances conditionnelles</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>O · Relations entre concepts</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,477</td>
+<td style="text-align:right">0,467</td>
+<td style="text-align:right">0,468</td>
+<td style="text-align:right">0,438</td>
+</tr>
+<tr>
+<td>O · Hiérarchies</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0,362</td>
+<td style="text-align:right">0,411</td>
+<td style="text-align:right">0,438</td>
+<td style="text-align:right">0,296</td>
+</tr>
+<tr>
+<td>O · Contraintes</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0,203</td>
+<td style="text-align:right">0,361</td>
+<td style="text-align:right">0,273</td>
+<td style="text-align:right">0,389</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Une jointure correcte ne suffit pas à reconnaître la relation métier.</strong> H progresse sur les jointures de tables (+0,069), mais recule sur les relations entre concepts (−0,038). Les contraintes représentent à elles seules environ +0,021 de T1 quand on restitue leur poids dans chaque lac. Le reste des critères en absorbe une partie. Les écarts H − A par couche sont de +0,025 pour S, −0,009 pour M et +0,025 pour O.</p>
+<p><strong>L’Architecte propose beaucoup de mesures.</strong> Sur les neuf lacs où ce critère s’applique, le correcteur en évalue en moyenne 13 pour H, dont 4,33 reconnues, contre 5,89 pour B, dont 4,11 reconnues. H retrouve un peu plus de la référence, avec une précision moyenne de 35 % contre 68 % pour B. Une mesure supplémentaire peut être utile sans figurer dans la référence. Le score T1 pénalise cette divergence.</p>
+<h3>Trois cas vérifiés dans les modèles et les sorties du correcteur</h3>
+<ul>
+<li><strong>Ventes, <code>138368400</code> · +0,152.</strong> H rattache correctement 48 colonnes sur les 72 attendues, contre 26 pour A. Il retrouve trois relations sur sept avec quatre propositions, contre deux sur sept avec sept propositions pour A. Le score de contraintes passe de 0,207 à 0,735. Ces progrès compensent une lecture moins fidèle des données.</li>
+<li><strong>Comptabilité, <code>244046227</code> · −0,115.</strong> H et A livrent chacun 21 tables. Le score de jointure de H atteint 0,726 contre 0,579. Pourtant, le correcteur ne reconnaît aucune des 24 relations de H et en reconnaît 13 des 35 de A. Les colonnes correctement rattachées passent de 136 à 63 sur 241. Les contrôles techniques ont laissé passer ce désaccord de modélisation.</li>
+<li><strong>Ventes par province, <code>310701654</code> · −0,102.</strong> H conserve 20 tables comme la référence. A en crée sept, dont une table commune de ventes provinciales. H gagne sur la lecture (1,000 contre 0,300) et perd sur les concepts (0,286 contre 0,615). Les deux constructeurs de H se sont partagé 18 et 2 fichiers. Compter les fichiers donne ici une mauvaise indication du parallélisme réellement disponible.</li>
+</ul>
+<h2 id="s4">Ce que les étapes intermédiaires révèlent</h2>
+<h3>Le travail d’intégration de H</h3>
+<p>Sur huit lacs, deux constructeurs ont reçu du travail. Sur les deux autres, ils étaient trois. Le vérificateur a formulé 27 demandes de correction sur dix lacs. Aucun point ne restait marqué comme non vérifié ou indécis en fin d’exécution.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phase de H</th>
+<th style="text-align:right">Minutes moyennes</th>
+<th style="text-align:right">Dépense moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relevé et contrat</td>
+<td style="text-align:right">1,1</td>
+<td style="text-align:right">4 844</td>
+</tr>
+<tr>
+<td>Construction parallèle</td>
+<td style="text-align:right">10,9</td>
+<td style="text-align:right">82 935</td>
+</tr>
+<tr>
+<td>Vérification</td>
+<td style="text-align:right">5,4</td>
+<td style="text-align:right">22 432</td>
+</tr>
+<tr>
+<td>Corrections</td>
+<td style="text-align:right">2,0</td>
+<td style="text-align:right">8 581</td>
+</tr>
+<tr>
+<td>Fusion et intégration finale</td>
+<td style="text-align:right">7,4</td>
+<td style="text-align:right">30 506</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les dix premières fusions, prises <strong>après</strong> les corrections, passent le contrôle de format. Leur score moyen est de 0,529. Après intégration, il atteint 0,536, avec sept progressions et trois reculs. Les 7,4 dernières minutes apportent donc +0,007 en moyenne. La couche O passe de 0,347 à 0,368, les deux autres varient de moins de 0,001. Cette comparaison ne mesure pas l’apport du vérificateur, qui intervient avant la première fusion.</p>
+<h3>L’essaim D a-t-il corrigé le défaut de la première nuit ?</h3>
+<p>Les dix équipes terminent par vote. Elles comptent 203 sources terminées, autant de relectures et dix tâches sur le modèle entier. Chacune déclare désormais entre 3 et 15 mesures métier. Le défaut d’omission systématique observé le 26 a disparu dans cet échantillon. Les lacs et les limites ont changé en même temps que le programme. On ne peut pas attribuer l’écart de score entre les nuits à cette seule correction.</p>
+<p>D gagne huit fois face à A. Ses deux pertes valent −0,018 et −0,204. Cette dernière, sur le lac comptable, explique une grande partie de l’incertitude autour de sa moyenne de +0,050 (intervalle de −0,016 à +0,100). La comparaison qui isole mieux le partage, D contre C, reste à cinq victoires sur dix. D dépense en moyenne 159 201 unités de plus que C pour +0,010.</p>
+<h3>Quatre brouillons, puis un choix ou une synthèse</h3>
+<p>Les 40 brouillons de C et les versions avant intégration de H ont été notés séparément. Le sélecteur privilégie le format, la cohérence avec les données, puis la couverture des fichiers et des colonnes. Il n’a pas accès à la référence.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Choix sur les mêmes dix groupes de quatre</th>
+<th style="text-align:right">T1 moyen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Moyenne des quatre, espérance d’un choix uniforme</td>
+<td style="text-align:right">0,533</td>
+</tr>
+<tr>
+<td>C · Sélection automatique</td>
+<td style="text-align:right">0,562</td>
+</tr>
+<tr>
+<td>E · Synthèse à partir du candidat choisi</td>
+<td style="text-align:right">0,569</td>
+</tr>
+<tr>
+<td>Meilleur des quatre observé après notation</td>
+<td style="text-align:right">0,593</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le sélecteur trouve le meilleur candidat trois fois sur dix. L’écart de +0,030 entre C et le meilleur choix rétrospectif indique la marge disponible dans ces quatre brouillons. Il serait impossible d’utiliser le score de référence pour décider en production.</p>
+<p>La synthèse ajoute en moyenne 22 891 unités et 5,9 minutes à C. Elle dépasse le meilleur des quatre sur un seul lac. Son gain médian sur C vaut +0,001. Sur <code>110371958</code>, elle apporte +0,129. Sur <code>244046227</code>, elle retire 0,125 alors que la sélection avait retenu le meilleur brouillon. Une prochaine expérience pourrait conserver le candidat initial et demander une justification vérifiable des changements avant de l’écraser.</p>
+<h3>F · Deux agents sur les cinq lacs où la paire a pu partir</h3>
+<p>Sur ces seuls lacs, F obtient 0,514, A 0,554 et D 0,637. La paire gagne trois fois face à A mais perd 0,307 sur <code>113826403</code>. D et F prennent environ 26 et 27 minutes respectivement. F demande moins de calcul (215 350 unités contre 343 016 pour D). Les cinq lacs correspondent au calendrier d’un seul pod. Leur résultat ne permet pas de choisir le nombre optimal d’agents.</p>
+<h2 id="s5">Bloc 2 · Ce qui change sur les lacs déjà étudiés</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th style="text-align:right">T1</th>
+<th style="text-align:right">Minutes</th>
+<th style="text-align:right">Unités</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · Seul</td>
+<td style="text-align:right">0,3160</td>
+<td style="text-align:right">21,5</td>
+<td style="text-align:right">74 209</td>
+</tr>
+<tr>
+<td>B · Relectures</td>
+<td style="text-align:right">0,3189</td>
+<td style="text-align:right">143,1</td>
+<td style="text-align:right">502 935</td>
+</tr>
+<tr>
+<td>G · Coordinateur</td>
+<td style="text-align:right">0,3450</td>
+<td style="text-align:right">26,2</td>
+<td style="text-align:right">197 494</td>
+</tr>
+<tr>
+<td>H · Architecte</td>
+<td style="text-align:right">0,3765</td>
+<td style="text-align:right">38,0</td>
+<td style="text-align:right">208 649</td>
+</tr>
+<tr>
+<td>I · Informé</td>
+<td style="text-align:right">0,3319</td>
+<td style="text-align:right">16,9</td>
+<td style="text-align:right">67 956</td>
+</tr>
+</tbody>
+</table></div>
+<p>H gagne six fois face à A. L’écart moyen de +0,0605 est compatible avec une légère perte comme avec une forte hausse (intervalle de −0,010 à +0,143, p = 0,195). La médiane est de +0,038. H prend 1,97 fois le temps et 3,08 fois le calcul de A en médiane.</p>
+<p><strong>Le signal à vérifier sur de nouveaux lacs est H contre I.</strong> H gagne huit fois face à l’agent qui reçoit le même relevé, avec un écart de +0,045 (intervalle de +0,014 à +0,078, p = 0,021). Ce résultat exploratoire concerne des lacs déjà utilisés et une comparaison parmi plusieurs. Sur le bloc inédit, H ne gagne que quatre fois face à I. Il reste à déterminer sur quels types de données l’équipe ajoute de la valeur au relevé.</p>
+<p><strong>Deux lacs expliquent l’essentiel du gain apparent.</strong> En retirant seulement <code>277309008</code>, H − A descend à +0,030. Si l’on retire aussi <code>wildfire</code>, il reste +0,008 sur huit lacs. Ce calcul de sensibilité ne change pas la population de l’étude.</p>
+<ul>
+<li><strong><code>277309008</code></strong> contribue à lui seul pour +0,0335 à la moyenne H − A. Le contrôle de lecture retrouve 41 tables sur 42 pour H comme pour I, contre 4 pour A. Le relevé seul atteint déjà 0,604, face à 0,365 pour A et 0,700 pour H. La relecture B tombe à 0,159. Sa couche S reste à 0,477, alors que M et O passent toutes deux à zéro. Un contrôle limité à l’exécution des tables ne détecterait pas cette régression.</li>
+<li><strong><code>365351831</code></strong> illustre la sensibilité à la représentation de référence. Sur ces fichiers annuels de recettes, dépenses et infrastructures, le contrôle de lecture accepte 2 tables sur 30 pour A et B. Tous deux obtiennent 0,006. H monte à 0,130 avec dix tables acceptées. G atteint 0,246. L’écart ne permet pas de déduire qu’une réponse métier de H serait meilleure dans les mêmes proportions.</li>
+<li><strong><code>wildfire</code></strong> donne +0,208 pour H face à A, mais G passe devant H (0,337 contre 0,297). Le relevé automatique de H laisse de côté deux fichiers GeoPackage et un script sur ce lac. Sur <code>biomedical</code>, 27 entrées, dont des feuilles Excel, restent hors relevé après la limite de 200 secondes. Sur les lacs inédits, toutes les entrées sont couvertes. Les agents gardent accès aux sources brutes.</li>
+</ul>
+<p><strong>Les relectures sont sensibles à une forte régression.</strong> Sur ce bloc, B améliore huit lacs, en laisse un inchangé et en dégrade un. Sa progression moyenne se limite à +0,003 (intervalle de −0,051 à +0,042). Le recul de 0,206 sur <code>277309008</code> absorbe presque tous les gains. Cela justifie de mesurer la perte maximale en plus du gain moyen lors du prochain essai.</p>
+<h2 id="s6">Décisions et prochaine expérience</h2>
+<ol>
+<li><strong>Conserver A par défaut.</strong> H ne passe pas le critère annoncé et ne réduit jamais le temps de A sur le bloc principal. Le relevé seul I est plus rapide sur neuf lacs et moins coûteux sur huit, mais son écart va de −0,354 à +0,232. Le proposer comme aide reste à tester.</li>
+<li><strong>Tester d’abord la révision ciblée.</strong> Geler la première version valide et autoriser une seule relecture des mesures et des contraintes. Comparer à A et à B sur de nouveaux lacs. Rejeter une révision qui casse une lecture, une clé ou une relation déjà vérifiée. Mesurer aussi les régressions sémantiques malgré la validité technique.</li>
+<li><strong>Réserver la comparaison multi-agent à un besoin défini.</strong> Si l’enjeu est d’obtenir la qualité de B plus vite, comparer C et D à B sous un plafond commun et avec une marge de perte acceptable fixée avant le prochain test. Les intervalles actuels ne permettent pas d’affirmer une équivalence. Si l’enjeu est la qualité, reconfirmer D face à C avant d’investir dans la coordination.</li>
+<li><strong>Vérifier l’usage réel.</strong> Geler les méthodes avant de découvrir de nouveaux lacs, stratifier par formats et familles, répéter les tirages et garder le lac comme unité statistique. Ajouter des questions métier dont les réponses sont vérifiables. Une hausse de T1 accompagnée d’une baisse des bonnes réponses ne justifierait pas de changer le produit.</li>
+</ol>
+<h2 id="s7">Couverture et incidents</h2>
+<p>Les deux tâches ont ouvert à 17 h 01 le 27 décembre, heure de Paris. La dernière relecture s’est terminée à 7 h 06 le 28. Les agents pouvaient finir une exécution en cours après 7 h. Les cinq paires restantes n’ont donc pas démarré.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th style="text-align:right">Exécutions prévues</th>
+<th style="text-align:right">Terminées</th>
+<th style="text-align:right">Observations avec A et C dérivés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · Inédits</td>
+<td style="text-align:right">70</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">85</td>
+</tr>
+<tr>
+<td>2 · Réutilisés</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">50</td>
+</tr>
+<tr>
+<td>Total</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">105</td>
+<td style="text-align:right">135</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Trois tentatives écartées.</strong> Après remplacement du premier pod, B sur <code>229334275</code> et <code>rel-avito</code>, et E sur <code>310701654</code>, ont repris de zéro. Les traces partielles comptent 413 373 tokens générés, exclus des scores et des coûts comparés. La cause du remplacement reste inconnue.</li>
+<li><strong>Charge.</strong> Les 105 exécutions retenues totalisent 23 513 appels et 20 922 685 tokens générés. Le compteur du premier pod observe 21 346 070 tokens serveur. Après ajout des tentatives interrompues, l’écart résiduel est de 0,047 %. Les sondes ont vu au maximum 12 requêtes en cours et aucune en attente. L’échantillonnage ne garantit pas l’absence de concurrence à tout instant.</li>
+<li><strong>Validité.</strong> Aucune interruption de passerelle ni réponse tronquée dans les résumés, aucune erreur finale de format ni contradiction bloquante. Le contrôle des données laisse néanmoins 75 vérifications indéterminées dans 29 exécutions, dont 21 vérifications dans le bloc 1. Les 778 alertes de commandes incluent des chemins relatifs, des noms de fichiers et des URL présentes dans les données. Le filtrage des traces n’a pas mis en évidence de lecture de la référence. Il ne prouve pas l’isolation complète des quatre essais de C, qui partagent un conteneur.</li>
+</ul>
+<h2 id="s8">Scores par lac</h2>
+<h3>Bloc 1 · Lacs inédits</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Lac</th>
+<th style="text-align:right">A</th>
+<th style="text-align:right">B</th>
+<th style="text-align:right">C</th>
+<th style="text-align:right">D</th>
+<th style="text-align:right">E</th>
+<th style="text-align:right">F</th>
+<th style="text-align:right">G</th>
+<th style="text-align:right">H</th>
+<th style="text-align:right">I</th>
+<th style="text-align:right">H − A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>103904845</code></td>
+<td style="text-align:right">0,241</td>
+<td style="text-align:right">0,293</td>
+<td style="text-align:right">0,262</td>
+<td style="text-align:right">0,361</td>
+<td style="text-align:right">0,294</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0,264</td>
+<td style="text-align:right">0,284</td>
+<td style="text-align:right">0,473</td>
+<td style="text-align:right">+0,043</td>
+</tr>
+<tr>
+<td><code>110371958</code></td>
+<td style="text-align:right">0,519</td>
+<td style="text-align:right">0,583</td>
+<td style="text-align:right">0,461</td>
+<td style="text-align:right">0,555</td>
+<td style="text-align:right">0,590</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0,679</td>
+<td style="text-align:right">0,661</td>
+<td style="text-align:right">0,590</td>
+<td style="text-align:right">+0,142</td>
+</tr>
+<tr>
+<td><code>113826403</code></td>
+<td style="text-align:right">0,699</td>
+<td style="text-align:right">0,685</td>
+<td style="text-align:right">0,693</td>
+<td style="text-align:right">0,772</td>
+<td style="text-align:right">0,709</td>
+<td style="text-align:right">0,392</td>
+<td style="text-align:right">0,700</td>
+<td style="text-align:right">0,775</td>
+<td style="text-align:right">0,714</td>
+<td style="text-align:right">+0,076</td>
+</tr>
+<tr>
+<td><code>138368400</code></td>
+<td style="text-align:right">0,442</td>
+<td style="text-align:right">0,458</td>
+<td style="text-align:right">0,569</td>
+<td style="text-align:right">0,493</td>
+<td style="text-align:right">0,569</td>
+<td style="text-align:right">0,492</td>
+<td style="text-align:right">0,428</td>
+<td style="text-align:right">0,594</td>
+<td style="text-align:right">0,485</td>
+<td style="text-align:right">+0,152</td>
+</tr>
+<tr>
+<td><code>244046227</code></td>
+<td style="text-align:right">0,520</td>
+<td style="text-align:right">0,541</td>
+<td style="text-align:right">0,441</td>
+<td style="text-align:right">0,316</td>
+<td style="text-align:right">0,316</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0,335</td>
+<td style="text-align:right">0,405</td>
+<td style="text-align:right">0,504</td>
+<td style="text-align:right">−0,115</td>
+</tr>
+<tr>
+<td><code>254957695</code></td>
+<td style="text-align:right">0,816</td>
+<td style="text-align:right">0,819</td>
+<td style="text-align:right">0,844</td>
+<td style="text-align:right">0,798</td>
+<td style="text-align:right">0,846</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0,814</td>
+<td style="text-align:right">0,803</td>
+<td style="text-align:right">0,462</td>
+<td style="text-align:right">−0,013</td>
+</tr>
+<tr>
+<td><code>280113507</code></td>
+<td style="text-align:right">0,421</td>
+<td style="text-align:right">0,453</td>
+<td style="text-align:right">0,549</td>
+<td style="text-align:right">0,527</td>
+<td style="text-align:right">0,548</td>
+<td style="text-align:right">0,370</td>
+<td style="text-align:right">0,553</td>
+<td style="text-align:right">0,408</td>
+<td style="text-align:right">0,446</td>
+<td style="text-align:right">−0,013</td>
+</tr>
+<tr>
+<td><code>310701654</code></td>
+<td style="text-align:right">0,359</td>
+<td style="text-align:right">0,391</td>
+<td style="text-align:right">0,367</td>
+<td style="text-align:right">0,508</td>
+<td style="text-align:right">0,383</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0,316</td>
+<td style="text-align:right">0,257</td>
+<td style="text-align:right">0,291</td>
+<td style="text-align:right">−0,102</td>
+</tr>
+<tr>
+<td><code>554151827</code></td>
+<td style="text-align:right">0,647</td>
+<td style="text-align:right">0,775</td>
+<td style="text-align:right">0,716</td>
+<td style="text-align:right">0,743</td>
+<td style="text-align:right">0,716</td>
+<td style="text-align:right">0,748</td>
+<td style="text-align:right">0,691</td>
+<td style="text-align:right">0,630</td>
+<td style="text-align:right">0,730</td>
+<td style="text-align:right">−0,017</td>
+</tr>
+<tr>
+<td><code>soccer_2016</code></td>
+<td style="text-align:right">0,560</td>
+<td style="text-align:right">0,608</td>
+<td style="text-align:right">0,723</td>
+<td style="text-align:right">0,652</td>
+<td style="text-align:right">0,723</td>
+<td style="text-align:right">0,570</td>
+<td style="text-align:right">0,587</td>
+<td style="text-align:right">0,539</td>
+<td style="text-align:right">0,550</td>
+<td style="text-align:right">−0,021</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le tiret indique une exécution non réalisée. Les cinq paires disponibles proviennent toutes du second pod.</p>
+<h3>Bloc 2 · Lacs réutilisés</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Lac</th>
+<th style="text-align:right">A</th>
+<th style="text-align:right">B</th>
+<th style="text-align:right">G</th>
+<th style="text-align:right">H</th>
+<th style="text-align:right">I</th>
+<th style="text-align:right">H − A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>159612708</code></td>
+<td style="text-align:right">0,344</td>
+<td style="text-align:right">0,367</td>
+<td style="text-align:right">0,274</td>
+<td style="text-align:right">0,321</td>
+<td style="text-align:right">0,294</td>
+<td style="text-align:right">−0,023</td>
+</tr>
+<tr>
+<td><code>170685166</code></td>
+<td style="text-align:right">0,441</td>
+<td style="text-align:right">0,548</td>
+<td style="text-align:right">0,402</td>
+<td style="text-align:right">0,342</td>
+<td style="text-align:right">0,213</td>
+<td style="text-align:right">−0,099</td>
+</tr>
+<tr>
+<td><code>229334275</code></td>
+<td style="text-align:right">0,353</td>
+<td style="text-align:right">0,393</td>
+<td style="text-align:right">0,539</td>
+<td style="text-align:right">0,404</td>
+<td style="text-align:right">0,401</td>
+<td style="text-align:right">+0,051</td>
+</tr>
+<tr>
+<td><code>277309008</code></td>
+<td style="text-align:right">0,365</td>
+<td style="text-align:right">0,159</td>
+<td style="text-align:right">0,218</td>
+<td style="text-align:right">0,700</td>
+<td style="text-align:right">0,604</td>
+<td style="text-align:right">+0,335</td>
+</tr>
+<tr>
+<td><code>296511271</code></td>
+<td style="text-align:right">0,439</td>
+<td style="text-align:right">0,442</td>
+<td style="text-align:right">0,472</td>
+<td style="text-align:right">0,504</td>
+<td style="text-align:right">0,471</td>
+<td style="text-align:right">+0,065</td>
+</tr>
+<tr>
+<td><code>365351831</code></td>
+<td style="text-align:right">0,006</td>
+<td style="text-align:right">0,006</td>
+<td style="text-align:right">0,246</td>
+<td style="text-align:right">0,130</td>
+<td style="text-align:right">0,097</td>
+<td style="text-align:right">+0,124</td>
+</tr>
+<tr>
+<td><code>biomedical</code></td>
+<td style="text-align:right">0,221</td>
+<td style="text-align:right">0,233</td>
+<td style="text-align:right">0,173</td>
+<td style="text-align:right">0,166</td>
+<td style="text-align:right">0,173</td>
+<td style="text-align:right">−0,055</td>
+</tr>
+<tr>
+<td><code>environment</code></td>
+<td style="text-align:right">0,182</td>
+<td style="text-align:right">0,207</td>
+<td style="text-align:right">0,130</td>
+<td style="text-align:right">0,207</td>
+<td style="text-align:right">0,231</td>
+<td style="text-align:right">+0,025</td>
+</tr>
+<tr>
+<td><code>rel-avito</code></td>
+<td style="text-align:right">0,720</td>
+<td style="text-align:right">0,724</td>
+<td style="text-align:right">0,659</td>
+<td style="text-align:right">0,694</td>
+<td style="text-align:right">0,667</td>
+<td style="text-align:right">−0,026</td>
+</tr>
+<tr>
+<td><code>wildfire</code></td>
+<td style="text-align:right">0,089</td>
+<td style="text-align:right">0,110</td>
+<td style="text-align:right">0,337</td>
+<td style="text-align:right">0,297</td>
+<td style="text-align:right">0,168</td>
+<td style="text-align:right">+0,208</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s9">Comment vérifier les résultats</h2>
+<p><strong>Origine.</strong> Graine de répartition 1227. Nous avons utilisé le correcteur T1 d’OntologyBench. Le serveur expose <code>Qwen/Qwen4-35B-A3B</code> avec poids FP8, raisonnement activé, température 1, contexte renouvelé à 250 000 tokens et limite de 40 000 par réponse. Le temps maximal par exécution est de cinq heures.</p>
+<p><strong>Reconstitution.</strong> Les empreintes SHA-256 sont vérifiées après copie. Les modèles finaux proviennent de <code>work/out</code>. A et C sont retrouvés par leur empreinte dans <code>versions</code>, respectivement depuis <code>relay.solo</code> et <code>synthesis.independent</code>. Le script de notation archivé teste par erreur <code>method</code>, variable de la boucle suivante, pour décider si le parent de A est une relecture. La copie locale de préparation teste <code>arm == &quot;relay&quot;</code>. Elle ne crée aucun A à partir de I. Les modèles d’origine et le code du banc restent inchangés.</p>
+<p><strong>Notation.</strong> Le correcteur T1 local utilise les références et les lacs d’OntologyBench, sans juge génératif. Quand le correcteur ne retrouve aucun fichier dans la description d’une table, nous complétons sa liste à partir des chemins présents dans la requête. Cette règle s’applique aux seules copies destinées au correcteur, de la même façon pour tous les modes. Les scores ne se comparent donc pas directement aux classements externes. Le programme d’analyse est exécuté une fois par bloc. Les intervalles du tableau principal utilisent son ordre de calcul et sa graine 1. Avec les valeurs avant arrondi du fichier de notation, H − A vaut +0,0133 et le test bilatéral donne 0,645. La décision est inchangée.</p>
+<p><strong>Contrôle du correcteur.</strong> Nous avons renoté les 20 observations A et B du 26 décembre. Trois écarts sur <code>biomedical</code> et <code>wildfire</code> ont révélé un problème de chargement des extensions DuckDB. Après activation de <code>excel</code> et <code>sqlite_scanner</code> et nouvelle notation des deux lacs, les 20 notes de contrôle concordent au millième avec les archives. Aucun des 135 résultats finaux du 27 ne présente d’erreur du contrôle de lecture. L’erreur de syntaxe du brouillon de B décrite plus haut est conservée dans la série brute.</p>
+<p><strong>Données jointes.</strong> Le CSV contient une ligne par observation, avec le bloc, le lac, le mode, la version, le coût, la durée, le score, les trois couches et les onze critères. Les colonnes <code>B_brut_*</code> reprennent la dernière sauvegarde de B à la dépense du mode. Les colonnes <code>B_valide_*</code> exigent en plus zéro erreur de format. Les cases vides signalent une mesure inapplicable ou indisponible. Un zéro est une note réelle. Les temps sont en secondes et le séparateur décimal du CSV est le point.</p>
+<p>Pour recalculer la décision, filtrer le bloc 1, soustraire la note A à la note H pour chaque lac, puis faire la moyenne des dix écarts. Aucun résultat du 26, du pilote ou de l’essai sur <code>rel-f1</code> n’entre dans cette moyenne.</p>
+</main>
+<script>
+const data=[{"bloc": "1", "jeu": "bi-bench", "lac": "103904845", "fichiers": "24", "mode": "A", "methode": "solo", "version": "b01be6cff2", "fin": "finished", "T1": "0.241", "depense": "59205", "secondes": "990.1", "appels": "30", "S": "0.618", "M": "0.095", "O": "0.009", "parse": "0.75", "grain_lenient": "0.45", "join_semantic_f1": "0.809", "attr_semantics": "", "metrics": "0.462", "column_binding": "0.055", "concept_match": "0.231", "conditional_mapping": "0.0", "relations": "0.028", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "103904845", "fichiers": "24", "mode": "B", "methode": "relay", "version": "7d68144d5f", "fin": "budget", "T1": "0.293", "depense": "603849", "secondes": "10158.0", "appels": "807", "S": "0.716", "M": "0.099", "O": "0.064", "parse": "0.75", "grain_lenient": "0.45", "join_semantic_f1": "0.776", "attr_semantics": "", "metrics": "0.889", "column_binding": "0.074", "concept_match": "0.222", "conditional_mapping": "0.0", "relations": "0.026", "hierarchy": "0.0", "constraints": "0.167", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "103904845", "fichiers": "24", "mode": "C", "methode": "independent", "version": "6eb3f59ef9", "fin": "selected", "T1": "0.262", "depense": "218855", "secondes": "1050.5", "appels": "126", "S": "0.726", "M": "0.06", "O": "0.0", "parse": "0.75", "grain_lenient": "0.8", "join_semantic_f1": "0.783", "attr_semantics": "", "metrics": "0.571", "column_binding": "0.056", "concept_match": "0.125", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "40584ad08a", "B_brut_depense": "200031", "B_brut_secondes": "3573.6", "B_brut_T1": "0.291", "B_valide_version": "40584ad08a", "B_valide_depense": "200031", "B_valide_secondes": "3573.6", "B_valide_T1": "0.291"}, {"bloc": "1", "jeu": "bi-bench", "lac": "103904845", "fichiers": "24", "mode": "D", "methode": "team", "version": "55a9922690", "fin": "vote", "T1": "0.361", "depense": "380458", "secondes": "1670.7", "appels": "404", "S": "0.808", "M": "0.252", "O": "0.024", "parse": "0.95", "grain_lenient": "0.65", "join_semantic_f1": "0.809", "attr_semantics": "", "metrics": "0.824", "column_binding": "0.089", "concept_match": "0.667", "conditional_mapping": "0.0", "relations": "0.071", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "0a1c3e71ae", "B_brut_depense": "367446", "B_brut_secondes": "6388.2", "B_brut_T1": "0.294", "B_valide_version": "0a1c3e71ae", "B_valide_depense": "367446", "B_valide_secondes": "6388.2", "B_valide_T1": "0.294"}, {"bloc": "1", "jeu": "bi-bench", "lac": "103904845", "fichiers": "24", "mode": "E", "methode": "synthesis", "version": "44429f2576", "fin": "finished", "T1": "0.294", "depense": "235864", "secondes": "1342.4", "appels": "150", "S": "0.796", "M": "0.06", "O": "0.025", "parse": "0.75", "grain_lenient": "0.8", "join_semantic_f1": "0.809", "attr_semantics": "", "metrics": "0.824", "column_binding": "0.056", "concept_match": "0.125", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.074", "B_brut_version": "40584ad08a", "B_brut_depense": "200031", "B_brut_secondes": "3573.6", "B_brut_T1": "0.291", "B_valide_version": "40584ad08a", "B_valide_depense": "200031", "B_valide_secondes": "3573.6", "B_valide_T1": "0.291"}, {"bloc": "1", "jeu": "bi-bench", "lac": "103904845", "fichiers": "24", "mode": "G", "methode": "lead", "version": "312e59e8c0", "fin": "finished", "T1": "0.264", "depense": "161017", "secondes": "1259.0", "appels": "158", "S": "0.604", "M": "0.1", "O": "0.087", "parse": "0.95", "grain_lenient": "0.45", "join_semantic_f1": "0.311", "attr_semantics": "", "metrics": "0.706", "column_binding": "0.077", "concept_match": "0.222", "conditional_mapping": "0.0", "relations": "0.071", "hierarchy": "0.0", "constraints": "0.19", "B_brut_version": "28b2a6614c", "B_brut_depense": "130280", "B_brut_secondes": "2361.1", "B_brut_T1": "0.291", "B_valide_version": "28b2a6614c", "B_valide_depense": "130280", "B_valide_secondes": "2361.1", "B_valide_T1": "0.291"}, {"bloc": "1", "jeu": "bi-bench", "lac": "103904845", "fichiers": "24", "mode": "H", "methode": "architect", "version": "065c44ec5d", "fin": "finished", "T1": "0.284", "depense": "150424", "secondes": "1780.7", "appels": "161", "S": "0.722", "M": "0.118", "O": "0.014", "parse": "0.95", "grain_lenient": "0.45", "join_semantic_f1": "0.792", "attr_semantics": "", "metrics": "0.695", "column_binding": "0.08", "concept_match": "0.273", "conditional_mapping": "0.0", "relations": "0.042", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "28b2a6614c", "B_brut_depense": "130280", "B_brut_secondes": "2361.1", "B_brut_T1": "0.291", "B_valide_version": "28b2a6614c", "B_valide_depense": "130280", "B_valide_secondes": "2361.1", "B_valide_T1": "0.291"}, {"bloc": "1", "jeu": "bi-bench", "lac": "103904845", "fichiers": "24", "mode": "I", "methode": "informed", "version": "c9b01000fa", "fin": "finished", "T1": "0.473", "depense": "66011", "secondes": "841.8", "appels": "36", "S": "0.594", "M": "0.352", "O": "0.474", "parse": "0.75", "grain_lenient": "0.65", "join_semantic_f1": "0.809", "attr_semantics": "", "metrics": "0.167", "column_binding": "0.674", "concept_match": "0.381", "conditional_mapping": "0.0", "relations": "0.421", "hierarchy": "1.0", "constraints": "0.0", "B_brut_version": "b01be6cff2", "B_brut_depense": "56946", "B_brut_secondes": "939.7", "B_brut_T1": "0.241", "B_valide_version": "b01be6cff2", "B_valide_depense": "56946", "B_valide_secondes": "939.7", "B_valide_T1": "0.241"}, {"bloc": "1", "jeu": "bi-bench", "lac": "110371958", "fichiers": "14", "mode": "A", "methode": "solo", "version": "7402f54cfa", "fin": "finished", "T1": "0.519", "depense": "58579", "secondes": "875.3", "appels": "36", "S": "0.658", "M": "0.582", "O": "0.319", "parse": "0.812", "grain_lenient": "0.667", "join_semantic_f1": "0.583", "attr_semantics": "", "metrics": "0.571", "column_binding": "0.663", "concept_match": "0.5", "conditional_mapping": "", "relations": "0.5", "hierarchy": "0.4", "constraints": "0.056", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "110371958", "fichiers": "14", "mode": "B", "methode": "relay", "version": "cb19ee2c3c", "fin": "saturated", "T1": "0.583", "depense": "589761", "secondes": "8866.1", "appels": "655", "S": "0.722", "M": "0.582", "O": "0.445", "parse": "0.812", "grain_lenient": "0.667", "join_semantic_f1": "0.574", "attr_semantics": "", "metrics": "0.833", "column_binding": "0.663", "concept_match": "0.5", "conditional_mapping": "", "relations": "0.5", "hierarchy": "0.4", "constraints": "0.435", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "110371958", "fichiers": "14", "mode": "C", "methode": "independent", "version": "1354583497", "fin": "selected", "T1": "0.461", "depense": "257541", "secondes": "1077.8", "appels": "169", "S": "0.639", "M": "0.432", "O": "0.311", "parse": "0.875", "grain_lenient": "0.667", "join_semantic_f1": "0.516", "attr_semantics": "", "metrics": "0.5", "column_binding": "0.465", "concept_match": "0.4", "conditional_mapping": "", "relations": "0.211", "hierarchy": "0.667", "constraints": "0.056", "B_brut_version": "fbc368821e", "B_brut_depense": "250575", "B_brut_secondes": "3628.7", "B_brut_T1": "0.559", "B_valide_version": "fbc368821e", "B_valide_depense": "250575", "B_valide_secondes": "3628.7", "B_valide_T1": "0.559"}, {"bloc": "1", "jeu": "bi-bench", "lac": "110371958", "fichiers": "14", "mode": "D", "methode": "team", "version": "32ebba4514", "fin": "vote", "T1": "0.555", "depense": "338374", "secondes": "1547.6", "appels": "341", "S": "0.634", "M": "0.56", "O": "0.47", "parse": "0.688", "grain_lenient": "0.667", "join_semantic_f1": "0.581", "attr_semantics": "", "metrics": "0.6", "column_binding": "0.602", "concept_match": "0.519", "conditional_mapping": "", "relations": "0.316", "hierarchy": "0.8", "constraints": "0.293", "B_brut_version": "2bff06b20e", "B_brut_depense": "330310", "B_brut_secondes": "4879.2", "B_brut_T1": "0.559", "B_valide_version": "2bff06b20e", "B_valide_depense": "330310", "B_valide_secondes": "4879.2", "B_valide_T1": "0.559"}, {"bloc": "1", "jeu": "bi-bench", "lac": "110371958", "fichiers": "14", "mode": "E", "methode": "synthesis", "version": "13bb3c0b1d", "fin": "finished", "T1": "0.59", "depense": "308434", "secondes": "1716.7", "appels": "204", "S": "0.664", "M": "0.581", "O": "0.526", "parse": "0.75", "grain_lenient": "0.667", "join_semantic_f1": "0.574", "attr_semantics": "", "metrics": "0.667", "column_binding": "0.568", "concept_match": "0.593", "conditional_mapping": "", "relations": "0.545", "hierarchy": "0.667", "constraints": "0.367", "B_brut_version": "b66e0e9042", "B_brut_depense": "289245", "B_brut_secondes": "4230.6", "B_brut_T1": "0.559", "B_valide_version": "b66e0e9042", "B_valide_depense": "289245", "B_valide_secondes": "4230.6", "B_valide_T1": "0.559"}, {"bloc": "1", "jeu": "bi-bench", "lac": "110371958", "fichiers": "14", "mode": "G", "methode": "lead", "version": "414dc6e83c", "fin": "finished", "T1": "0.679", "depense": "180105", "secondes": "1142.5", "appels": "134", "S": "0.73", "M": "0.746", "O": "0.56", "parse": "0.75", "grain_lenient": "0.867", "join_semantic_f1": "0.759", "attr_semantics": "", "metrics": "0.545", "column_binding": "0.797", "concept_match": "0.696", "conditional_mapping": "", "relations": "0.5", "hierarchy": "0.5", "constraints": "0.679", "B_brut_version": "2319c65c02", "B_brut_depense": "175771", "B_brut_secondes": "2549.6", "B_brut_T1": "0.544", "B_valide_version": "2319c65c02", "B_valide_depense": "175771", "B_valide_secondes": "2549.6", "B_valide_T1": "0.544"}, {"bloc": "1", "jeu": "bi-bench", "lac": "110371958", "fichiers": "14", "mode": "H", "methode": "architect", "version": "90229f4e98", "fin": "finished", "T1": "0.661", "depense": "118539", "secondes": "1053.7", "appels": "130", "S": "0.618", "M": "0.706", "O": "0.66", "parse": "0.688", "grain_lenient": "0.8", "join_semantic_f1": "0.7", "attr_semantics": "", "metrics": "0.286", "column_binding": "0.745", "concept_match": "0.667", "conditional_mapping": "", "relations": "0.5", "hierarchy": "0.8", "constraints": "0.679", "B_brut_version": "d21c4ffe90", "B_brut_depense": "93670", "B_brut_secondes": "1362.1", "B_brut_T1": "0.518", "B_valide_version": "d21c4ffe90", "B_valide_depense": "93670", "B_valide_secondes": "1362.1", "B_valide_T1": "0.518"}, {"bloc": "1", "jeu": "bi-bench", "lac": "110371958", "fichiers": "14", "mode": "I", "methode": "informed", "version": "1023ce5432", "fin": "finished", "T1": "0.59", "depense": "55801", "secondes": "766.9", "appels": "34", "S": "0.645", "M": "0.674", "O": "0.452", "parse": "0.812", "grain_lenient": "0.667", "join_semantic_f1": "0.6", "attr_semantics": "", "metrics": "0.5", "column_binding": "0.766", "concept_match": "0.583", "conditional_mapping": "", "relations": "0.556", "hierarchy": "0.8", "constraints": "0.0", "B_brut_version": "ba2fbf7b92", "B_brut_depense": "52952", "B_brut_secondes": "768.3", "B_brut_T1": "0.514", "B_valide_version": "ba2fbf7b92", "B_valide_depense": "52952", "B_valide_secondes": "768.3", "B_valide_T1": "0.514"}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "A", "methode": "solo", "version": "9df2e61f36", "fin": "finished", "T1": "0.699", "depense": "42437", "secondes": "726.5", "appels": "27", "S": "0.712", "M": "0.803", "O": "0.581", "parse": "1.0", "grain_lenient": "0.833", "join_semantic_f1": "0.944", "attr_semantics": "0.429", "metrics": "0.353", "column_binding": "0.856", "concept_match": "0.75", "conditional_mapping": "", "relations": "0.667", "hierarchy": "1.0", "constraints": "0.077", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "B", "methode": "relay", "version": "6875bf82c0", "fin": "budget", "T1": "0.685", "depense": "600086", "secondes": "10262.6", "appels": "627", "S": "0.749", "M": "0.777", "O": "0.528", "parse": "1.0", "grain_lenient": "0.833", "join_semantic_f1": "0.911", "attr_semantics": "0.429", "metrics": "0.571", "column_binding": "0.828", "concept_match": "0.727", "conditional_mapping": "", "relations": "0.636", "hierarchy": "0.571", "constraints": "0.377", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "C", "methode": "independent", "version": "5bbb83dc6e", "fin": "selected", "T1": "0.693", "depense": "219942", "secondes": "949.0", "appels": "147", "S": "0.68", "M": "0.78", "O": "0.618", "parse": "1.0", "grain_lenient": "0.833", "join_semantic_f1": "0.88", "attr_semantics": "0.286", "metrics": "0.4", "column_binding": "0.834", "concept_match": "0.727", "conditional_mapping": "", "relations": "0.783", "hierarchy": "1.0", "constraints": "0.071", "B_brut_version": "c32e2670ff", "B_brut_depense": "195035", "B_brut_secondes": "3256.8", "B_brut_T1": "0.676", "B_valide_version": "c32e2670ff", "B_valide_depense": "195035", "B_valide_secondes": "3256.8", "B_valide_T1": "0.676"}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "D", "methode": "team", "version": "5a945ff603", "fin": "vote", "T1": "0.772", "depense": "388008", "secondes": "1754.0", "appels": "425", "S": "0.916", "M": "0.905", "O": "0.495", "parse": "0.944", "grain_lenient": "0.889", "join_semantic_f1": "0.963", "attr_semantics": "1.0", "metrics": "0.783", "column_binding": "0.892", "concept_match": "0.919", "conditional_mapping": "", "relations": "0.667", "hierarchy": "0.571", "constraints": "0.246", "B_brut_version": "e21ff84081", "B_brut_depense": "373849", "B_brut_secondes": "6470.2", "B_brut_T1": "0.685", "B_valide_version": "e21ff84081", "B_valide_depense": "373849", "B_valide_secondes": "6470.2", "B_valide_T1": "0.685"}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "E", "methode": "synthesis", "version": "4de6b3069b", "fin": "finished", "T1": "0.709", "depense": "244361", "secondes": "1331.1", "appels": "172", "S": "0.728", "M": "0.78", "O": "0.618", "parse": "1.0", "grain_lenient": "0.833", "join_semantic_f1": "0.963", "attr_semantics": "0.286", "metrics": "0.556", "column_binding": "0.834", "concept_match": "0.727", "conditional_mapping": "", "relations": "0.783", "hierarchy": "1.0", "constraints": "0.071", "B_brut_version": "b70f5bc465", "B_brut_depense": "222009", "B_brut_secondes": "3720.4", "B_brut_T1": "0.685", "B_valide_version": "b70f5bc465", "B_valide_depense": "222009", "B_valide_secondes": "3720.4", "B_valide_T1": "0.685"}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "F", "methode": "pair", "version": "490b1f64f8", "fin": "vote", "T1": "0.392", "depense": "282979", "secondes": "2060.4", "appels": "329", "S": "0.655", "M": "0.37", "O": "0.15", "parse": "1.0", "grain_lenient": "0.556", "join_semantic_f1": "0.296", "attr_semantics": "1.0", "metrics": "0.421", "column_binding": "0.376", "concept_match": "0.364", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.286", "constraints": "0.164", "B_brut_version": "4b33a6a733", "B_brut_depense": "262754", "B_brut_secondes": "4349.9", "B_brut_T1": "0.685", "B_valide_version": "4b33a6a733", "B_valide_depense": "262754", "B_valide_secondes": "4349.9", "B_valide_T1": "0.685"}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "G", "methode": "lead", "version": "2caafc5ed9", "fin": "finished", "T1": "0.7", "depense": "126504", "secondes": "1030.1", "appels": "138", "S": "0.808", "M": "0.829", "O": "0.464", "parse": "1.0", "grain_lenient": "0.833", "join_semantic_f1": "0.923", "attr_semantics": "0.714", "metrics": "0.571", "column_binding": "0.883", "concept_match": "0.774", "conditional_mapping": "", "relations": "0.88", "hierarchy": "0.333", "constraints": "0.179", "B_brut_version": "42e2077b8d", "B_brut_depense": "117813", "B_brut_secondes": "1993.6", "B_brut_T1": "0.676", "B_valide_version": "42e2077b8d", "B_valide_depense": "117813", "B_valide_secondes": "1993.6", "B_valide_T1": "0.676"}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "H", "methode": "architect", "version": "8b04ec235c", "fin": "finished", "T1": "0.775", "depense": "192295", "secondes": "2103.8", "appels": "199", "S": "0.904", "M": "0.817", "O": "0.606", "parse": "1.0", "grain_lenient": "0.889", "join_semantic_f1": "0.963", "attr_semantics": "1.0", "metrics": "0.666", "column_binding": "0.859", "concept_match": "0.774", "conditional_mapping": "", "relations": "0.727", "hierarchy": "0.571", "constraints": "0.519", "B_brut_version": "346a26c430", "B_brut_depense": "174535", "B_brut_secondes": "2954.4", "B_brut_T1": "0.676", "B_valide_version": "346a26c430", "B_valide_depense": "174535", "B_valide_secondes": "2954.4", "B_valide_T1": "0.676"}, {"bloc": "1", "jeu": "bi-bench", "lac": "113826403", "fichiers": "18", "mode": "I", "methode": "informed", "version": "e0307a56c1", "fin": "finished", "T1": "0.714", "depense": "51530", "secondes": "762.2", "appels": "29", "S": "0.879", "M": "0.789", "O": "0.473", "parse": "0.944", "grain_lenient": "0.833", "join_semantic_f1": "0.88", "attr_semantics": "1.0", "metrics": "0.737", "column_binding": "0.846", "concept_match": "0.733", "conditional_mapping": "", "relations": "0.667", "hierarchy": "0.571", "constraints": "0.182", "B_brut_version": "9df2e61f36", "B_brut_depense": "41067", "B_brut_secondes": "683.9", "B_brut_T1": "0.699", "B_valide_version": "9df2e61f36", "B_valide_depense": "41067", "B_valide_secondes": "683.9", "B_valide_T1": "0.699"}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "A", "methode": "solo", "version": "1bbf800460", "fin": "finished", "T1": "0.442", "depense": "37430", "secondes": "557.2", "appels": "28", "S": "0.773", "M": "0.313", "O": "0.238", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.7", "attr_semantics": "0.5", "metrics": "0.667", "column_binding": "0.464", "concept_match": "0.476", "conditional_mapping": "0.0", "relations": "0.286", "hierarchy": "0.222", "constraints": "0.207", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "B", "methode": "relay", "version": "b73cba6646", "fin": "saturated", "T1": "0.458", "depense": "226329", "secondes": "3522.1", "appels": "247", "S": "0.761", "M": "0.313", "O": "0.299", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.636", "attr_semantics": "0.5", "metrics": "0.667", "column_binding": "0.464", "concept_match": "0.476", "conditional_mapping": "0.0", "relations": "0.25", "hierarchy": "0.222", "constraints": "0.424", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "C", "methode": "independent", "version": "aad4cac42f", "fin": "selected", "T1": "0.569", "depense": "190158", "secondes": "870.2", "appels": "127", "S": "0.796", "M": "0.468", "O": "0.442", "parse": "1.0", "grain_lenient": "0.929", "join_semantic_f1": "0.636", "attr_semantics": "0.75", "metrics": "0.667", "column_binding": "0.685", "concept_match": "0.72", "conditional_mapping": "0.0", "relations": "0.571", "hierarchy": "0.222", "constraints": "0.533", "B_brut_version": "f2bf5db557", "B_brut_depense": "174738", "B_brut_secondes": "2695.4", "B_brut_T1": "0.458", "B_valide_version": "f2bf5db557", "B_valide_depense": "174738", "B_valide_secondes": "2695.4", "B_valide_T1": "0.458"}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "D", "methode": "team", "version": "86e872aa83", "fin": "vote", "T1": "0.493", "depense": "239577", "secondes": "933.5", "appels": "304", "S": "0.708", "M": "0.424", "O": "0.346", "parse": "0.929", "grain_lenient": "1.0", "join_semantic_f1": "0.711", "attr_semantics": "0.5", "metrics": "0.4", "column_binding": "0.632", "concept_match": "0.64", "conditional_mapping": "0.0", "relations": "0.615", "hierarchy": "0.222", "constraints": "0.2", "B_brut_version": "b73cba6646", "B_brut_depense": "191028", "B_brut_secondes": "2980.4", "B_brut_T1": "0.458", "B_valide_version": "b73cba6646", "B_valide_depense": "191028", "B_valide_secondes": "2980.4", "B_valide_T1": "0.458"}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "E", "methode": "synthesis", "version": "791ecef275", "fin": "finished", "T1": "0.569", "depense": "203816", "secondes": "1060.9", "appels": "146", "S": "0.796", "M": "0.468", "O": "0.442", "parse": "1.0", "grain_lenient": "0.929", "join_semantic_f1": "0.636", "attr_semantics": "0.75", "metrics": "0.667", "column_binding": "0.685", "concept_match": "0.72", "conditional_mapping": "0.0", "relations": "0.571", "hierarchy": "0.222", "constraints": "0.533", "B_brut_version": "b73cba6646", "B_brut_depense": "191028", "B_brut_secondes": "2980.4", "B_brut_T1": "0.458", "B_valide_version": "b73cba6646", "B_valide_depense": "191028", "B_valide_secondes": "2980.4", "B_valide_T1": "0.458"}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "F", "methode": "pair", "version": "84b6ff19b3", "fin": "vote", "T1": "0.492", "depense": "202141", "secondes": "1410.8", "appels": "183", "S": "0.781", "M": "0.45", "O": "0.246", "parse": "0.786", "grain_lenient": "1.0", "join_semantic_f1": "0.675", "attr_semantics": "1.0", "metrics": "0.444", "column_binding": "0.599", "concept_match": "0.75", "conditional_mapping": "0.0", "relations": "0.143", "hierarchy": "0.0", "constraints": "0.595", "B_brut_version": "b73cba6646", "B_brut_depense": "191028", "B_brut_secondes": "2980.4", "B_brut_T1": "0.458", "B_valide_version": "b73cba6646", "B_valide_depense": "191028", "B_valide_secondes": "2980.4", "B_valide_T1": "0.458"}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "G", "methode": "lead", "version": "d9dfa76166", "fin": "finished", "T1": "0.428", "depense": "118815", "secondes": "912.4", "appels": "125", "S": "0.666", "M": "0.332", "O": "0.286", "parse": "0.786", "grain_lenient": "1.0", "join_semantic_f1": "0.545", "attr_semantics": "0.5", "metrics": "0.5", "column_binding": "0.496", "concept_match": "0.5", "conditional_mapping": "0.0", "relations": "0.143", "hierarchy": "0.0", "constraints": "0.714", "B_brut_version": "60d04c4b87", "B_brut_depense": "118276", "B_brut_secondes": "1807.9", "B_brut_T1": "0.0", "B_valide_version": "b6b3b1263c", "B_valide_depense": "96296", "B_valide_secondes": "1451.1", "B_valide_T1": "0.444"}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "H", "methode": "architect", "version": "7e5e31afe2", "fin": "finished", "T1": "0.594", "depense": "105964", "secondes": "1223.7", "appels": "117", "S": "0.803", "M": "0.479", "O": "0.501", "parse": "0.786", "grain_lenient": "1.0", "join_semantic_f1": "0.727", "attr_semantics": "1.0", "metrics": "0.5", "column_binding": "0.716", "concept_match": "0.72", "conditional_mapping": "0.0", "relations": "0.545", "hierarchy": "0.222", "constraints": "0.735", "B_brut_version": "b6b3b1263c", "B_brut_depense": "96296", "B_brut_secondes": "1451.1", "B_brut_T1": "0.444", "B_valide_version": "b6b3b1263c", "B_valide_depense": "96296", "B_valide_secondes": "1451.1", "B_valide_T1": "0.444"}, {"bloc": "1", "jeu": "bi-bench", "lac": "138368400", "fichiers": "14", "mode": "I", "methode": "informed", "version": "f4126bdd5e", "fin": "finished", "T1": "0.485", "depense": "34629", "secondes": "554.4", "appels": "22", "S": "0.58", "M": "0.403", "O": "0.471", "parse": "0.857", "grain_lenient": "1.0", "join_semantic_f1": "0.545", "attr_semantics": "0.0", "metrics": "0.5", "column_binding": "0.608", "concept_match": "0.6", "conditional_mapping": "0.0", "relations": "0.571", "hierarchy": "0.222", "constraints": "0.619", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "244046227", "fichiers": "21", "mode": "A", "methode": "solo", "version": "51246a8c77", "fin": "finished", "T1": "0.52", "depense": "97604", "secondes": "1393.2", "appels": "41", "S": "0.597", "M": "0.681", "O": "0.281", "parse": "0.727", "grain_lenient": "0.762", "join_semantic_f1": "0.579", "attr_semantics": "0.667", "metrics": "0.25", "column_binding": "0.64", "concept_match": "0.722", "conditional_mapping": "", "relations": "0.433", "hierarchy": "0.0", "constraints": "0.411", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "244046227", "fichiers": "21", "mode": "B", "methode": "relay", "version": "b31ff67a65", "fin": "budget", "T1": "0.541", "depense": "600019", "secondes": "9149.8", "appels": "577", "S": "0.641", "M": "0.681", "O": "0.302", "parse": "0.727", "grain_lenient": "0.762", "join_semantic_f1": "0.506", "attr_semantics": "0.667", "metrics": "0.545", "column_binding": "0.64", "concept_match": "0.722", "conditional_mapping": "", "relations": "0.452", "hierarchy": "0.0", "constraints": "0.453", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "244046227", "fichiers": "21", "mode": "C", "methode": "independent", "version": "0fb55290f1", "fin": "selected", "T1": "0.441", "depense": "472447", "secondes": "2501.0", "appels": "232", "S": "0.529", "M": "0.657", "O": "0.135", "parse": "0.727", "grain_lenient": "0.81", "join_semantic_f1": "0.327", "attr_semantics": "0.282", "metrics": "0.5", "column_binding": "0.631", "concept_match": "0.684", "conditional_mapping": "", "relations": "0.406", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "046167bee3", "B_brut_depense": "459173", "B_brut_secondes": "6848.1", "B_brut_T1": "0.539", "B_valide_version": "046167bee3", "B_valide_depense": "459173", "B_valide_secondes": "6848.1", "B_valide_T1": "0.539"}, {"bloc": "1", "jeu": "bi-bench", "lac": "244046227", "fichiers": "21", "mode": "D", "methode": "team", "version": "ca137ff216", "fin": "vote", "T1": "0.316", "depense": "579489", "secondes": "2306.2", "appels": "510", "S": "0.45", "M": "0.485", "O": "0.011", "parse": "0.773", "grain_lenient": "0.429", "join_semantic_f1": "0.183", "attr_semantics": "0.333", "metrics": "0.533", "column_binding": "0.47", "concept_match": "0.5", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.034", "B_brut_version": "d017189883", "B_brut_depense": "509432", "B_brut_secondes": "7603.4", "B_brut_T1": "0.539", "B_valide_version": "d017189883", "B_valide_depense": "509432", "B_valide_secondes": "7603.4", "B_valide_T1": "0.539"}, {"bloc": "1", "jeu": "bi-bench", "lac": "244046227", "fichiers": "21", "mode": "E", "methode": "synthesis", "version": "188d7071db", "fin": "finished", "T1": "0.316", "depense": "493655", "secondes": "2875.6", "appels": "257", "S": "0.446", "M": "0.445", "O": "0.057", "parse": "0.773", "grain_lenient": "0.333", "join_semantic_f1": "0.233", "attr_semantics": "0.347", "metrics": "0.545", "column_binding": "0.403", "concept_match": "0.486", "conditional_mapping": "", "relations": "0.172", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "046167bee3", "B_brut_depense": "459173", "B_brut_secondes": "6848.1", "B_brut_T1": "0.539", "B_valide_version": "046167bee3", "B_valide_depense": "459173", "B_valide_secondes": "6848.1", "B_valide_T1": "0.539"}, {"bloc": "1", "jeu": "bi-bench", "lac": "244046227", "fichiers": "21", "mode": "G", "methode": "lead", "version": "a02635d0c5", "fin": "finished", "T1": "0.335", "depense": "202645", "secondes": "1334.5", "appels": "164", "S": "0.368", "M": "0.493", "O": "0.145", "parse": "0.818", "grain_lenient": "0.381", "join_semantic_f1": "0.0", "attr_semantics": "0.391", "metrics": "0.25", "column_binding": "0.429", "concept_match": "0.556", "conditional_mapping": "", "relations": "0.145", "hierarchy": "0.0", "constraints": "0.29", "B_brut_version": "29727e0cb7", "B_brut_depense": "179421", "B_brut_secondes": "2789.4", "B_brut_T1": "0.524", "B_valide_version": "29727e0cb7", "B_valide_depense": "179421", "B_valide_secondes": "2789.4", "B_valide_T1": "0.524"}, {"bloc": "1", "jeu": "bi-bench", "lac": "244046227", "fichiers": "21", "mode": "H", "methode": "architect", "version": "9614415baf", "fin": "finished", "T1": "0.405", "depense": "178940", "secondes": "2148.3", "appels": "181", "S": "0.648", "M": "0.451", "O": "0.114", "parse": "0.909", "grain_lenient": "0.714", "join_semantic_f1": "0.726", "attr_semantics": "0.321", "metrics": "0.572", "column_binding": "0.331", "concept_match": "0.571", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.343", "B_brut_version": "ffbc7444b1", "B_brut_depense": "176601", "B_brut_secondes": "2746.2", "B_brut_T1": "0.52", "B_valide_version": "ffbc7444b1", "B_valide_depense": "176601", "B_valide_secondes": "2746.2", "B_valide_T1": "0.52"}, {"bloc": "1", "jeu": "bi-bench", "lac": "244046227", "fichiers": "21", "mode": "I", "methode": "informed", "version": "a42138f548", "fin": "finished", "T1": "0.504", "depense": "86795", "secondes": "1224.4", "appels": "40", "S": "0.682", "M": "0.645", "O": "0.184", "parse": "0.909", "grain_lenient": "1.0", "join_semantic_f1": "0.669", "attr_semantics": "0.388", "metrics": "0.444", "column_binding": "0.568", "concept_match": "0.722", "conditional_mapping": "", "relations": "0.552", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "254957695", "fichiers": "24", "mode": "A", "methode": "solo", "version": "c42298ff95", "fin": "finished", "T1": "0.816", "depense": "57030", "secondes": "866.9", "appels": "35", "S": "0.91", "M": "0.946", "O": "0.592", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.882", "attr_semantics": "1.0", "metrics": "0.667", "column_binding": "0.943", "concept_match": "0.95", "conditional_mapping": "", "relations": "0.868", "hierarchy": "0.909", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "254957695", "fichiers": "24", "mode": "B", "methode": "relay", "version": "26c8294d42", "fin": "saturated", "T1": "0.819", "depense": "335712", "secondes": "5513.6", "appels": "361", "S": "0.917", "M": "0.948", "O": "0.592", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.87", "attr_semantics": "1.0", "metrics": "0.714", "column_binding": "0.947", "concept_match": "0.95", "conditional_mapping": "", "relations": "0.868", "hierarchy": "0.909", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "254957695", "fichiers": "24", "mode": "C", "methode": "independent", "version": "17bec82ab5", "fin": "selected", "T1": "0.844", "depense": "196420", "secondes": "883.2", "appels": "149", "S": "0.837", "M": "0.925", "O": "0.771", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.896", "attr_semantics": "0.889", "metrics": "0.4", "column_binding": "0.906", "concept_match": "0.944", "conditional_mapping": "", "relations": "0.96", "hierarchy": "0.889", "constraints": "0.464", "B_brut_version": "639dd5ae5c", "B_brut_depense": "190370", "B_brut_secondes": "3009.8", "B_brut_T1": "0.822", "B_valide_version": "639dd5ae5c", "B_valide_depense": "190370", "B_valide_secondes": "3009.8", "B_valide_T1": "0.822"}, {"bloc": "1", "jeu": "bi-bench", "lac": "254957695", "fichiers": "24", "mode": "D", "methode": "team", "version": "ff1bd8b428", "fin": "vote", "T1": "0.798", "depense": "518538", "secondes": "2113.3", "appels": "496", "S": "0.835", "M": "0.857", "O": "0.701", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.894", "attr_semantics": "0.556", "metrics": "0.727", "column_binding": "0.842", "concept_match": "0.872", "conditional_mapping": "", "relations": "0.582", "hierarchy": "0.909", "constraints": "0.613", "B_brut_version": "26c8294d42", "B_brut_depense": "286587", "B_brut_secondes": "4722.7", "B_brut_T1": "0.819", "B_valide_version": "26c8294d42", "B_valide_depense": "286587", "B_valide_secondes": "4722.7", "B_valide_T1": "0.819"}, {"bloc": "1", "jeu": "bi-bench", "lac": "254957695", "fichiers": "24", "mode": "E", "methode": "synthesis", "version": "1d0cd178fe", "fin": "finished", "T1": "0.846", "depense": "217400", "secondes": "1236.8", "appels": "178", "S": "0.841", "M": "0.925", "O": "0.771", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.918", "attr_semantics": "0.889", "metrics": "0.4", "column_binding": "0.906", "concept_match": "0.944", "conditional_mapping": "", "relations": "0.96", "hierarchy": "0.889", "constraints": "0.464", "B_brut_version": "02c241f99c", "B_brut_depense": "215618", "B_brut_secondes": "3479.2", "B_brut_T1": "0.822", "B_valide_version": "02c241f99c", "B_valide_depense": "215618", "B_valide_secondes": "3479.2", "B_valide_T1": "0.822"}, {"bloc": "1", "jeu": "bi-bench", "lac": "254957695", "fichiers": "24", "mode": "G", "methode": "lead", "version": "e5f8f41564", "fin": "finished", "T1": "0.814", "depense": "153145", "secondes": "1194.8", "appels": "137", "S": "0.802", "M": "0.905", "O": "0.735", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.841", "attr_semantics": "0.667", "metrics": "0.5", "column_binding": "0.883", "concept_match": "0.927", "conditional_mapping": "", "relations": "0.926", "hierarchy": "1.0", "constraints": "0.28", "B_brut_version": "c6c065b17a", "B_brut_depense": "129609", "B_brut_secondes": "1957.0", "B_brut_T1": "0.819", "B_valide_version": "c6c065b17a", "B_valide_depense": "129609", "B_valide_secondes": "1957.0", "B_valide_T1": "0.819"}, {"bloc": "1", "jeu": "bi-bench", "lac": "254957695", "fichiers": "24", "mode": "H", "methode": "architect", "version": "4f69d72130", "fin": "finished", "T1": "0.803", "depense": "205635", "secondes": "1754.8", "appels": "187", "S": "0.847", "M": "0.89", "O": "0.673", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.912", "attr_semantics": "0.889", "metrics": "0.435", "column_binding": "0.88", "concept_match": "0.9", "conditional_mapping": "", "relations": "0.83", "hierarchy": "0.889", "constraints": "0.3", "B_brut_version": "639dd5ae5c", "B_brut_depense": "190370", "B_brut_secondes": "3009.8", "B_brut_T1": "0.822", "B_valide_version": "639dd5ae5c", "B_valide_depense": "190370", "B_valide_secondes": "3009.8", "B_valide_T1": "0.822"}, {"bloc": "1", "jeu": "bi-bench", "lac": "254957695", "fichiers": "24", "mode": "I", "methode": "informed", "version": "cf2a095b43", "fin": "finished", "T1": "0.462", "depense": "45819", "secondes": "739.4", "appels": "38", "S": "0.694", "M": "0.513", "O": "0.179", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.915", "attr_semantics": "0.333", "metrics": "0.222", "column_binding": "0.422", "concept_match": "0.605", "conditional_mapping": "", "relations": "0.107", "hierarchy": "0.429", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "A", "methode": "solo", "version": "324ff6c146", "fin": "finished", "T1": "0.421", "depense": "59716", "secondes": "889.9", "appels": "47", "S": "0.754", "M": "0.225", "O": "0.282", "parse": "1.0", "grain_lenient": "0.917", "join_semantic_f1": "0.853", "attr_semantics": "1.0", "metrics": "0.0", "column_binding": "0.247", "concept_match": "0.429", "conditional_mapping": "0.0", "relations": "0.061", "hierarchy": "0.286", "constraints": "0.5", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "B", "methode": "relay", "version": "7a19dc037a", "fin": "saturated", "T1": "0.453", "depense": "235562", "secondes": "3912.5", "appels": "232", "S": "0.855", "M": "0.218", "O": "0.285", "parse": "1.0", "grain_lenient": "0.917", "join_semantic_f1": "0.814", "attr_semantics": "1.0", "metrics": "0.546", "column_binding": "0.241", "concept_match": "0.414", "conditional_mapping": "0.0", "relations": "0.057", "hierarchy": "0.267", "constraints": "0.531", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "C", "methode": "independent", "version": "ff7bd7a541", "fin": "selected", "T1": "0.549", "depense": "231438", "secondes": "1068.3", "appels": "140", "S": "0.904", "M": "0.371", "O": "0.371", "parse": "1.0", "grain_lenient": "0.917", "join_semantic_f1": "0.875", "attr_semantics": "1.0", "metrics": "0.727", "column_binding": "0.493", "concept_match": "0.621", "conditional_mapping": "0.0", "relations": "0.108", "hierarchy": "0.4", "constraints": "0.604", "B_brut_version": "7a19dc037a", "B_brut_depense": "189067", "B_brut_secondes": "3032.7", "B_brut_T1": "0.453", "B_valide_version": "7a19dc037a", "B_valide_depense": "189067", "B_valide_secondes": "3032.7", "B_valide_T1": "0.453"}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "D", "methode": "team", "version": "ca1683c2e4", "fin": "vote", "T1": "0.527", "depense": "476527", "secondes": "2229.7", "appels": "528", "S": "0.765", "M": "0.308", "O": "0.509", "parse": "1.0", "grain_lenient": "0.875", "join_semantic_f1": "0.843", "attr_semantics": "0.857", "metrics": "0.25", "column_binding": "0.411", "concept_match": "0.514", "conditional_mapping": "0.0", "relations": "0.226", "hierarchy": "0.375", "constraints": "0.925", "B_brut_version": "7a19dc037a", "B_brut_depense": "189067", "B_brut_secondes": "3032.7", "B_brut_T1": "0.453", "B_valide_version": "7a19dc037a", "B_valide_depense": "189067", "B_valide_secondes": "3032.7", "B_valide_T1": "0.453"}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "E", "methode": "synthesis", "version": "df8181b1b7", "fin": "finished", "T1": "0.548", "depense": "255495", "secondes": "1421.7", "appels": "165", "S": "0.902", "M": "0.37", "O": "0.373", "parse": "1.0", "grain_lenient": "0.917", "join_semantic_f1": "0.865", "attr_semantics": "1.0", "metrics": "0.727", "column_binding": "0.485", "concept_match": "0.625", "conditional_mapping": "0.0", "relations": "0.12", "hierarchy": "0.333", "constraints": "0.667", "B_brut_version": "7a19dc037a", "B_brut_depense": "189067", "B_brut_secondes": "3032.7", "B_brut_T1": "0.453", "B_valide_version": "7a19dc037a", "B_valide_depense": "189067", "B_valide_secondes": "3032.7", "B_valide_T1": "0.453"}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "F", "methode": "pair", "version": "134a57effa", "fin": "vote", "T1": "0.37", "depense": "244899", "secondes": "1653.5", "appels": "255", "S": "0.842", "M": "0.192", "O": "0.076", "parse": "1.0", "grain_lenient": "0.917", "join_semantic_f1": "0.89", "attr_semantics": "0.857", "metrics": "0.546", "column_binding": "0.251", "concept_match": "0.324", "conditional_mapping": "0.0", "relations": "0.074", "hierarchy": "0.154", "constraints": "0.0", "B_brut_version": "7a19dc037a", "B_brut_depense": "189067", "B_brut_secondes": "3032.7", "B_brut_T1": "0.453", "B_valide_version": "7a19dc037a", "B_valide_depense": "189067", "B_valide_secondes": "3032.7", "B_valide_T1": "0.453"}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "G", "methode": "lead", "version": "0d9551ebe7", "fin": "finished", "T1": "0.553", "depense": "146591", "secondes": "1132.2", "appels": "129", "S": "0.788", "M": "0.402", "O": "0.468", "parse": "1.0", "grain_lenient": "0.875", "join_semantic_f1": "0.832", "attr_semantics": "1.0", "metrics": "0.231", "column_binding": "0.54", "concept_match": "0.667", "conditional_mapping": "0.0", "relations": "0.238", "hierarchy": "0.429", "constraints": "0.737", "B_brut_version": "d2636f1695", "B_brut_depense": "124720", "B_brut_secondes": "1840.3", "B_brut_T1": "0.457", "B_valide_version": "d2636f1695", "B_valide_depense": "124720", "B_valide_secondes": "1840.3", "B_valide_T1": "0.457"}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "H", "methode": "architect", "version": "1772a350f9", "fin": "finished", "T1": "0.408", "depense": "144701", "secondes": "1571.5", "appels": "132", "S": "0.752", "M": "0.211", "O": "0.26", "parse": "1.0", "grain_lenient": "0.958", "join_semantic_f1": "0.788", "attr_semantics": "0.571", "metrics": "0.445", "column_binding": "0.287", "concept_match": "0.345", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.78", "B_brut_version": "d2636f1695", "B_brut_depense": "124720", "B_brut_secondes": "1840.3", "B_brut_T1": "0.457", "B_valide_version": "d2636f1695", "B_valide_depense": "124720", "B_valide_secondes": "1840.3", "B_valide_T1": "0.457"}, {"bloc": "1", "jeu": "bi-bench", "lac": "280113507", "fichiers": "24", "mode": "I", "methode": "informed", "version": "d4040da28c", "fin": "finished", "T1": "0.446", "depense": "42675", "secondes": "662.1", "appels": "21", "S": "0.709", "M": "0.209", "O": "0.42", "parse": "1.0", "grain_lenient": "0.875", "join_semantic_f1": "0.797", "attr_semantics": "0.429", "metrics": "0.445", "column_binding": "0.268", "concept_match": "0.359", "conditional_mapping": "0.0", "relations": "0.118", "hierarchy": "0.25", "constraints": "0.892", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "310701654", "fichiers": "20", "mode": "A", "methode": "solo", "version": "01c62432da", "fin": "finished", "T1": "0.359", "depense": "63540", "secondes": "1004.7", "appels": "46", "S": "0.459", "M": "0.399", "O": "0.22", "parse": "0.3", "grain_lenient": "0.9", "join_semantic_f1": "0.095", "attr_semantics": "1.0", "metrics": "0.0", "column_binding": "0.183", "concept_match": "0.615", "conditional_mapping": "", "relations": "0.308", "hierarchy": "", "constraints": "0.132", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "310701654", "fichiers": "20", "mode": "B", "methode": "relay", "version": "5c2c915e2f", "fin": "saturated", "T1": "0.391", "depense": "257360", "secondes": "4102.0", "appels": "295", "S": "0.521", "M": "0.421", "O": "0.231", "parse": "0.3", "grain_lenient": "0.9", "join_semantic_f1": "0.119", "attr_semantics": "1.0", "metrics": "0.286", "column_binding": "0.228", "concept_match": "0.615", "conditional_mapping": "", "relations": "0.308", "hierarchy": "", "constraints": "0.154", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "310701654", "fichiers": "20", "mode": "C", "methode": "independent", "version": "1d2371f404", "fin": "selected", "T1": "0.367", "depense": "153381", "secondes": "589.3", "appels": "117", "S": "0.786", "M": "0.294", "O": "0.022", "parse": "1.0", "grain_lenient": "0.95", "join_semantic_f1": "0.646", "attr_semantics": "1.0", "metrics": "0.333", "column_binding": "0.16", "concept_match": "0.429", "conditional_mapping": "", "relations": "0.0", "hierarchy": "", "constraints": "0.044", "B_brut_version": "dd9c940820", "B_brut_depense": "126331", "B_brut_secondes": "2079.9", "B_brut_T1": "0.388", "B_valide_version": "dd9c940820", "B_valide_depense": "126331", "B_valide_secondes": "2079.9", "B_valide_T1": "0.388"}, {"bloc": "1", "jeu": "bi-bench", "lac": "310701654", "fichiers": "20", "mode": "D", "methode": "team", "version": "a38561ea02", "fin": "vote", "T1": "0.508", "depense": "362199", "secondes": "1510.5", "appels": "391", "S": "0.828", "M": "0.496", "O": "0.2", "parse": "1.0", "grain_lenient": "0.95", "join_semantic_f1": "0.44", "attr_semantics": "1.0", "metrics": "0.75", "column_binding": "0.224", "concept_match": "0.769", "conditional_mapping": "", "relations": "0.4", "hierarchy": "", "constraints": "0.0", "B_brut_version": "5c2c915e2f", "B_brut_depense": "221132", "B_brut_secondes": "3548.7", "B_brut_T1": "0.391", "B_valide_version": "5c2c915e2f", "B_valide_depense": "221132", "B_valide_secondes": "3548.7", "B_valide_T1": "0.391"}, {"bloc": "1", "jeu": "bi-bench", "lac": "310701654", "fichiers": "20", "mode": "E", "methode": "synthesis", "version": "80f26cc4bd", "fin": "finished", "T1": "0.383", "depense": "172712", "secondes": "837.0", "appels": "147", "S": "0.834", "M": "0.294", "O": "0.021", "parse": "1.0", "grain_lenient": "0.95", "join_semantic_f1": "0.646", "attr_semantics": "1.0", "metrics": "0.572", "column_binding": "0.16", "concept_match": "0.429", "conditional_mapping": "", "relations": "0.0", "hierarchy": "", "constraints": "0.043", "B_brut_version": "88c0c1ce9c", "B_brut_depense": "165713", "B_brut_secondes": "2666.7", "B_brut_T1": "0.388", "B_valide_version": "88c0c1ce9c", "B_valide_depense": "165713", "B_valide_secondes": "2666.7", "B_valide_T1": "0.388"}, {"bloc": "1", "jeu": "bi-bench", "lac": "310701654", "fichiers": "20", "mode": "G", "methode": "lead", "version": "e4bfc89fa4", "fin": "finished", "T1": "0.316", "depense": "103044", "secondes": "761.3", "appels": "109", "S": "0.745", "M": "0.186", "O": "0.017", "parse": "1.0", "grain_lenient": "0.95", "join_semantic_f1": "0.585", "attr_semantics": "1.0", "metrics": "0.191", "column_binding": "0.065", "concept_match": "0.308", "conditional_mapping": "", "relations": "0.0", "hierarchy": "", "constraints": "0.034", "B_brut_version": "88f959b38c", "B_brut_depense": "101766", "B_brut_secondes": "1674.8", "B_brut_T1": "0.388", "B_valide_version": "88f959b38c", "B_valide_depense": "101766", "B_valide_secondes": "1674.8", "B_valide_T1": "0.388"}, {"bloc": "1", "jeu": "bi-bench", "lac": "310701654", "fichiers": "20", "mode": "H", "methode": "architect", "version": "92dc99701d", "fin": "finished", "T1": "0.257", "depense": "144115", "secondes": "1527.2", "appels": "138", "S": "0.514", "M": "0.172", "O": "0.086", "parse": "1.0", "grain_lenient": "0.95", "join_semantic_f1": "0.452", "attr_semantics": "0.0", "metrics": "0.167", "column_binding": "0.059", "concept_match": "0.286", "conditional_mapping": "", "relations": "0.0", "hierarchy": "", "constraints": "0.171", "B_brut_version": "dd9c940820", "B_brut_depense": "126331", "B_brut_secondes": "2079.9", "B_brut_T1": "0.388", "B_valide_version": "dd9c940820", "B_valide_depense": "126331", "B_valide_secondes": "2079.9", "B_valide_T1": "0.388"}, {"bloc": "1", "jeu": "bi-bench", "lac": "310701654", "fichiers": "20", "mode": "I", "methode": "informed", "version": "7a78107d11", "fin": "finished", "T1": "0.291", "depense": "48138", "secondes": "673.1", "appels": "35", "S": "0.625", "M": "0.174", "O": "0.073", "parse": "1.0", "grain_lenient": "0.95", "join_semantic_f1": "0.603", "attr_semantics": "0.0", "metrics": "0.572", "column_binding": "0.062", "concept_match": "0.286", "conditional_mapping": "", "relations": "0.0", "hierarchy": "", "constraints": "0.146", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "A", "methode": "solo", "version": "6fb87a5cda", "fin": "finished", "T1": "0.647", "depense": "40323", "secondes": "511.9", "appels": "23", "S": "0.613", "M": "0.817", "O": "0.511", "parse": "0.783", "grain_lenient": "0.818", "join_semantic_f1": "0.549", "attr_semantics": "0.667", "metrics": "0.25", "column_binding": "0.768", "concept_match": "0.865", "conditional_mapping": "", "relations": "0.889", "hierarchy": "0.0", "constraints": "0.645", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "B", "methode": "relay", "version": "dab62cd692", "fin": "saturated", "T1": "0.775", "depense": "452627", "secondes": "7590.2", "appels": "487", "S": "0.69", "M": "0.817", "O": "0.818", "parse": "0.826", "grain_lenient": "0.818", "join_semantic_f1": "0.538", "attr_semantics": "0.667", "metrics": "0.6", "column_binding": "0.768", "concept_match": "0.865", "conditional_mapping": "", "relations": "0.842", "hierarchy": "0.889", "constraints": "0.722", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "C", "methode": "independent", "version": "f3e7d75e9b", "fin": "selected", "T1": "0.716", "depense": "171974", "secondes": "866.5", "appels": "122", "S": "0.735", "M": "0.783", "O": "0.631", "parse": "0.783", "grain_lenient": "0.818", "join_semantic_f1": "0.529", "attr_semantics": "1.0", "metrics": "0.545", "column_binding": "0.755", "concept_match": "0.811", "conditional_mapping": "", "relations": "0.857", "hierarchy": "0.727", "constraints": "0.308", "B_brut_version": "376e7e2ac0", "B_brut_depense": "160931", "B_brut_secondes": "2673.2", "B_brut_T1": "0.667", "B_valide_version": "376e7e2ac0", "B_valide_depense": "160931", "B_valide_secondes": "2673.2", "B_valide_T1": "0.667"}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "D", "methode": "team", "version": "07bc86a1ae", "fin": "vote", "T1": "0.743", "depense": "337339", "secondes": "1488.4", "appels": "340", "S": "0.773", "M": "0.911", "O": "0.546", "parse": "0.957", "grain_lenient": "1.0", "join_semantic_f1": "0.798", "attr_semantics": "0.667", "metrics": "0.444", "column_binding": "0.933", "concept_match": "0.889", "conditional_mapping": "", "relations": "0.971", "hierarchy": "0.667", "constraints": "0.0", "B_brut_version": "22aa9c9d96", "B_brut_depense": "325537", "B_brut_secondes": "5497.7", "B_brut_T1": "0.667", "B_valide_version": "22aa9c9d96", "B_valide_depense": "325537", "B_valide_secondes": "5497.7", "B_valide_T1": "0.667"}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "E", "methode": "synthesis", "version": "287c47ee6b", "fin": "finished", "T1": "0.716", "depense": "187679", "secondes": "1154.3", "appels": "147", "S": "0.735", "M": "0.783", "O": "0.631", "parse": "0.783", "grain_lenient": "0.818", "join_semantic_f1": "0.529", "attr_semantics": "1.0", "metrics": "0.545", "column_binding": "0.755", "concept_match": "0.811", "conditional_mapping": "", "relations": "0.857", "hierarchy": "0.727", "constraints": "0.308", "B_brut_version": "376e7e2ac0", "B_brut_depense": "160931", "B_brut_secondes": "2673.2", "B_brut_T1": "0.667", "B_valide_version": "376e7e2ac0", "B_valide_depense": "160931", "B_valide_secondes": "2673.2", "B_valide_T1": "0.667"}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "F", "methode": "pair", "version": "30bc9e5852", "fin": "vote", "T1": "0.748", "depense": "168086", "secondes": "1147.5", "appels": "170", "S": "0.734", "M": "0.935", "O": "0.574", "parse": "0.957", "grain_lenient": "1.0", "join_semantic_f1": "0.648", "attr_semantics": "0.667", "metrics": "0.4", "column_binding": "0.952", "concept_match": "0.919", "conditional_mapping": "", "relations": "0.971", "hierarchy": "0.75", "constraints": "0.0", "B_brut_version": "376e7e2ac0", "B_brut_depense": "160931", "B_brut_secondes": "2673.2", "B_brut_T1": "0.667", "B_valide_version": "376e7e2ac0", "B_valide_depense": "160931", "B_valide_secondes": "2673.2", "B_valide_T1": "0.667"}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "G", "methode": "lead", "version": "d347d2a1e3", "fin": "finished", "T1": "0.691", "depense": "118126", "secondes": "800.3", "appels": "137", "S": "0.746", "M": "0.857", "O": "0.468", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.7", "attr_semantics": "0.667", "metrics": "0.363", "column_binding": "0.82", "concept_match": "0.895", "conditional_mapping": "", "relations": "0.889", "hierarchy": "0.0", "constraints": "0.516", "B_brut_version": "502e7d96aa", "B_brut_depense": "107216", "B_brut_secondes": "1701.4", "B_brut_T1": "0.667", "B_valide_version": "502e7d96aa", "B_valide_depense": "107216", "B_valide_secondes": "1701.4", "B_valide_T1": "0.667"}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "H", "methode": "architect", "version": "818c3607eb", "fin": "finished", "T1": "0.63", "depense": "129230", "secondes": "1329.3", "appels": "138", "S": "0.484", "M": "0.941", "O": "0.464", "parse": "0.696", "grain_lenient": "0.955", "join_semantic_f1": "0.625", "attr_semantics": "0.0", "metrics": "0.143", "column_binding": "0.938", "concept_match": "0.944", "conditional_mapping": "", "relations": "0.971", "hierarchy": "0.182", "constraints": "0.24", "B_brut_version": "502e7d96aa", "B_brut_depense": "107216", "B_brut_secondes": "1701.4", "B_brut_T1": "0.667", "B_valide_version": "502e7d96aa", "B_valide_depense": "107216", "B_valide_secondes": "1701.4", "B_valide_T1": "0.667"}, {"bloc": "1", "jeu": "bi-bench", "lac": "554151827", "fichiers": "23", "mode": "I", "methode": "informed", "version": "1665a0c60f", "fin": "finished", "T1": "0.73", "depense": "37076", "secondes": "486.4", "appels": "24", "S": "0.609", "M": "0.974", "O": "0.607", "parse": "0.652", "grain_lenient": "1.0", "join_semantic_f1": "0.728", "attr_semantics": "0.667", "metrics": "0.0", "column_binding": "0.976", "concept_match": "0.973", "conditional_mapping": "", "relations": "1.0", "hierarchy": "0.571", "constraints": "0.25", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "A", "methode": "solo", "version": "1401c70e47", "fin": "finished", "T1": "0.56", "depense": "38887", "secondes": "654.0", "appels": "27", "S": "0.737", "M": "0.551", "O": "0.39", "parse": "", "grain_lenient": "0.952", "join_semantic_f1": "0.987", "attr_semantics": "0.273", "metrics": "", "column_binding": "0.753", "concept_match": "0.9", "conditional_mapping": "0.0", "relations": "0.727", "hierarchy": "0.444", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "B", "methode": "relay", "version": "60fdb61593", "fin": "saturated", "T1": "0.608", "depense": "291870", "secondes": "4949.0", "appels": "316", "S": "0.768", "M": "0.551", "O": "0.506", "parse": "", "grain_lenient": "0.952", "join_semantic_f1": "0.987", "attr_semantics": "0.364", "metrics": "", "column_binding": "0.753", "concept_match": "0.9", "conditional_mapping": "0.0", "relations": "0.727", "hierarchy": "0.444", "constraints": "0.348", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "C", "methode": "independent", "version": "961fc2e61b", "fin": "selected", "T1": "0.723", "depense": "189971", "secondes": "928.8", "appels": "118", "S": "0.751", "M": "0.884", "O": "0.533", "parse": "", "grain_lenient": "0.952", "join_semantic_f1": "0.937", "attr_semantics": "0.364", "metrics": "", "column_binding": "0.753", "concept_match": "0.9", "conditional_mapping": "1.0", "relations": "0.769", "hierarchy": "0.5", "constraints": "0.33", "B_brut_version": "a71546c961", "B_brut_depense": "169306", "B_brut_secondes": "2910.3", "B_brut_T1": "0.608", "B_valide_version": "a71546c961", "B_valide_depense": "169306", "B_valide_secondes": "2910.3", "B_valide_T1": "0.608"}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "D", "methode": "team", "version": "59aff99f40", "fin": "vote", "T1": "0.652", "depense": "273628", "secondes": "1502.0", "appels": "352", "S": "0.775", "M": "0.63", "O": "0.551", "parse": "", "grain_lenient": "1.0", "join_semantic_f1": "0.962", "attr_semantics": "0.364", "metrics": "", "column_binding": "0.918", "concept_match": "0.973", "conditional_mapping": "0.0", "relations": "0.837", "hierarchy": "0.4", "constraints": "0.417", "B_brut_version": "60fdb61593", "B_brut_depense": "237060", "B_brut_secondes": "4087.7", "B_brut_T1": "0.608", "B_valide_version": "60fdb61593", "B_valide_depense": "237060", "B_valide_secondes": "4087.7", "B_valide_T1": "0.608"}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "E", "methode": "synthesis", "version": "f22c9c7565", "fin": "finished", "T1": "0.723", "depense": "211617", "secondes": "1321.9", "appels": "148", "S": "0.751", "M": "0.884", "O": "0.533", "parse": "", "grain_lenient": "0.952", "join_semantic_f1": "0.937", "attr_semantics": "0.364", "metrics": "", "column_binding": "0.753", "concept_match": "0.9", "conditional_mapping": "1.0", "relations": "0.769", "hierarchy": "0.5", "constraints": "0.33", "B_brut_version": "a71546c961", "B_brut_depense": "169306", "B_brut_secondes": "2910.3", "B_brut_T1": "0.608", "B_valide_version": "a71546c961", "B_valide_depense": "169306", "B_valide_secondes": "2910.3", "B_valide_T1": "0.608"}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "F", "methode": "pair", "version": "a6e8d98606", "fin": "vote", "T1": "0.57", "depense": "178646", "secondes": "1746.8", "appels": "177", "S": "0.775", "M": "0.547", "O": "0.389", "parse": "", "grain_lenient": "1.0", "join_semantic_f1": "0.962", "attr_semantics": "0.364", "metrics": "", "column_binding": "0.741", "concept_match": "0.9", "conditional_mapping": "0.0", "relations": "0.727", "hierarchy": "0.25", "constraints": "0.19", "B_brut_version": "a71546c961", "B_brut_depense": "169306", "B_brut_secondes": "2910.3", "B_brut_T1": "0.608", "B_valide_version": "a71546c961", "B_valide_depense": "169306", "B_valide_secondes": "2910.3", "B_valide_T1": "0.608"}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "G", "methode": "lead", "version": "d3ac8bdc47", "fin": "finished", "T1": "0.587", "depense": "103183", "secondes": "854.1", "appels": "101", "S": "0.753", "M": "0.551", "O": "0.456", "parse": "", "grain_lenient": "1.0", "join_semantic_f1": "0.987", "attr_semantics": "0.273", "metrics": "", "column_binding": "0.753", "concept_match": "0.9", "conditional_mapping": "0.0", "relations": "0.769", "hierarchy": "0.25", "constraints": "0.348", "B_brut_version": "a77d9709f4", "B_brut_depense": "89739", "B_brut_secondes": "1514.6", "B_brut_T1": "0.608", "B_valide_version": "a77d9709f4", "B_valide_depense": "89739", "B_valide_secondes": "1514.6", "B_valide_T1": "0.608"}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "H", "methode": "architect", "version": "dd50c84139", "fin": "finished", "T1": "0.539", "depense": "123139", "secondes": "1631.4", "appels": "139", "S": "0.784", "M": "0.535", "O": "0.297", "parse": "", "grain_lenient": "1.0", "join_semantic_f1": "0.987", "attr_semantics": "0.364", "metrics": "", "column_binding": "0.706", "concept_match": "0.9", "conditional_mapping": "0.0", "relations": "0.769", "hierarchy": "0.0", "constraints": "0.123", "B_brut_version": "fb089c73ea", "B_brut_depense": "103887", "B_brut_secondes": "1808.9", "B_brut_T1": "0.608", "B_valide_version": "fb089c73ea", "B_valide_depense": "103887", "B_valide_secondes": "1808.9", "B_valide_T1": "0.608"}, {"bloc": "1", "jeu": "fdabench", "lac": "soccer_2016", "fichiers": "21", "mode": "I", "methode": "informed", "version": "6b69b0594a", "fin": "finished", "T1": "0.55", "depense": "37768", "secondes": "496.5", "appels": "19", "S": "0.739", "M": "0.552", "O": "0.36", "parse": "", "grain_lenient": "0.905", "join_semantic_f1": "0.947", "attr_semantics": "0.364", "metrics": "", "column_binding": "0.757", "concept_match": "0.9", "conditional_mapping": "0.0", "relations": "0.755", "hierarchy": "0.25", "constraints": "0.076", "B_brut_version": "90fb3dd8d8", "B_brut_depense": "36920", "B_brut_secondes": "584.0", "B_brut_T1": "0.56", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "159612708", "fichiers": "28", "mode": "A", "methode": "solo", "version": "520f7f839d", "fin": "finished", "T1": "0.344", "depense": "114644", "secondes": "1459.5", "appels": "61", "S": "0.635", "M": "0.3", "O": "0.096", "parse": "0.931", "grain_lenient": "0.852", "join_semantic_f1": "0.648", "attr_semantics": "0.118", "metrics": "0.625", "column_binding": "0.188", "concept_match": "0.529", "conditional_mapping": "0.182", "relations": "0.128", "hierarchy": "0.0", "constraints": "0.161", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "159612708", "fichiers": "28", "mode": "B", "methode": "relay", "version": "c685817d66", "fin": "budget", "T1": "0.367", "depense": "600553", "secondes": "8375.7", "appels": "582", "S": "0.595", "M": "0.301", "O": "0.206", "parse": "0.931", "grain_lenient": "0.889", "join_semantic_f1": "0.603", "attr_semantics": "0.118", "metrics": "0.434", "column_binding": "0.193", "concept_match": "0.529", "conditional_mapping": "0.182", "relations": "0.128", "hierarchy": "0.0", "constraints": "0.49", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "159612708", "fichiers": "28", "mode": "G", "methode": "lead", "version": "251fc4d371", "fin": "finished", "T1": "0.274", "depense": "241771", "secondes": "1348.9", "appels": "166", "S": "0.649", "M": "0.109", "O": "0.063", "parse": "0.897", "grain_lenient": "0.852", "join_semantic_f1": "0.61", "attr_semantics": "0.412", "metrics": "0.476", "column_binding": "0.132", "concept_match": "0.194", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.189", "B_brut_version": "7db17c9211", "B_brut_depense": "230698", "B_brut_secondes": "3139.4", "B_brut_T1": "0.33", "B_valide_version": "7db17c9211", "B_valide_depense": "230698", "B_valide_secondes": "3139.4", "B_valide_T1": "0.33"}, {"bloc": "2", "jeu": "bi-bench", "lac": "159612708", "fichiers": "28", "mode": "H", "methode": "architect", "version": "d22edd6753", "fin": "finished", "T1": "0.321", "depense": "219903", "secondes": "1838.9", "appels": "189", "S": "0.606", "M": "0.176", "O": "0.181", "parse": "0.931", "grain_lenient": "0.963", "join_semantic_f1": "0.345", "attr_semantics": "0.235", "metrics": "0.556", "column_binding": "0.174", "concept_match": "0.353", "conditional_mapping": "0.0", "relations": "0.043", "hierarchy": "0.4", "constraints": "0.099", "B_brut_version": "f133d458be", "B_brut_depense": "180495", "B_brut_secondes": "2425.6", "B_brut_T1": "0.328", "B_valide_version": "f133d458be", "B_valide_depense": "180495", "B_valide_secondes": "2425.6", "B_valide_T1": "0.328"}, {"bloc": "2", "jeu": "bi-bench", "lac": "159612708", "fichiers": "28", "mode": "I", "methode": "informed", "version": "3cc1a6b772", "fin": "finished", "T1": "0.294", "depense": "89950", "secondes": "1243.9", "appels": "52", "S": "0.494", "M": "0.25", "O": "0.139", "parse": "0.897", "grain_lenient": "0.926", "join_semantic_f1": "0.529", "attr_semantics": "0.118", "metrics": "0.0", "column_binding": "0.139", "concept_match": "0.429", "conditional_mapping": "0.182", "relations": "0.078", "hierarchy": "0.0", "constraints": "0.34", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "170685166", "fichiers": "26", "mode": "A", "methode": "solo", "version": "c9c99f0086", "fin": "finished", "T1": "0.441", "depense": "44673", "secondes": "541.9", "appels": "32", "S": "0.6", "M": "0.466", "O": "0.256", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "1.0", "attr_semantics": "0.0", "metrics": "0.0", "column_binding": "0.731", "concept_match": "0.667", "conditional_mapping": "0.0", "relations": "0.5", "hierarchy": "0.267", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "170685166", "fichiers": "26", "mode": "B", "methode": "relay", "version": "66642751e1", "fin": "saturated", "T1": "0.548", "depense": "201536", "secondes": "2833.9", "appels": "226", "S": "0.64", "M": "0.599", "O": "0.404", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "1.0", "attr_semantics": "0.2", "metrics": "0.0", "column_binding": "0.747", "concept_match": "0.718", "conditional_mapping": "0.333", "relations": "0.5", "hierarchy": "0.267", "constraints": "0.444", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "170685166", "fichiers": "26", "mode": "G", "methode": "lead", "version": "93ba972b6c", "fin": "finished", "T1": "0.402", "depense": "163693", "secondes": "887.9", "appels": "131", "S": "0.898", "M": "0.253", "O": "0.056", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.8", "attr_semantics": "0.8", "metrics": "0.889", "column_binding": "0.348", "concept_match": "0.412", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.167", "B_brut_version": "cd06a17961", "B_brut_depense": "148929", "B_brut_secondes": "2081.2", "B_brut_T1": "0.534", "B_valide_version": "cd06a17961", "B_valide_depense": "148929", "B_valide_secondes": "2081.2", "B_valide_T1": "0.534"}, {"bloc": "2", "jeu": "bi-bench", "lac": "170685166", "fichiers": "26", "mode": "H", "methode": "architect", "version": "f41dd0f61b", "fin": "finished", "T1": "0.342", "depense": "163339", "secondes": "1433.5", "appels": "142", "S": "0.613", "M": "0.303", "O": "0.111", "parse": "1.0", "grain_lenient": "1.0", "join_semantic_f1": "0.667", "attr_semantics": "0.4", "metrics": "0.0", "column_binding": "0.299", "concept_match": "0.323", "conditional_mapping": "0.286", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.333", "B_brut_version": "cd06a17961", "B_brut_depense": "148929", "B_brut_secondes": "2081.2", "B_brut_T1": "0.534", "B_valide_version": "cd06a17961", "B_valide_depense": "148929", "B_valide_secondes": "2081.2", "B_valide_T1": "0.534"}, {"bloc": "2", "jeu": "bi-bench", "lac": "170685166", "fichiers": "26", "mode": "I", "methode": "informed", "version": "ee01abebb8", "fin": "finished", "T1": "0.213", "depense": "52355", "secondes": "675.5", "appels": "24", "S": "0.285", "M": "0.222", "O": "0.133", "parse": "0.423", "grain_lenient": "0.115", "join_semantic_f1": "0.286", "attr_semantics": "0.6", "metrics": "0.0", "column_binding": "0.291", "concept_match": "0.375", "conditional_mapping": "0.0", "relations": "0.4", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "c9c99f0086", "B_brut_depense": "43787", "B_brut_secondes": "515.6", "B_brut_T1": "0.441", "B_valide_version": "c9c99f0086", "B_valide_depense": "43787", "B_valide_secondes": "515.6", "B_valide_T1": "0.441"}, {"bloc": "2", "jeu": "bi-bench", "lac": "229334275", "fichiers": "52", "mode": "A", "methode": "solo", "version": "133e7d5479", "fin": "finished", "T1": "0.353", "depense": "67052", "secondes": "897.6", "appels": "36", "S": "0.557", "M": "0.502", "O": "0.0", "parse": "0.906", "grain_lenient": "0.878", "join_semantic_f1": "0.565", "attr_semantics": "0.438", "metrics": "0.0", "column_binding": "0.769", "concept_match": "0.737", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "229334275", "fichiers": "52", "mode": "B", "methode": "relay", "version": "65c1299530", "fin": "budget", "T1": "0.393", "depense": "600171", "secondes": "8232.9", "appels": "531", "S": "0.615", "M": "0.539", "O": "0.025", "parse": "0.906", "grain_lenient": "0.878", "join_semantic_f1": "0.543", "attr_semantics": "0.438", "metrics": "0.308", "column_binding": "0.837", "concept_match": "0.78", "conditional_mapping": "0.0", "relations": "0.074", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "229334275", "fichiers": "52", "mode": "G", "methode": "lead", "version": "51df47c86b", "fin": "finished", "T1": "0.539", "depense": "227562", "secondes": "1431.5", "appels": "158", "S": "0.655", "M": "0.478", "O": "0.483", "parse": "0.849", "grain_lenient": "0.854", "join_semantic_f1": "0.522", "attr_semantics": "0.688", "metrics": "0.364", "column_binding": "0.698", "concept_match": "0.735", "conditional_mapping": "0.0", "relations": "0.333", "hierarchy": "0.615", "constraints": "0.5", "B_brut_version": "b544aa4ceb", "B_brut_depense": "214682", "B_brut_secondes": "2914.0", "B_brut_T1": "0.381", "B_valide_version": "b544aa4ceb", "B_valide_depense": "214682", "B_valide_secondes": "2914.0", "B_valide_T1": "0.381"}, {"bloc": "2", "jeu": "bi-bench", "lac": "229334275", "fichiers": "52", "mode": "H", "methode": "architect", "version": "836b35be78", "fin": "finished", "T1": "0.404", "depense": "214219", "secondes": "1844.1", "appels": "201", "S": "0.575", "M": "0.508", "O": "0.13", "parse": "0.887", "grain_lenient": "0.854", "join_semantic_f1": "0.543", "attr_semantics": "0.375", "metrics": "0.214", "column_binding": "0.778", "concept_match": "0.747", "conditional_mapping": "0.0", "relations": "0.15", "hierarchy": "0.167", "constraints": "0.073", "B_brut_version": "679eef256b", "B_brut_depense": "174578", "B_brut_secondes": "2435.1", "B_brut_T1": "0.371", "B_valide_version": "679eef256b", "B_valide_depense": "174578", "B_valide_secondes": "2435.1", "B_valide_T1": "0.371"}, {"bloc": "2", "jeu": "bi-bench", "lac": "229334275", "fichiers": "52", "mode": "I", "methode": "informed", "version": "a86ceb61ca", "fin": "finished", "T1": "0.401", "depense": "100933", "secondes": "1344.4", "appels": "43", "S": "0.644", "M": "0.518", "O": "0.042", "parse": "0.887", "grain_lenient": "0.878", "join_semantic_f1": "0.557", "attr_semantics": "0.5", "metrics": "0.4", "column_binding": "0.82", "concept_match": "0.733", "conditional_mapping": "0.0", "relations": "0.125", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "133e7d5479", "B_brut_depense": "65926", "B_brut_secondes": "877.9", "B_brut_T1": "0.353", "B_valide_version": "133e7d5479", "B_valide_depense": "65926", "B_valide_secondes": "877.9", "B_valide_T1": "0.353"}, {"bloc": "2", "jeu": "bi-bench", "lac": "277309008", "fichiers": "43", "mode": "A", "methode": "solo", "version": "50e3953c9d", "fin": "finished", "T1": "0.365", "depense": "34728", "secondes": "614.0", "appels": "25", "S": "0.477", "M": "0.286", "O": "0.333", "parse": "0.095", "grain_lenient": "0.886", "join_semantic_f1": "0.925", "attr_semantics": "", "metrics": "0.0", "column_binding": "0.322", "concept_match": "0.25", "conditional_mapping": "", "relations": "0.0", "hierarchy": "1.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "277309008", "fichiers": "43", "mode": "B", "methode": "relay", "version": "52f4c5f62c", "fin": "saturated", "T1": "0.159", "depense": "380279", "secondes": "6531.1", "appels": "405", "S": "0.477", "M": "0.0", "O": "0.0", "parse": "0.095", "grain_lenient": "0.886", "join_semantic_f1": "0.925", "attr_semantics": "", "metrics": "0.0", "column_binding": "0.0", "concept_match": "0.0", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "277309008", "fichiers": "43", "mode": "G", "methode": "lead", "version": "fe77ea192a", "fin": "finished", "T1": "0.218", "depense": "172493", "secondes": "1242.0", "appels": "138", "S": "0.52", "M": "0.133", "O": "0.0", "parse": "0.976", "grain_lenient": "0.136", "join_semantic_f1": "0.969", "attr_semantics": "", "metrics": "0.0", "column_binding": "0.015", "concept_match": "0.25", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "6e11b1a849", "B_brut_depense": "170127", "B_brut_secondes": "3016.3", "B_brut_T1": "0.35", "B_valide_version": "6e11b1a849", "B_valide_depense": "170127", "B_valide_secondes": "3016.3", "B_valide_T1": "0.35"}, {"bloc": "2", "jeu": "bi-bench", "lac": "277309008", "fichiers": "43", "mode": "H", "methode": "architect", "version": "08086d9691", "fin": "finished", "T1": "0.7", "depense": "122047", "secondes": "1491.0", "appels": "131", "S": "0.728", "M": "0.788", "O": "0.585", "parse": "0.976", "grain_lenient": "0.977", "join_semantic_f1": "0.959", "attr_semantics": "", "metrics": "0.0", "column_binding": "0.687", "concept_match": "0.889", "conditional_mapping": "", "relations": "0.286", "hierarchy": "1.0", "constraints": "0.468", "B_brut_version": "66316c9c36", "B_brut_depense": "100326", "B_brut_secondes": "1835.0", "B_brut_T1": "0.35", "B_valide_version": "66316c9c36", "B_valide_depense": "100326", "B_valide_secondes": "1835.0", "B_valide_T1": "0.35"}, {"bloc": "2", "jeu": "bi-bench", "lac": "277309008", "fichiers": "43", "mode": "I", "methode": "informed", "version": "f04ee4821a", "fin": "finished", "T1": "0.604", "depense": "44511", "secondes": "660.6", "appels": "27", "S": "0.73", "M": "0.638", "O": "0.444", "parse": "0.976", "grain_lenient": "0.977", "join_semantic_f1": "0.969", "attr_semantics": "", "metrics": "0.0", "column_binding": "0.609", "concept_match": "0.667", "conditional_mapping": "", "relations": "0.333", "hierarchy": "1.0", "constraints": "0.0", "B_brut_version": "50e3953c9d", "B_brut_depense": "33739", "B_brut_secondes": "585.2", "B_brut_T1": "0.365", "B_valide_version": "50e3953c9d", "B_valide_depense": "33739", "B_valide_secondes": "585.2", "B_valide_T1": "0.365"}, {"bloc": "2", "jeu": "bi-bench", "lac": "296511271", "fichiers": "38", "mode": "A", "methode": "solo", "version": "901b0df645", "fin": "finished", "T1": "0.439", "depense": "64933", "secondes": "765.5", "appels": "24", "S": "0.681", "M": "0.473", "O": "0.164", "parse": "0.923", "grain_lenient": "0.974", "join_semantic_f1": "0.711", "attr_semantics": "0.25", "metrics": "0.545", "column_binding": "0.728", "concept_match": "0.691", "conditional_mapping": "0.0", "relations": "0.062", "hierarchy": "0.0", "constraints": "0.429", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "296511271", "fichiers": "38", "mode": "B", "methode": "relay", "version": "a889fa4156", "fin": "saturated", "T1": "0.442", "depense": "385556", "secondes": "4969.5", "appels": "395", "S": "0.731", "M": "0.438", "O": "0.157", "parse": "0.923", "grain_lenient": "0.974", "join_semantic_f1": "0.341", "attr_semantics": "0.75", "metrics": "0.667", "column_binding": "0.656", "concept_match": "0.659", "conditional_mapping": "0.0", "relations": "0.041", "hierarchy": "0.0", "constraints": "0.429", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "296511271", "fichiers": "38", "mode": "G", "methode": "lead", "version": "7128293e1b", "fin": "finished", "T1": "0.472", "depense": "149342", "secondes": "984.6", "appels": "118", "S": "0.679", "M": "0.463", "O": "0.273", "parse": "0.923", "grain_lenient": "0.897", "join_semantic_f1": "0.426", "attr_semantics": "0.75", "metrics": "0.4", "column_binding": "0.714", "concept_match": "0.676", "conditional_mapping": "0.0", "relations": "0.062", "hierarchy": "0.667", "constraints": "0.091", "B_brut_version": "761f03927c", "B_brut_depense": "120946", "B_brut_secondes": "1458.2", "B_brut_T1": "0.425", "B_valide_version": "761f03927c", "B_valide_depense": "120946", "B_valide_secondes": "1458.2", "B_valide_T1": "0.425"}, {"bloc": "2", "jeu": "bi-bench", "lac": "296511271", "fichiers": "38", "mode": "H", "methode": "architect", "version": "fdc85dcdb6", "fin": "finished", "T1": "0.504", "depense": "192094", "secondes": "1361.1", "appels": "192", "S": "0.656", "M": "0.495", "O": "0.361", "parse": "0.923", "grain_lenient": "0.872", "join_semantic_f1": "0.484", "attr_semantics": "0.75", "metrics": "0.25", "column_binding": "0.712", "concept_match": "0.773", "conditional_mapping": "0.0", "relations": "0.326", "hierarchy": "0.471", "constraints": "0.286", "B_brut_version": "8e998c8dfd", "B_brut_depense": "161427", "B_brut_secondes": "1920.6", "B_brut_T1": "0.422", "B_valide_version": "8e998c8dfd", "B_valide_depense": "161427", "B_valide_secondes": "1920.6", "B_valide_T1": "0.422"}, {"bloc": "2", "jeu": "bi-bench", "lac": "296511271", "fichiers": "38", "mode": "I", "methode": "informed", "version": "21a4f9447c", "fin": "finished", "T1": "0.471", "depense": "86791", "secondes": "1071.3", "appels": "55", "S": "0.703", "M": "0.552", "O": "0.157", "parse": "0.949", "grain_lenient": "0.897", "join_semantic_f1": "0.519", "attr_semantics": "0.75", "metrics": "0.4", "column_binding": "0.845", "concept_match": "0.81", "conditional_mapping": "0.0", "relations": "0.471", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "901b0df645", "B_brut_depense": "64563", "B_brut_secondes": "755.3", "B_brut_T1": "0.439", "B_valide_version": "901b0df645", "B_valide_depense": "64563", "B_valide_secondes": "755.3", "B_valide_T1": "0.439"}, {"bloc": "2", "jeu": "bi-bench", "lac": "365351831", "fichiers": "30", "mode": "A", "methode": "solo", "version": "02d72dfa49", "fin": "finished", "T1": "0.006", "depense": "92742", "secondes": "1244.2", "appels": "52", "S": "0.017", "M": "0.0", "O": "0.0", "parse": "0.067", "grain_lenient": "0.0", "join_semantic_f1": "0.0", "attr_semantics": "", "metrics": "0.0", "column_binding": "0.0", "concept_match": "0.0", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "365351831", "fichiers": "30", "mode": "B", "methode": "relay", "version": "3d3f79c477", "fin": "budget", "T1": "0.006", "depense": "600791", "secondes": "9154.7", "appels": "533", "S": "0.017", "M": "0.0", "O": "0.0", "parse": "0.067", "grain_lenient": "0.0", "join_semantic_f1": "0.0", "attr_semantics": "", "metrics": "0.0", "column_binding": "0.0", "concept_match": "0.0", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "bi-bench", "lac": "365351831", "fichiers": "30", "mode": "G", "methode": "lead", "version": "17a6c2d881", "fin": "finished", "T1": "0.246", "depense": "282815", "secondes": "1862.7", "appels": "165", "S": "0.471", "M": "0.267", "O": "0.0", "parse": "0.5", "grain_lenient": "0.815", "join_semantic_f1": "0.039", "attr_semantics": "1.0", "metrics": "0.0", "column_binding": "0.158", "concept_match": "0.375", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "9c5b19e1dc", "B_brut_depense": "246732", "B_brut_secondes": "3664.1", "B_brut_T1": "0.006", "B_valide_version": "9c5b19e1dc", "B_valide_depense": "246732", "B_valide_secondes": "3664.1", "B_valide_T1": "0.006"}, {"bloc": "2", "jeu": "bi-bench", "lac": "365351831", "fichiers": "30", "mode": "H", "methode": "architect", "version": "bec308cec3", "fin": "finished", "T1": "0.13", "depense": "351037", "secondes": "3118.9", "appels": "305", "S": "0.391", "M": "0.0", "O": "0.0", "parse": "0.333", "grain_lenient": "0.593", "join_semantic_f1": "0.028", "attr_semantics": "1.0", "metrics": "0.0", "column_binding": "0.0", "concept_match": "0.0", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "db9782588f", "B_brut_depense": "320885", "B_brut_secondes": "5063.0", "B_brut_T1": "0.006", "B_valide_version": "db9782588f", "B_valide_depense": "320885", "B_valide_secondes": "5063.0", "B_valide_T1": "0.006"}, {"bloc": "2", "jeu": "bi-bench", "lac": "365351831", "fichiers": "30", "mode": "I", "methode": "informed", "version": "6694726a7a", "fin": "finished", "T1": "0.097", "depense": "63539", "secondes": "866.5", "appels": "29", "S": "0.292", "M": "0.0", "O": "0.0", "parse": "0.8", "grain_lenient": "0.37", "join_semantic_f1": "0.0", "attr_semantics": "", "metrics": "0.0", "column_binding": "0.0", "concept_match": "0.0", "conditional_mapping": "", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "biomedical", "fichiers": "8", "mode": "A", "methode": "solo", "version": "f092fbf81c", "fin": "finished", "T1": "0.221", "depense": "106900", "secondes": "4150.7", "appels": "78", "S": "0.33", "M": "0.238", "O": "0.095", "parse": "0.167", "grain_lenient": "0.64", "join_semantic_f1": "0.425", "attr_semantics": "0.416", "metrics": "0.0", "column_binding": "0.315", "concept_match": "0.4", "conditional_mapping": "0.0", "relations": "0.078", "hierarchy": "0.0", "constraints": "0.207", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "biomedical", "fichiers": "8", "mode": "B", "methode": "relay", "version": "c4fc0d6484", "fin": "budget", "T1": "0.233", "depense": "600017", "secondes": "13133.4", "appels": "666", "S": "0.362", "M": "0.252", "O": "0.084", "parse": "0.167", "grain_lenient": "0.64", "join_semantic_f1": "0.386", "attr_semantics": "0.416", "metrics": "0.2", "column_binding": "0.357", "concept_match": "0.4", "conditional_mapping": "0.0", "relations": "0.038", "hierarchy": "0.0", "constraints": "0.213", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "biomedical", "fichiers": "8", "mode": "G", "methode": "lead", "version": "508238ae70", "fin": "finished", "T1": "0.173", "depense": "267196", "secondes": "3882.3", "appels": "206", "S": "0.297", "M": "0.169", "O": "0.053", "parse": "0.2", "grain_lenient": "0.6", "join_semantic_f1": "0.318", "attr_semantics": "0.25", "metrics": "0.117", "column_binding": "0.188", "concept_match": "0.32", "conditional_mapping": "0.0", "relations": "0.031", "hierarchy": "0.0", "constraints": "0.129", "B_brut_version": "14c6f9a5fb", "B_brut_depense": "232643", "B_brut_secondes": "6693.2", "B_brut_T1": "0.223", "B_valide_version": "14c6f9a5fb", "B_valide_depense": "232643", "B_valide_secondes": "6693.2", "B_valide_T1": "0.223"}, {"bloc": "2", "jeu": "kramabench", "lac": "biomedical", "fichiers": "8", "mode": "H", "methode": "architect", "version": "a8848b901b", "fin": "finished", "T1": "0.166", "depense": "238236", "secondes": "5289.8", "appels": "208", "S": "0.275", "M": "0.172", "O": "0.052", "parse": "0.067", "grain_lenient": "0.56", "join_semantic_f1": "0.179", "attr_semantics": "0.428", "metrics": "0.143", "column_binding": "0.242", "concept_match": "0.273", "conditional_mapping": "0.0", "relations": "0.035", "hierarchy": "0.0", "constraints": "0.122", "B_brut_version": "14c6f9a5fb", "B_brut_depense": "232643", "B_brut_secondes": "6693.2", "B_brut_T1": "0.223", "B_valide_version": "14c6f9a5fb", "B_valide_depense": "232643", "B_valide_secondes": "6693.2", "B_valide_T1": "0.223"}, {"bloc": "2", "jeu": "kramabench", "lac": "biomedical", "fichiers": "8", "mode": "I", "methode": "informed", "version": "d13fc8d418", "fin": "finished", "T1": "0.173", "depense": "86224", "secondes": "1817.3", "appels": "43", "S": "0.333", "M": "0.174", "O": "0.012", "parse": "0.2", "grain_lenient": "0.64", "join_semantic_f1": "0.406", "attr_semantics": "0.416", "metrics": "0.0", "column_binding": "0.225", "concept_match": "0.298", "conditional_mapping": "0.0", "relations": "0.035", "hierarchy": "0.0", "constraints": "0.0", "B_brut_version": "e9bedc106d", "B_brut_depense": "85855", "B_brut_secondes": "2483.8", "B_brut_T1": "0.201", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "environment", "fichiers": "37", "mode": "A", "methode": "solo", "version": "f98422146a", "fin": "finished", "T1": "0.182", "depense": "55765", "secondes": "721.5", "appels": "41", "S": "0.178", "M": "0.135", "O": "0.233", "parse": "0.188", "grain_lenient": "0.017", "join_semantic_f1": "0.018", "attr_semantics": "0.667", "metrics": "0.0", "column_binding": "0.306", "concept_match": "0.1", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.286", "constraints": "0.412", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "environment", "fichiers": "37", "mode": "B", "methode": "relay", "version": "93df376f1b", "fin": "saturated", "T1": "0.207", "depense": "591438", "secondes": "9590.5", "appels": "657", "S": "0.178", "M": "0.204", "O": "0.237", "parse": "0.188", "grain_lenient": "0.017", "join_semantic_f1": "0.018", "attr_semantics": "0.667", "metrics": "0.0", "column_binding": "0.413", "concept_match": "0.2", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.286", "constraints": "0.426", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "environment", "fichiers": "37", "mode": "G", "methode": "lead", "version": "4d5c03f9e4", "fin": "finished", "T1": "0.13", "depense": "155448", "secondes": "1210.2", "appels": "157", "S": "0.31", "M": "0.079", "O": "0.002", "parse": "0.188", "grain_lenient": "0.731", "join_semantic_f1": "0.215", "attr_semantics": "0.414", "metrics": "0.0", "column_binding": "0.125", "concept_match": "0.111", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.007", "B_brut_version": "56fce3e670", "B_brut_depense": "153913", "B_brut_secondes": "2379.2", "B_brut_T1": "0.182", "B_valide_version": "56fce3e670", "B_valide_depense": "153913", "B_valide_secondes": "2379.2", "B_valide_T1": "0.182"}, {"bloc": "2", "jeu": "kramabench", "lac": "environment", "fichiers": "37", "mode": "H", "methode": "architect", "version": "a2c3c6519a", "fin": "finished", "T1": "0.207", "depense": "217665", "secondes": "2145.1", "appels": "221", "S": "0.103", "M": "0.311", "O": "0.206", "parse": "0.125", "grain_lenient": "0.103", "join_semantic_f1": "0.016", "attr_semantics": "0.272", "metrics": "0.0", "column_binding": "0.553", "concept_match": "0.381", "conditional_mapping": "0.0", "relations": "0.231", "hierarchy": "0.333", "constraints": "0.053", "B_brut_version": "2ac6a0b2c4", "B_brut_depense": "202851", "B_brut_secondes": "3154.1", "B_brut_T1": "0.179", "B_valide_version": "2ac6a0b2c4", "B_valide_depense": "202851", "B_valide_secondes": "3154.1", "B_valide_T1": "0.179"}, {"bloc": "2", "jeu": "kramabench", "lac": "environment", "fichiers": "37", "mode": "I", "methode": "informed", "version": "4ac3318b0c", "fin": "finished", "T1": "0.231", "depense": "51832", "secondes": "710.5", "appels": "32", "S": "0.265", "M": "0.24", "O": "0.189", "parse": "0.25", "grain_lenient": "0.56", "join_semantic_f1": "0.017", "attr_semantics": "0.5", "metrics": "0.0", "column_binding": "0.446", "concept_match": "0.273", "conditional_mapping": "0.0", "relations": "0.083", "hierarchy": "0.333", "constraints": "0.151", "B_brut_version": "2d37068503", "B_brut_depense": "51698", "B_brut_secondes": "626.3", "B_brut_T1": "0.182", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "relbench", "lac": "rel-avito", "fichiers": "8", "mode": "A", "methode": "solo", "version": "da68fd3dfa", "fin": "finished", "T1": "0.72", "depense": "47237", "secondes": "1164.4", "appels": "42", "S": "0.771", "M": "0.655", "O": "0.734", "parse": "", "grain_lenient": "0.833", "join_semantic_f1": "0.957", "attr_semantics": "0.75", "metrics": "0.545", "column_binding": "0.965", "concept_match": "1.0", "conditional_mapping": "0.0", "relations": "0.96", "hierarchy": "0.889", "constraints": "0.353", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "relbench", "lac": "rel-avito", "fichiers": "8", "mode": "B", "methode": "relay", "version": "f3271fb23a", "fin": "saturated", "T1": "0.724", "depense": "466312", "secondes": "14922.2", "appels": "422", "S": "0.778", "M": "0.659", "O": "0.734", "parse": "", "grain_lenient": "0.833", "join_semantic_f1": "0.957", "attr_semantics": "0.75", "metrics": "0.572", "column_binding": "0.977", "concept_match": "1.0", "conditional_mapping": "0.0", "relations": "0.96", "hierarchy": "0.889", "constraints": "0.353", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "relbench", "lac": "rel-avito", "fichiers": "8", "mode": "G", "methode": "lead", "version": "1abb2459b7", "fin": "finished", "T1": "0.659", "depense": "113658", "secondes": "1672.5", "appels": "121", "S": "0.612", "M": "0.659", "O": "0.705", "parse": "", "grain_lenient": "0.833", "join_semantic_f1": "0.88", "attr_semantics": "0.5", "metrics": "0.235", "column_binding": "0.977", "concept_match": "1.0", "conditional_mapping": "0.0", "relations": "1.0", "hierarchy": "0.75", "constraints": "0.364", "B_brut_version": "c54913f361", "B_brut_depense": "95368", "B_brut_secondes": "2483.3", "B_brut_T1": "0.722", "B_valide_version": "c54913f361", "B_valide_depense": "95368", "B_valide_secondes": "2483.3", "B_valide_T1": "0.722"}, {"bloc": "2", "jeu": "relbench", "lac": "rel-avito", "fichiers": "8", "mode": "H", "methode": "architect", "version": "e5612d51cf", "fin": "finished", "T1": "0.694", "depense": "125495", "secondes": "1762.2", "appels": "136", "S": "0.718", "M": "0.659", "O": "0.705", "parse": "", "grain_lenient": "0.833", "join_semantic_f1": "0.957", "attr_semantics": "0.75", "metrics": "0.333", "column_binding": "0.977", "concept_match": "1.0", "conditional_mapping": "0.0", "relations": "0.96", "hierarchy": "0.889", "constraints": "0.267", "B_brut_version": "ecf61bf877", "B_brut_depense": "115787", "B_brut_secondes": "3219.4", "B_brut_T1": "0.722", "B_valide_version": "ecf61bf877", "B_valide_depense": "115787", "B_valide_secondes": "3219.4", "B_valide_T1": "0.722"}, {"bloc": "2", "jeu": "relbench", "lac": "rel-avito", "fichiers": "8", "mode": "I", "methode": "informed", "version": "487047cb67", "fin": "finished", "T1": "0.667", "depense": "30086", "secondes": "872.2", "appels": "25", "S": "0.726", "M": "0.659", "O": "0.616", "parse": "", "grain_lenient": "0.833", "join_semantic_f1": "0.957", "attr_semantics": "0.75", "metrics": "0.363", "column_binding": "0.977", "concept_match": "1.0", "conditional_mapping": "0.0", "relations": "0.96", "hierarchy": "0.889", "constraints": "0.0", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "wildfire", "fichiers": "22", "mode": "A", "methode": "solo", "version": "ecc3823489", "fin": "finished", "T1": "0.089", "depense": "113417", "secondes": "1337.8", "appels": "78", "S": "0.161", "M": "0.073", "O": "0.033", "parse": "0.5", "grain_lenient": "0.095", "join_semantic_f1": "0.029", "attr_semantics": "0.182", "metrics": "0.0", "column_binding": "0.155", "concept_match": "0.065", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.098", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "wildfire", "fichiers": "22", "mode": "B", "methode": "relay", "version": "4feeb22878", "fin": "budget", "T1": "0.11", "depense": "602700", "secondes": "8127.8", "appels": "612", "S": "0.187", "M": "0.078", "O": "0.067", "parse": "0.5", "grain_lenient": "0.19", "join_semantic_f1": "0.062", "attr_semantics": "0.182", "metrics": "0.0", "column_binding": "0.168", "concept_match": "0.065", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.201", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}, {"bloc": "2", "jeu": "kramabench", "lac": "wildfire", "fichiers": "22", "mode": "G", "methode": "lead", "version": "124f6dc8e9", "fin": "finished", "T1": "0.337", "depense": "200958", "secondes": "1223.0", "appels": "154", "S": "0.52", "M": "0.22", "O": "0.272", "parse": "0.312", "grain_lenient": "0.545", "join_semantic_f1": "0.289", "attr_semantics": "0.955", "metrics": "0.5", "column_binding": "0.373", "concept_match": "0.286", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.2", "constraints": "0.615", "B_brut_version": "ad19a067ab", "B_brut_depense": "198795", "B_brut_secondes": "2425.8", "B_brut_T1": "0.108", "B_valide_version": "ad19a067ab", "B_valide_depense": "198795", "B_valide_secondes": "2425.8", "B_valide_T1": "0.108"}, {"bloc": "2", "jeu": "kramabench", "lac": "wildfire", "fichiers": "22", "mode": "H", "methode": "architect", "version": "9f1bd059ee", "fin": "finished", "T1": "0.297", "depense": "242457", "secondes": "2528.8", "appels": "192", "S": "0.409", "M": "0.311", "O": "0.171", "parse": "0.25", "grain_lenient": "0.522", "join_semantic_f1": "0.25", "attr_semantics": "0.818", "metrics": "0.207", "column_binding": "0.482", "concept_match": "0.452", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.2", "constraints": "0.314", "B_brut_version": "b524707711", "B_brut_depense": "230766", "B_brut_secondes": "2922.4", "B_brut_T1": "0.111", "B_valide_version": "b524707711", "B_valide_depense": "230766", "B_valide_secondes": "2922.4", "B_valide_T1": "0.111"}, {"bloc": "2", "jeu": "kramabench", "lac": "wildfire", "fichiers": "22", "mode": "I", "methode": "informed", "version": "96d0220814", "fin": "finished", "T1": "0.168", "depense": "73337", "secondes": "885.8", "appels": "48", "S": "0.353", "M": "0.111", "O": "0.041", "parse": "0.375", "grain_lenient": "0.522", "join_semantic_f1": "0.357", "attr_semantics": "0.512", "metrics": "0.0", "column_binding": "0.103", "concept_match": "0.229", "conditional_mapping": "0.0", "relations": "0.0", "hierarchy": "0.0", "constraints": "0.124", "B_brut_version": "", "B_brut_depense": "", "B_brut_secondes": "", "B_brut_T1": "", "B_valide_version": "", "B_valide_depense": "", "B_valide_secondes": "", "B_valide_T1": ""}];
+const names={A:'Seul',B:'Relectures',C:'Indépendants',D:'Essaim',E:'Synthèse',F:'Paire',G:'Coordinateur',H:'Architecte',I:'Informé'};
+const get=id=>document.getElementById(id);
+get('explore').innerHTML='<h3>Comparer deux modes, lac par lac</h3><div id="controls"><label>Échantillon<select id="bloc"><option value="1">1 · Inédits</option><option value="2">2 · Réutilisés</option></select></label><label>Mode étudié<select id="lhs"></select></label><label>Référence<select id="rhs"></select></label></div><div id="numbers" aria-live="polite"></div><div id="graph"></div><small>Écart de score T1. Le vert indique un gain et le rouille une perte. Les rapports de temps et de dépense sont les médianes des rapports par lac. Seule la comparaison H contre A sur le bloc 1 était décisionnelle.</small>';
+const fmt=(x,n=3)=>x.toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n}), signed=x=>(x>0?'+':'')+fmt(x);
+function change(){
+ const rows=data.filter(x=>x.bloc===get('bloc').value);
+ const options=Object.keys(names).filter(m=>rows.some(r=>r.mode===m)).map(m=>'<option value="'+m+'">'+m+' · '+names[m]+'</option>').join('');
+ for(const k of ['lhs','rhs']){const el=get(k);el.innerHTML=options;el.value=k==='lhs'?'H':'A'}draw()
+}
+function draw(){
+ const a=get('lhs').value,b=get('rhs').value,rows=data.filter(x=>x.bloc===get('bloc').value);
+ const pairs=rows.filter(x=>x.mode===a).map(x=>[x,rows.find(y=>y.mode===b&&x.lac===y.lac)]).filter(x=>x[1]).map(([x,y])=>({id:x.lac,g:x.T1-y.T1,c:x.depense/y.depense,t:x.secondes/y.secondes})).sort((x,y)=>y.g-x.g);
+ const n=pairs.length,median=k=>{const values=pairs.map(x=>x[k]).sort((a,b)=>a-b);return (values[Math.floor(n/2)]+values[Math.floor((n-1)/2)])/2};
+ const avg=pairs.reduce((s,r)=>s+r.g,0)/n;
+ get('numbers').innerHTML='<b>'+a+' − '+b+' &nbsp; '+signed(avg)+'</b> sur '+n+' lacs · '+pairs.filter(x=>x.g>0).length+' gains<br>Durée × '+fmt(median('t'),2)+' &nbsp; · &nbsp; Dépense × '+fmt(median('c'),2);
+ const scale=Math.max(.15,...pairs.map(x=>Math.abs(x.g)));
+ get('graph').innerHTML=pairs.map(x=>{const w=50*Math.abs(x.g)/scale;return '<div class="row"><span>'+x.id+'</span><div class="bar"><i style="width:'+w+'%;left:'+(x.g<0?50-w:50)+'%;background:var(--'+(x.g<0?'rust':'accent')+')"></i></div><b>'+signed(x.g)+'</b></div>'}).join('')
+}
+get('bloc').onchange=change;get('lhs').onchange=get('rhs').onchange=draw;change()
+</script></html>
